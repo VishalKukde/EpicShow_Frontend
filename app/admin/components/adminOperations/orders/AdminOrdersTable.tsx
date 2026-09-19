@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { X, Search, Filter, CheckCircle2, DollarSign, AlertTriangle, RefreshCw, Clock, ShoppingBag } from "lucide-react";
+import { X, Search, Filter, CheckCircle2, DollarSign, AlertTriangle, RefreshCw, Clock, ShoppingBag, XCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import AdminFilterModal from "../../shared/AdminFilterModal";
 
@@ -13,7 +13,7 @@ type OrderRow = {
     userName: string;
     userEmail: string;
     totalAmount: number;
-    paymentStatus: "paid" | "failed" | "refunded" | "refund_initiated";
+    paymentStatus: "paid" | "failed" | "refunded" | "refund_initiated" | "cancelled";
     paymentMethod: string;
     ticketCount: number;
     createdDate: string;
@@ -43,6 +43,7 @@ type OrdersResponse = {
         ticketsSold: number;
         refundInitiatedOrders: number;
         paidOrders?: number;
+        cancelledOrders?: number;
     };
     pagination: { page: number; limit: number; total: number; totalPages: number; hasMore: boolean };
 };
@@ -52,6 +53,7 @@ const STATUS_COLORS: Record<string, { bg: string; text: string; border: string; 
     failed: { bg: "rgba(239, 68, 68, 0.14)", text: "#EF4444", border: "rgba(239, 68, 68, 0.28)", label: "FAILED" },
     refunded: { bg: "rgba(99, 102, 241, 0.14)", text: "#818CF8", border: "rgba(99, 102, 241, 0.28)", label: "REFUNDED" },
     refund_initiated: { bg: "rgba(245, 158, 11, 0.14)", text: "#F59E0B", border: "rgba(245, 158, 11, 0.28)", label: "REFUND INITIATED" },
+    cancelled: { bg: "rgba(245, 158, 11, 0.14)", text: "#F59E0B", border: "rgba(245, 158, 11, 0.28)", label: "CANCELLED" },
 };
 
 function formatDecimalCurrency(val: number) {
@@ -292,6 +294,13 @@ export default function AdminOrdersTable() {
                     sublabel="Pending refund processing"
                     accent="#F59E0B"
                     icon={<Clock size={16} />}
+                />
+                <ModernOrdersKpiCard
+                    label="Cancelled Orders"
+                    value={formatInteger(stats?.cancelledOrders || 0)}
+                    sublabel="Cancelled bookings / orders"
+                    accent="#F59E0B"
+                    icon={<XCircle size={16} />}
                 />
             </div>
 

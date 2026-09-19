@@ -37,11 +37,13 @@ import SidebarItem from "./SidebarItem";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useNotificationStore } from "@/store/notificationStore";
 
 export default function Sidebar() {
   const route = useRouter();
   const pathname = usePathname();
   const { user, logout, loading } = useAuth();
+  const unreadCount = useNotificationStore((s) => s.unreadCount);
   const [openBookings, setOpenBookings] = useState(true);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -250,7 +252,17 @@ export default function Sidebar() {
 
             <nav className="space-y-1">
               <SidebarItem href="/profile/notifications" icon={Bell}>
-                Notifications
+                <span className="flex w-full items-center justify-between gap-2">
+                  <span>Notifications</span>
+                  {unreadCount > 0 ? (
+                    <span
+                      className="ml-auto inline-flex items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10.5px] font-bold text-white shadow-xs min-w-[19px] leading-tight"
+                      aria-label={`${unreadCount} unread notifications`}
+                    >
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  ) : null}
+                </span>
               </SidebarItem>
 
               <SidebarItem href="/profile/reviews" icon={Star}>

@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useNotificationStore } from "@/store/notificationStore";
 
 type MenuItem = {
   href: string;
@@ -124,6 +125,9 @@ function Item({
   icon: React.ComponentType<{ className?: string }>;
   label: string;
 }) {
+  const unreadCount = useNotificationStore((s) => s.unreadCount);
+  const isNotification = href === "/profile/notifications";
+
   return (
     <Link
       href={href}
@@ -134,7 +138,12 @@ function Item({
       >
         <Icon className="h-4 w-4" />
       </span>
-      <span>{label}</span>
+      <span className="flex-1">{label}</span>
+      {isNotification && unreadCount > 0 ? (
+        <span className="ml-auto inline-flex items-center justify-center rounded-full bg-rose-500 px-2 py-0.5 text-[10.5px] font-bold text-white shadow-xs min-w-[19px] leading-tight">
+          {unreadCount > 99 ? "99+" : unreadCount}
+        </span>
+      ) : null}
     </Link>
   );
 }

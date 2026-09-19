@@ -20,6 +20,7 @@ export default function KpiHighlights({ dashboard, loading }: KpiHighlightsProps
     const paidOrders = dashboard?.kpis?.paidOrders ?? dashboard?.totalBookings ?? 0;
     const failedOrders = dashboard?.kpis?.failedOrders ?? 0;
     const refundedOrders = dashboard?.kpis?.refundedOrders ?? 0;
+    const cancelledOrders = dashboard?.kpis?.cancelledOrders ?? 0;
 
     return (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
@@ -62,6 +63,7 @@ export default function KpiHighlights({ dashboard, loading }: KpiHighlightsProps
                     { label: "Paid", rawValue: paidOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#10B981" },
                     { label: "Failed", rawValue: failedOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#EF4444" },
                     { label: "Refunded", rawValue: refundedOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#6366F1" },
+                    { label: "Cancelled", rawValue: cancelledOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#F59E0B" },
                 ]}
             />
         </div>

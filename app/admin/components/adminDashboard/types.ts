@@ -72,6 +72,7 @@ export type DashboardKpis = {
   paidOrders?: number;
   failedOrders?: number;
   refundedOrders?: number;
+  cancelledOrders?: number;
   pendingRefunds?: number;
 };
 

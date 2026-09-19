@@ -20,11 +20,12 @@ export default function PaymentHealth({ kpis }: PaymentHealthProps) {
             <p style={{ margin: 0, color: "var(--admin-text)", fontSize: 14, fontWeight: 700 }}>Payment Health</p>
             <p style={{ margin: "2px 0 0", color: "var(--admin-text-secondary)", fontSize: 12, fontWeight: 500 }}>Order status distribution</p>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginTop: 14 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 14 }}>
                 {[
                     ["Paid", kpis?.paidOrders || 0, "#10B981"],
                     ["Failed", kpis?.failedOrders || 0, "#EF4444"],
                     ["Refunded", kpis?.refundedOrders || 0, "#6366F1"],
+                    ["Cancelled", kpis?.cancelledOrders || 0, "#F59E0B"],
                 ].map(([label, value, color]) => (
                     <div key={label as string} style={{ background: "var(--admin-soft)", border: "1px solid var(--admin-border)", borderRadius: 12, padding: "10px 12px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
