@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useState, useMemo, Suspense } from "react";
+import { useEffect,useState,useMemo } from "react";
 import { motion } from "framer-motion";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter,useSearchParams } from "next/navigation";
 import PageTransition from "../components/PageTransition";
 import CategoryHero from "../components/CategoryHero";
 import TrainGrid from "./components/TrainGrid";
-import TrainFilters, { TrainFilterOptions } from "./components/TrainFilters";
+import TrainFilters,{ TrainFilterOptions } from "./components/TrainFilters";
 import PnrStatusModal from "./components/PnrStatusModal";
-import { ArrowLeft, SearchCheck } from "lucide-react";
+import { ArrowLeft,SearchCheck } from "lucide-react";
 import { Train } from "@/types/Train";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
+import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 
 function getTomorrowDateString() {
   const date = new Date();
@@ -23,6 +24,8 @@ function getTomorrowDateString() {
 }
 
 export default function TrainsContent() {
+  const sectionBooking = useSectionBooking("trains");
+
   const searchParams = useSearchParams();
   const [trains, setTrains] = useState<Train[]>([]);
   const [loading, setLoading] = useState(true);
@@ -123,6 +126,12 @@ export default function TrainsContent() {
         />
 
         {/* Top Action Bar: Back Button + Small Search + PNR Status + Filters */}
+        {!sectionBooking.enabled && (
+          <div className="mx-auto mb-6 max-w-7xl px-5">
+            <SectionBookingBanner message={sectionBooking.message} />
+          </div>
+        )}
+
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

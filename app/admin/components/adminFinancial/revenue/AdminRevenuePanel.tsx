@@ -85,9 +85,9 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
     const categorySales = useMemo(() => {
         const catMap: Record<string, { name: string; revenue: number; count: number; color: string }> = {
             movies: { name: "Movies", revenue: 0, count: 0, color: "#6366F1" },
-            sports: { name: "Sports", revenue: 0, count: 0, color: "#10B981" },
+            sports: { name: "Sports", revenue: 0, count: 0, color: "#38BDF8" },
             gaming: { name: "Gaming & Esports", revenue: 0, count: 0, color: "#F59E0B" },
-            trains: { name: "Transit & Trains", revenue: 0, count: 0, color: "#EC4899" },
+            trains: { name: "Transit & Trains", revenue: 0, count: 0, color: "#4338CA" },
         };
 
         orders.forEach((ord) => {
@@ -119,9 +119,9 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
     const paymentMethodSales = useMemo(() => {
         const methodMap: Record<string, { name: string; revenue: number; count: number; color: string; icon: any }> = {
             upi: { name: "UPI / QR Code", revenue: 0, count: 0, color: "#6366F1", icon: <Smartphone size={15} /> },
-            card: { name: "Credit / Debit Card", revenue: 0, count: 0, color: "#10B981", icon: <CreditCard size={15} /> },
+            card: { name: "Credit / Debit Card", revenue: 0, count: 0, color: "#38BDF8", icon: <CreditCard size={15} /> },
             wallet: { name: "EpicWallet", revenue: 0, count: 0, color: "#F59E0B", icon: <Wallet size={15} /> },
-            netbanking: { name: "NetBanking", revenue: 0, count: 0, color: "#EC4899", icon: <Landmark size={15} /> },
+            netbanking: { name: "NetBanking", revenue: 0, count: 0, color: "#4338CA", icon: <Landmark size={15} /> },
         };
 
         orders.forEach((ord) => {
@@ -273,7 +273,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
                     <div className="flex items-center justify-between">
                         <div>
                             <div className="flex items-center gap-2">
-                                <Layers className="text-indigo-500" size={17} />
+                                <Layers className="text-indigo-500 dark:text-indigo-400" size={17} />
                                 <h3 style={{ color: "var(--admin-text)" }} className="text-sm font-black uppercase tracking-wider m-0">
                                     Category-Wise Actual Sales
                                 </h3>
@@ -282,7 +282,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
                                 Total Actual Sales: <strong>{currency.format(totalCategoryRev)}</strong>
                             </p>
                         </div>
-                        <span className="rounded-lg bg-indigo-500/10 px-2.5 py-1 text-xs font-bold text-indigo-500">
+                        <span className="rounded-lg bg-indigo-500/10 px-2.5 py-1 text-xs font-bold text-indigo-500 dark:text-indigo-400">
                             4 Active Categories
                         </span>
                     </div>
@@ -326,7 +326,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
                                     <span style={{ color: "var(--admin-text)" }} className="text-sm font-black font-mono">
                                         {currency.format(cat.revenue)}
                                     </span>
-                                    <p className="text-[11px] font-extrabold text-indigo-500 m-0">{cat.share}% Actual Share</p>
+                                    <p className="text-[11px] font-extrabold text-indigo-500 m-0 dark:text-indigo-400">{cat.share}% Actual Share</p>
                                 </div>
                             </div>
                         ))}
@@ -440,7 +440,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
                 <div className="flex items-center justify-between">
                     <div>
                         <div className="flex items-center gap-2">
-                            <CheckCircle2 className="text-amber-500" size={17} />
+                            <CheckCircle2 className="text-amber-500 dark:text-amber-400" size={17} />
                             <h3 style={{ color: "var(--admin-text)" }} className="text-sm font-black uppercase tracking-wider m-0">
                                 Payment Status Breakdown Audit
                             </h3>
@@ -449,7 +449,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
                             Audit conversion metrics & order completion statistics from website API logs.
                         </p>
                     </div>
-                    <span className="rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-500">
+                    <span className="rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-500 dark:text-amber-400">
                         Audit Status
                     </span>
                 </div>

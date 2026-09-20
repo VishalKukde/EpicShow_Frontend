@@ -12,9 +12,10 @@ import { useBookingStore } from "@/store/bookingStore";
 import { usePaymentStore } from "@/store/paymentStore";
 import { useThemeStore } from "@/store/themeStore";
 import { AnimatePresence } from "framer-motion";
-import { CreditCard, ShieldCheck, Sparkles, Ticket } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { CreditCard,ShieldCheck,Sparkles } from "lucide-react";
+import { useRouter, useParams } from "next/navigation";
 import { useState } from "react";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 const MIN_REWARD_POINTS_TO_ELIGIBLE = 150;
 const REWARD_REDEEM_POINTS = 100;
@@ -357,4 +358,13 @@ const TicketReview = () => {
     </div>
   );
 }
-export default TicketReview;
+export default function TicketReviewRoute() {
+  const params = useParams();
+  const id = String(params?.id ?? "");
+
+  return (
+    <SectionBookingGuard section="movies" backHref={`/movies/${id}`} backLabel="Back to movie">
+      <TicketReview />
+    </SectionBookingGuard>
+  );
+}

@@ -12,8 +12,11 @@ import { useBookingStore } from "@/store/bookingStore";
 import { useThemeStore } from "@/store/themeStore";
 import type { Movie } from "@/types/Movie";
 import { toast } from "@/lib/toast";
+import { SECTION_DISABLED_TITLE, SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 
 export default function MovieDetailPage() {
+  const sectionBooking = useSectionBooking("movies");
+
   const router = useRouter();
   const { id } = useParams();
   const todayISO = new Date().toISOString().split("T")[0];

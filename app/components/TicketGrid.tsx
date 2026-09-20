@@ -16,8 +16,8 @@ export default function TicketGrid({ items, loading }: TicketGridProps) {
                     ? Array.from({ length: 5 }).map((_, i) => (
                         <TicketSkeleton key={i} />
                     ))
-                    : items.map((item) => (
-                        <TicketCard key={item._id} movie={item} />
+                    : items.map((item, index) => (
+                        <TicketCard key={item._id} movie={item} priority={index === 0} />
                     ))}
             </div>
         </section>

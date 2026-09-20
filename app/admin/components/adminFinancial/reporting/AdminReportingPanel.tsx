@@ -353,7 +353,7 @@ export default function AdminReportingPanel() {
                     <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
                         {currency.format(summaryStats.avgOrderValue)}
                     </p>
-                    <p className="mt-1 text-[11px] font-semibold text-indigo-500 m-0">Per transaction turnover</p>
+                    <p className="mt-1 text-[11px] font-semibold text-indigo-500 m-0 dark:text-indigo-400">Per transaction turnover</p>
                 </div>
 
                 <div
@@ -401,7 +401,7 @@ export default function AdminReportingPanel() {
 
                     <button
                         onClick={() => setExportModalOpen(true)}
-                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95"
+                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95"
                     >
                         <Download size={15} strokeWidth={2.5} />
                         <span>Download Report (Excel / CSV)</span>
@@ -555,7 +555,7 @@ export default function AdminReportingPanel() {
 
                                         <td className="py-3.5 px-4">
                                             <div>
-                                                <span className="inline-block rounded bg-indigo-500/10 px-2 py-0.5 text-[10px] font-black text-indigo-500 uppercase mb-0.5">
+                                                <span className="inline-block rounded bg-indigo-500/10 px-2 py-0.5 text-[10px] font-black text-indigo-500 uppercase mb-0.5 dark:text-indigo-400">
                                                     {row.category}
                                                 </span>
                                                 <p style={{ color: "var(--admin-text)" }} className="text-xs font-semibold m-0">
@@ -582,7 +582,7 @@ export default function AdminReportingPanel() {
                                                     <RefreshCcw size={12} /> Refunded
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase">
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase dark:text-amber-400">
                                                     <Clock size={12} /> Pending
                                                 </span>
                                             )}
@@ -624,7 +624,7 @@ export default function AdminReportingPanel() {
                             <ChevronLeft size={16} />
                         </button>
 
-                        <span className="px-3 py-1 text-xs font-black text-indigo-500">
+                        <span className="px-3 py-1 text-xs font-black text-indigo-500 dark:text-indigo-400">
                             Page {currentPage} of {totalPages}
                         </span>
 
@@ -752,7 +752,7 @@ export default function AdminReportingPanel() {
                             <button
                                 type="button"
                                 onClick={triggerDownloadReport}
-                                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95 cursor-pointer"
+                                className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 cursor-pointer"
                             >
                                 <Download size={14} />
                                 <span>Confirm & Download</span>

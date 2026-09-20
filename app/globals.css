@@ -744,6 +744,60 @@ html {
   --admin-chart-muted: rgba(148, 163, 184, 0.78);
   --admin-success-bg: rgba(220, 252, 231, 1);
   --admin-success-text: rgba(5, 150, 105, 1);
+
+  /* ── Admin palette: ONE primary, ONE secondary, ONE accent ──────────────
+     Used across every admin screen and category (movies / sports / trains / gaming).
+     Status colours (success / danger / warning) are the only other hues allowed. */
+  --admin-primary: #6366f1;
+  --admin-primary-strong: #4f46e5;
+  --admin-primary-soft: rgba(99, 102, 241, 0.12);
+  --admin-primary-border: rgba(99, 102, 241, 0.32);
+  --admin-secondary: #38bdf8;
+  --admin-secondary-soft: rgba(56, 189, 248, 0.14);
+  --admin-accent: #f59e0b;
+  --admin-accent-soft: rgba(245, 158, 11, 0.14);
+
+  /* Status — reserved, never used for decoration */
+  --admin-status-success: #10b981;
+  --admin-status-warning: #f59e0b;
+  --admin-status-danger: #ef4444;
+
+  /* ── Booking / payment status palette ──────────────────────────────────
+     One distinct hue per state so paid ≠ pending ≠ failed ≠ cancelled ≠ expired.
+     Used by admin tables and the ticket modal. */
+  --status-paid: #059669;            /* emerald  — paid, confirmed, upcoming */
+  --status-paid-bg: rgba(16, 185, 129, 0.14);
+  --status-paid-border: rgba(16, 185, 129, 0.3);
+
+  --status-pending: #b45309;         /* amber    — pending, processing */
+  --status-pending-bg: rgba(245, 158, 11, 0.14);
+  --status-pending-border: rgba(245, 158, 11, 0.3);
+
+  --status-failed: #dc2626;          /* red      — payment failed */
+  --status-failed-bg: rgba(239, 68, 68, 0.14);
+  --status-failed-border: rgba(239, 68, 68, 0.3);
+
+  --status-cancelled: #db2777;       /* pink     — cancelled by user/admin */
+  --status-cancelled-bg: rgba(236, 72, 153, 0.14);
+  --status-cancelled-border: rgba(236, 72, 153, 0.3);
+
+  --status-expired: #475569;         /* slate    — show time passed */
+  --status-expired-bg: rgba(100, 116, 139, 0.16);
+  --status-expired-border: rgba(100, 116, 139, 0.32);
+
+  --status-refunded: #4f46e5;        /* indigo   — money returned */
+  --status-refunded-bg: rgba(99, 102, 241, 0.14);
+  --status-refunded-border: rgba(99, 102, 241, 0.3);
+
+  --status-refund-initiated: #0369a1; /* sky     — refund in progress */
+  --status-refund-initiated-bg: rgba(56, 189, 248, 0.16);
+  --status-refund-initiated-border: rgba(56, 189, 248, 0.32);
+
+  /* Chart series: fixed per category, validated for CVD on the light surface */
+  --admin-chart-1: #6366f1; /* Movies  — primary */
+  --admin-chart-2: #f59e0b; /* Gaming  — accent  */
+  --admin-chart-3: #38bdf8; /* Sports  — secondary */
+  --admin-chart-4: #4338ca; /* Trains  — deep primary */
 }
 
 .admin-shell {
@@ -752,6 +806,34 @@ html {
 }
 
 html.theme-dark {
+  /* Dark steps are chosen for the dark surface, not flipped from light */
+  --admin-primary: #818cf8;
+  --admin-primary-strong: #6366f1;
+  --admin-primary-soft: rgba(129, 140, 248, 0.16);
+  --admin-primary-border: rgba(129, 140, 248, 0.34);
+  --admin-secondary: #7dd3fc;
+  --admin-secondary-soft: rgba(125, 211, 252, 0.16);
+  --admin-accent: #fbbf24;
+  --admin-accent-soft: rgba(251, 191, 36, 0.16);
+
+  --admin-status-success: #34d399;
+  --admin-status-warning: #fbbf24;
+  --admin-status-danger: #f87171;
+
+  /* Status text lightened for the dark surface; tints stay the same */
+  --status-paid: #34d399;
+  --status-pending: #fbbf24;
+  --status-failed: #f87171;
+  --status-cancelled: #f472b6;
+  --status-expired: #94a3b8;
+  --status-refunded: #a5b4fc;
+  --status-refund-initiated: #7dd3fc;
+
+  --admin-chart-1: #6366f1;
+  --admin-chart-2: #d97706;
+  --admin-chart-3: #0284c7;
+  --admin-chart-4: #4f46e5;
+
   --admin-soft-solid: rgba(39, 39, 42, 1);
   --admin-hero-text: #f8fafc;
   --admin-hero-muted: rgba(203, 213, 225, 0.9);

@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, useEffect, useRef } from "react";
-import { ArrowRight, Play } from "lucide-react";
+import { useMemo,useState,useEffect,useRef } from "react";
+import { ArrowRight,Play } from "lucide-react";
 import { useThemeStore } from "@/store/themeStore";
 
 export type PinterestMovieHeroItem = {

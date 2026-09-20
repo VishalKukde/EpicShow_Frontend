@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { X, Search, Filter, RefreshCw, DollarSign, Clock, AlertCircle, RotateCcw, CheckCircle2 } from "lucide-react";
+import { useCallback,useEffect,useMemo,useState,type ReactNode } from "react";
+import { X,Search,Filter,RefreshCw,DollarSign,Clock,AlertCircle,RotateCcw } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import AdminFilterModal from "../../shared/AdminFilterModal";
 
@@ -257,7 +257,7 @@ export default function AdminRefundsTable() {
                     label="Refundable Bookings"
                     value={formatInteger(stats?.totalOrders || 0)}
                     sublabel="Cancelled bookings awaiting refund"
-                    accent="#6C63FF"
+                    accent="#6366F1"
                     icon={<RefreshCw size={16} />}
                 />
                 <ModernRefundKpiCard
@@ -336,7 +336,7 @@ export default function AdminRefundsTable() {
                             onClick={() => setFiltersOpen(true)}
                             style={{
                                 border: "none",
-                                background: "#6C63FF",
+                                background: "#6366F1",
                                 color: "#FFFFFF",
                                 borderRadius: 10,
                                 padding: "8px 16px",
@@ -399,7 +399,7 @@ export default function AdminRefundsTable() {
                                             <strong
                                                 title={displayId}
                                                 style={{
-                                                    color: "#6C63FF",
+                                                    color: "#6366F1",
                                                     fontSize: 12,
                                                     display: "block",
                                                     maxWidth: 120,
@@ -416,7 +416,7 @@ export default function AdminRefundsTable() {
                                             <div style={{ color: "var(--admin-text-secondary)", fontSize: 11.5, marginTop: 1 }}>{row.userEmail || "No email"}</div>
                                         </td>
                                         <td style={cellStyle}>
-                                            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-black uppercase text-amber-500">
+                                            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-black uppercase text-amber-500 dark:text-amber-400">
                                                 {statusLabel(row.bookingStatus)}
                                             </span>
                                         </td>

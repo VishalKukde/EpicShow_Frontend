@@ -15,12 +15,23 @@ import { apiFetch } from "@/lib/api";
 import { toSportBookingItem, type SportMatch } from "@/app/sports/data";
 import { fetchSportById } from "@/lib/sportsApi";
 import { toast } from "@/lib/toast";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 const MIN_REWARD_POINTS_TO_ELIGIBLE = 150;
 const REWARD_REDEEM_POINTS = 100;
 const REWARD_REDEEM_DISCOUNT = 100;
 
 export default function SportsReviewPage() {
+  const params = useParams();
+
+  return (
+    <SectionBookingGuard section="sports" backHref={`/sports/${String(params?.id ?? "")}`} backLabel="Back to match">
+      <SportsReviewPageContent />
+    </SectionBookingGuard>
+  );
+}
+
+function SportsReviewPageContent() {
   const { id } = useParams();
   const router = useRouter();
   const { user } = useAuth();

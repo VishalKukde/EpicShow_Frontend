@@ -9,6 +9,7 @@ import { Train } from "@/types/Train";
 import { toast } from "@/lib/toast";
 import { ArrowLeft, Minus, Plus, Shuffle } from "lucide-react";
 import TrainLoader from "../components/TrainLoader";
+import { SECTION_DISABLED_TITLE, SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 
 // Lazy load components for code splitting
 const TrainInfo = lazy(() => import("./components/TrainInfo"));
@@ -40,6 +41,8 @@ function generateRandomTrainSeats(totalSeats: number, passengerCount: number) {
 }
 
 export default function TrainDetailPage() {
+  const sectionBooking = useSectionBooking("trains");
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const { id } = useParams();

@@ -1,28 +1,26 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState,useMemo,useEffect,useCallback } from "react";
 import {
-    ShieldCheck,
-    UserPlus,
-    Smartphone,
-    CheckCircle2,
-    AlertTriangle,
-    Search,
-    History,
-    X,
-    User,
-    BadgeCheck,
-    UserX,
-    Check,
-    RefreshCcw,
-    Loader2,
-    Lock,
-    Sparkles,
+ShieldCheck,
+UserPlus,
+Smartphone,
+CheckCircle2,
+AlertTriangle,
+Search,
+History,
+X,
+User,
+BadgeCheck,
+UserX,
+Check,
+RefreshCcw,Lock,
+Sparkles
 } from "lucide-react";
 import {
-    getStoredUserStatuses,
-    setUserAccountStatus,
-    UserAccountStatus,
+getStoredUserStatuses,
+setUserAccountStatus,
+UserAccountStatus,
 } from "@/lib/userStatusStore";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -434,7 +432,7 @@ export default function AdminStaffPanel() {
                 >
                     <div className="flex items-center justify-between text-slate-400">
                         <span className="text-xs font-bold uppercase tracking-wider">Total Active Staff</span>
-                        <User size={18} className="text-indigo-500" />
+                        <User size={18} className="text-indigo-500 dark:text-indigo-400" />
                     </div>
                     <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
                         {activeCount} <span className="text-xs font-semibold text-slate-400">/ {staff.length}</span>
@@ -462,12 +460,12 @@ export default function AdminStaffPanel() {
                 >
                     <div className="flex items-center justify-between text-slate-400">
                         <span className="text-xs font-bold uppercase tracking-wider">Super Admin Holds</span>
-                        <BadgeCheck size={18} className="text-amber-500" />
+                        <BadgeCheck size={18} className="text-amber-500 dark:text-amber-400" />
                     </div>
                     <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
                         {staff.filter((s) => s.role === "Super Admin").length}
                     </p>
-                    <p className="mt-1 text-[11px] font-semibold text-amber-500 m-0">Full System Privileges</p>
+                    <p className="mt-1 text-[11px] font-semibold text-amber-500 m-0 dark:text-amber-400">Full System Privileges</p>
                 </div>
 
                 <div
@@ -598,7 +596,7 @@ export default function AdminStaffPanel() {
                                         <tr key={s.id} className="transition hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
                                             <td className="py-3.5 px-4">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600/10 text-indigo-500 font-extrabold text-sm overflow-hidden">
+                                                    <div className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600/10 text-indigo-500 font-extrabold text-sm overflow-hidden dark:text-indigo-400">
                                                         {s.avatar ? (
                                                             // eslint-disable-next-next/no-img-element
                                                             <img src={s.avatar} alt={s.name} className="h-full w-full object-cover" />
@@ -618,7 +616,7 @@ export default function AdminStaffPanel() {
                                             </td>
 
                                             <td className="py-3.5 px-4">
-                                                <span className="rounded-lg bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 text-[11px] font-black text-indigo-500">
+                                                <span className="rounded-lg bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 text-[11px] font-black text-indigo-500 dark:text-indigo-400">
                                                     {s.role}
                                                 </span>
                                             </td>
@@ -629,7 +627,7 @@ export default function AdminStaffPanel() {
                                                         <CheckCircle2 size={12} /> {s.mfaStatus}
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500">
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 dark:text-amber-400">
                                                         <AlertTriangle size={12} /> {s.mfaStatus}
                                                     </span>
                                                 )}
@@ -650,7 +648,7 @@ export default function AdminStaffPanel() {
                                                         <Check size={12} /> Active
                                                     </span>
                                                 ) : s.status === "Suspended" ? (
-                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase">
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase dark:text-amber-400">
                                                         <AlertTriangle size={12} /> Suspended
                                                     </span>
                                                 ) : (
@@ -663,7 +661,7 @@ export default function AdminStaffPanel() {
                                             <td className="py-3.5 px-4 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     {isSelf ? (
-                                                        <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 text-[11px] font-black text-amber-500" title="You cannot suspend or deactivate your own account">
+                                                        <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 text-[11px] font-black text-amber-500 dark:text-amber-400" title="You cannot suspend or deactivate your own account">
                                                             <ShieldCheck size={12} /> Self Protected
                                                         </span>
                                                     ) : isTargetAdmin ? (
@@ -674,7 +672,7 @@ export default function AdminStaffPanel() {
                                                         <>
                                                             <button
                                                                 onClick={() => setConfirmStaffAction({ id: s.id, name: s.name, email: s.email, newStatus: "Suspended" })}
-                                                                className="cursor-pointer rounded-lg bg-amber-500/10 px-2.5 py-1 text-[11px] font-extrabold text-amber-500 hover:bg-amber-500/20 transition active:scale-95"
+                                                                className="cursor-pointer rounded-lg bg-amber-500/10 px-2.5 py-1 text-[11px] font-extrabold text-amber-500 hover:bg-amber-500/20 transition active:scale-95 dark:text-amber-400"
                                                                 title="Suspend User Login Access"
                                                             >
                                                                 Suspend
@@ -718,7 +716,7 @@ export default function AdminStaffPanel() {
             >
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <History className="text-indigo-500" size={18} />
+                        <History className="text-indigo-500 dark:text-indigo-400" size={18} />
                         <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                             Live System Security Audit Log Stream
                         </h3>
@@ -743,7 +741,7 @@ export default function AdminStaffPanel() {
                                         {log.actor}
                                     </span>{" "}
                                     <span style={{ color: "var(--admin-text-secondary)" }}>{log.action}</span>{" "}
-                                    <span className="rounded bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-black text-indigo-500">
+                                    <span className="rounded bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-black text-indigo-500 dark:text-indigo-400">
                                         {log.target}
                                     </span>
                                 </div>
@@ -772,7 +770,7 @@ export default function AdminStaffPanel() {
                         </button>
 
                         <div className="flex items-center gap-3">
-                            <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-500/10 text-indigo-500 font-bold">
+                            <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-500/10 text-indigo-500 font-bold dark:text-indigo-400">
                                 <UserPlus size={20} />
                             </div>
                             <div>
@@ -879,7 +877,7 @@ export default function AdminStaffPanel() {
                         <div className="flex items-center gap-3">
                             <div
                                 className={`grid h-11 w-11 place-items-center rounded-2xl font-bold ${confirmStaffAction.newStatus === "Suspended"
-                                    ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                                    ? "bg-amber-500/10 text-amber-500 border border-amber-500/20 dark:text-amber-400"
                                     : confirmStaffAction.newStatus === "Deactivated"
                                         ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
                                         : "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
@@ -911,13 +909,13 @@ export default function AdminStaffPanel() {
                             {confirmStaffAction.newStatus === "Suspended" && (
                                 <>
                                     <div className="flex items-start gap-2.5 text-amber-700 dark:text-amber-300">
-                                        <AlertTriangle size={15} className="shrink-0 mt-0.5 text-amber-500" />
+                                        <AlertTriangle size={15} className="shrink-0 mt-0.5 text-amber-500 dark:text-amber-400" />
                                         <span>
                                             <strong>Login Access Blocked:</strong> Staff member cannot log in and will see a red notification banner explicitly stating their account is suspended.
                                         </span>
                                     </div>
                                     <div className="flex items-start gap-2.5 text-slate-600 dark:text-slate-300">
-                                        <Lock size={15} className="shrink-0 mt-0.5 text-amber-500" />
+                                        <Lock size={15} className="shrink-0 mt-0.5 text-amber-500 dark:text-amber-400" />
                                         <span>
                                             <strong>Session Revocation:</strong> Active auth sessions will fail authentication check immediately.
                                         </span>

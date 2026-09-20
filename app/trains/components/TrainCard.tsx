@@ -2,7 +2,7 @@
 
 import { Train } from "@/types/Train";
 import Link from "next/link";
-import { ArrowRight, Clock3, IndianRupee, Star, TrainFront, Users } from "lucide-react";
+import { ArrowRight,Clock3,IndianRupee,Star,TrainFront,Users } from "lucide-react";
 
 interface TrainCardProps {
   train: Train;

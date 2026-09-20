@@ -9,10 +9,13 @@ import TicketGrid from "../components/TicketGrid";
 import { ArrowLeft, Check, Clock, Film, Filter, RotateCcw, Sparkles, X } from "lucide-react";
 import { Movie } from "@/types/Movie";
 import { apiFetch } from "@/lib/api";
+import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 
 type StatusFilter = "ALL" | "NOW" | "UPCOMING";
 
 export default function MoviesPage() {
+  const sectionBooking = useSectionBooking("movies");
+
     const [movies, setMovies] = useState<Movie[]>([]);
     const [loading, setLoading] = useState(true);
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("NOW");
@@ -105,6 +108,12 @@ export default function MoviesPage() {
                     title="Movies"
                     subtitle="Now showing & upcoming releases in theatres near you"
                 />
+
+                {!sectionBooking.enabled && (
+                  <div className="max-w-7xl mx-auto px-5 mb-6">
+                    <SectionBookingBanner message={sectionBooking.message} />
+                  </div>
+                )}
 
                 {/* ⬅ Top Action Bar: Back Button, Status Chips & Filter Button */}
                 <div className="max-w-7xl mx-auto px-5 mb-8 flex flex-wrap items-center justify-between gap-4">

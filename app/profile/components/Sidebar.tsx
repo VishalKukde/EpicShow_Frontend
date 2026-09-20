@@ -1,41 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import Image from "next/image";
 import {
-  User,
-  Ticket,
-  CreditCard,
-  Settings,
-  Shield,
-  LogOut,
-  Film,
-  Trophy,
-  Gamepad2,
-  ChevronDown,
-  Wallet,
-  HelpCircle,
-  MessageCircle,
-  Info,
-  Activity,
-  Star,
-  Send,
-  Bug,
-  Crown,
-  SlidersHorizontal,
-  Heart,
-  BadgePercent,
-  TicketPercent,
-  TrainFront,
-  RotateCcw,
-  Bell,
-  Share2,
-  UserRoundCheck,
+User,
+Ticket,
+CreditCard,
+Settings,
+Shield,
+LogOut,
+Film,
+Trophy,
+Gamepad2,
+ChevronDown,
+Wallet,
+HelpCircle,
+MessageCircle,
+Info,
+Activity,
+Star,
+Send,
+Bug,
+Crown,
+SlidersHorizontal,
+Heart,TicketPercent,
+TrainFront,
+RotateCcw,
+Bell,
+Share2,
+UserRoundCheck
 } from "lucide-react";
 
 import SidebarItem from "./SidebarItem";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname,useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useNotificationStore } from "@/store/notificationStore";
 

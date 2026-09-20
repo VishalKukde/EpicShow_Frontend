@@ -16,6 +16,7 @@ import {
   Pencil,
 } from "lucide-react";
 import TrainLoader from "../../components/TrainLoader";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 const PaymentSummary = lazy(() => import("../components/PaymentSummary"));
 
@@ -33,6 +34,17 @@ function getTomorrowDateString() {
 }
 
 export default function PassengerDetailsPage() {
+  const routeParams = useParams();
+  const routeId = String(routeParams?.id ?? "");
+
+  return (
+    <SectionBookingGuard section="trains" backHref={`/trains/${routeId}`} backLabel="Back to train">
+      <PassengerDetailsPageContent />
+    </SectionBookingGuard>
+  );
+}
+
+function PassengerDetailsPageContent() {
   const router = useRouter();
   const { id } = useParams();
   const searchParams = useSearchParams();

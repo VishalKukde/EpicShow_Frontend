@@ -9,11 +9,9 @@ import {
     Sparkles,
     CheckCircle2,
     Clock,
-    ExternalLink,
     Search,
     Radio,
     AlertOctagon,
-    Layers,
     Loader2,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -24,7 +22,7 @@ export type BroadcastCampaign = {
     title: string;
     body: string;
     channel: "Push Notification" | "In-App Popup" | "SMS Alert";
-    targetSegment: "All Registered Users" | "Pro Plan Subscribers" | "Movie Enthusiasts" | "Train Travelers";
+    targetSegment: string;
     deepLink: string;
     sentCount: number;
     readCount?: number;
@@ -38,12 +36,15 @@ export type BroadcastStats = {
     totalCampaigns: number;
     totalMessagesDelivered: number;
     averageOpenRate: string;
-    segmentCounts: {
-        "All Registered Users": number;
-        "Pro Plan Subscribers": number;
-        "Movie Enthusiasts": number;
-        "Train Travelers": number;
-    };
+    segmentCounts: Partial<Record<string, number>>;
+};
+
+export type AudienceSegment = "All Registered Users" | "Pro Plan Subscribers" | "Free Plan Users";
+
+const SEGMENT_LABELS: Record<AudienceSegment, string> = {
+    "All Registered Users": "All Users",
+    "Pro Plan Subscribers": "Pro Users",
+    "Free Plan Users": "Free Users",
 };
 
 function formatDispatchedDate(dateStr?: string): string {
@@ -75,9 +76,7 @@ export default function AdminNotificationsPanel() {
     // Broadcast Composer Form State
     const [title, setTitle] = useState("🎉 Weekend Special Offer!");
     const [body, setBody] = useState("Book any movie or train ticket today and get 15% instant discount using code EPIC15.");
-    const [channel, setChannel] = useState<BroadcastCampaign["channel"]>("Push Notification");
-    const [targetSegment, setTargetSegment] = useState<BroadcastCampaign["targetSegment"]>("All Registered Users");
-    const [deepLink, setDeepLink] = useState("/movies");
+    const [targetSegment, setTargetSegment] = useState<AudienceSegment>("All Registered Users");
 
     const [dispatching, setDispatching] = useState(false);
     const [dispatchSuccess, setDispatchSuccess] = useState("");
@@ -100,7 +99,7 @@ export default function AdminNotificationsPanel() {
             if (data?.stats) {
                 setStats(data.stats);
             }
-        } catch (err: any) {
+        } catch (err) {
             console.error("Failed to load broadcast campaigns:", err);
         } finally {
             setLoading(false);
@@ -141,21 +140,19 @@ export default function AdminNotificationsPanel() {
                 body: JSON.stringify({
                     title: trimmedTitle,
                     message: trimmedBody,
-                    channel,
                     targetSegment,
-                    deepLink,
                 }),
             });
 
-            const recipientEstimate = stats?.segmentCounts?.[targetSegment] ?? totalSubscribersCount;
+            const recipientEstimate = stats?.segmentCounts?.[targetSegment] ?? 0;
 
             const newCampaign: BroadcastCampaign = {
                 id: res?.broadcastId || `bcast_${Date.now()}`,
                 title: trimmedTitle,
                 body: trimmedBody,
-                channel,
+                channel: "Push Notification",
                 targetSegment,
-                deepLink,
+                deepLink: "",
                 sentCount: recipientEstimate,
                 readCount: 0,
                 openRate: "0.0%",
@@ -178,8 +175,8 @@ export default function AdminNotificationsPanel() {
             setTimeout(() => {
                 setDispatchSuccess("");
             }, 5000);
-        } catch (err: any) {
-            toast.error(err?.message || "Failed to dispatch broadcast");
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Failed to dispatch broadcast");
         } finally {
             setDispatching(false);
         }
@@ -228,7 +225,7 @@ export default function AdminNotificationsPanel() {
                 >
                     <div className="flex items-center justify-between text-slate-400">
                         <span className="text-xs font-bold uppercase tracking-wider">Total Subscribers</span>
-                        <Users size={18} className="text-indigo-500" />
+                        <Users size={18} className="text-indigo-500 dark:text-indigo-400" />
                     </div>
                     <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
                         {loading
@@ -262,12 +259,12 @@ export default function AdminNotificationsPanel() {
                 >
                     <div className="flex items-center justify-between text-slate-400">
                         <span className="text-xs font-bold uppercase tracking-wider">Average Open Rate</span>
-                        <Sparkles size={18} className="text-amber-500" />
+                        <Sparkles size={18} className="text-amber-500 dark:text-amber-400" />
                     </div>
                     <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
                         {loading ? "..." : (stats?.averageOpenRate ?? "0.0%")}
                     </p>
-                    <p className="mt-1 text-[11px] font-semibold text-amber-500 m-0">
+                    <p className="mt-1 text-[11px] font-semibold text-amber-500 m-0 dark:text-amber-400">
                         Across broadcast messages
                     </p>
                 </div>
@@ -299,7 +296,7 @@ export default function AdminNotificationsPanel() {
                     className="lg:col-span-7 p-6 shadow-lg space-y-4"
                 >
                     <div className="flex items-center gap-2">
-                        <Radio className="text-indigo-500 animate-pulse" size={20} />
+                        <Radio className="text-indigo-500 animate-pulse dark:text-indigo-400" size={20} />
                         <h3 style={{ color: "var(--admin-text)" }} className="text-base font-extrabold m-0">
                             Compose & Dispatch New Broadcast
                         </h3>
@@ -355,73 +352,30 @@ export default function AdminNotificationsPanel() {
                             <span className="text-[10px] text-slate-400 float-right mt-1">{body.length}/140 chars</span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label style={{ color: "var(--admin-text)" }} className="text-xs font-bold block mb-1">
-                                    Delivery Channel
-                                </label>
-                                <select
-                                    value={channel}
-                                    onChange={(e) => setChannel(e.target.value as any)}
-                                    style={{
-                                        background: "var(--admin-surface)",
-                                        border: "1px solid var(--admin-border)",
-                                        color: "var(--admin-text)",
-                                    }}
-                                    className="w-full rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
-                                >
-                                    <option value="Push Notification">Mobile Push Notification</option>
-                                    <option value="In-App Popup">In-App Banner Popup</option>
-                                    <option value="SMS Alert">SMS Text Alert</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label style={{ color: "var(--admin-text)" }} className="text-xs font-bold block mb-1">
-                                    Target Audience Segment
-                                </label>
-                                <select
-                                    value={targetSegment}
-                                    onChange={(e) => setTargetSegment(e.target.value as any)}
-                                    style={{
-                                        background: "var(--admin-surface)",
-                                        border: "1px solid var(--admin-border)",
-                                        color: "var(--admin-text)",
-                                    }}
-                                    className="w-full rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
-                                >
-                                    <option value="All Registered Users">
-                                        All Users ({stats?.segmentCounts?.["All Registered Users"] ?? totalSubscribersCount} Users)
-                                    </option>
-                                    <option value="Movie Enthusiasts">
-                                        Movie Enthusiasts ({stats?.segmentCounts?.["Movie Enthusiasts"] ?? totalSubscribersCount} Users)
-                                    </option>
-                                    <option value="Train Travelers">
-                                        Train Travelers ({stats?.segmentCounts?.["Train Travelers"] ?? totalSubscribersCount} Users)
-                                    </option>
-                                    <option value="Pro Plan Subscribers">
-                                        Pro Plan Subscribers ({stats?.segmentCounts?.["Pro Plan Subscribers"] ?? 0} Users)
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-
                         <div>
                             <label style={{ color: "var(--admin-text)" }} className="text-xs font-bold block mb-1">
-                                Deep Link Action URL
+                                Target Audience Segment
                             </label>
-                            <input
-                                type="text"
-                                value={deepLink}
-                                onChange={(e) => setDeepLink(e.target.value)}
-                                placeholder="e.g. /movies or /trains"
+                            <select
+                                value={targetSegment}
+                                onChange={(e) => setTargetSegment(e.target.value as AudienceSegment)}
                                 style={{
                                     background: "var(--admin-surface)",
                                     border: "1px solid var(--admin-border)",
                                     color: "var(--admin-text)",
                                 }}
-                                className="w-full rounded-xl px-3 py-2 text-xs font-mono outline-none focus:border-indigo-500"
-                            />
+                                className="w-full rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
+                            >
+                                <option value="All Registered Users">
+                                    All Users ({stats?.segmentCounts?.["All Registered Users"] ?? 0} Users)
+                                </option>
+                                <option value="Pro Plan Subscribers">
+                                    Pro Users ({stats?.segmentCounts?.["Pro Plan Subscribers"] ?? 0} Users)
+                                </option>
+                                <option value="Free Plan Users">
+                                    Free Users ({stats?.segmentCounts?.["Free Plan Users"] ?? 0} Users)
+                                </option>
+                            </select>
                         </div>
 
                         <div className="pt-2 flex items-center justify-end">
@@ -448,7 +402,7 @@ export default function AdminNotificationsPanel() {
                 >
                     <div>
                         <div className="flex items-center gap-2 mb-4">
-                            <Smartphone className="text-indigo-500" size={18} />
+                            <Smartphone className="text-indigo-500 dark:text-indigo-400" size={18} />
                             <h3 style={{ color: "var(--admin-text)" }} className="text-base font-extrabold m-0">
                                 Live Smartphone Lock Screen Preview
                             </h3>
@@ -487,7 +441,7 @@ export default function AdminNotificationsPanel() {
                     </div>
 
                     <div className="mt-4 rounded-xl bg-indigo-500/10 p-3 text-center text-[11px] font-semibold text-indigo-400">
-                        Targeting: <strong>{targetSegment}</strong> via <strong>{channel}</strong>
+                        Targeting: <strong>{SEGMENT_LABELS[targetSegment]}</strong>
                     </div>
                 </div>
             </div>
@@ -659,7 +613,7 @@ export default function AdminNotificationsPanel() {
                                         </td>
 
                                         <td className="py-3.5 px-4">
-                                            <span className="inline-block rounded-md bg-indigo-500/10 px-2 py-0.5 text-[10px] font-black text-indigo-500 uppercase mb-0.5">
+                                            <span className="inline-block rounded-md bg-indigo-500/10 px-2 py-0.5 text-[10px] font-black text-indigo-500 uppercase mb-0.5 dark:text-indigo-400">
                                                 {c.channel}
                                             </span>
                                             <p style={{ color: "var(--admin-text-secondary)" }} className="text-[11px] font-semibold m-0">
@@ -685,11 +639,11 @@ export default function AdminNotificationsPanel() {
                                                     <CheckCircle2 size={12} /> Delivered
                                                 </span>
                                             ) : c.status === "Processing" ? (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-indigo-500 uppercase">
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-indigo-500 uppercase dark:text-indigo-400">
                                                     <Loader2 size={12} className="animate-spin" /> Processing
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase">
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase dark:text-amber-400">
                                                     <Clock size={12} /> {c.status}
                                                 </span>
                                             )}

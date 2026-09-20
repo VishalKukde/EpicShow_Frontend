@@ -257,28 +257,28 @@ export default function AdminCustomersTable() {
                     label="Total Customers"
                     value={formatInteger(stats?.totalUsers || 0)}
                     sublabel="Active platform user accounts"
-                    accent="#6C63FF"
+                    accent="#6366F1"
                     icon={<Users size={16} />}
                 />
                 <ModernCustomerKpiCard
                     label="Pro Members"
                     value={formatInteger(stats?.proMembers || 0)}
                     sublabel="VIP tier subscribers"
-                    accent="#10B981"
+                    accent="#38BDF8"
                     icon={<Award size={16} />}
                 />
                 <ModernCustomerKpiCard
                     label="System Admins"
                     value={formatInteger(stats?.admins || 0)}
                     sublabel="Privileged administrative accounts"
-                    accent="#0EA5E9"
+                    accent="#F59E0B"
                     icon={<ShieldCheck size={16} />}
                 />
                 <ModernCustomerKpiCard
                     label="Total Wallet Balance"
                     value={formatDecimalCurrency(stats?.walletBalance || 0)}
                     sublabel="Combined user funds deposited"
-                    accent="#F59E0B"
+                    accent="#4F46E5"
                     icon={<Wallet size={16} />}
                 />
             </div>
@@ -343,7 +343,7 @@ export default function AdminCustomersTable() {
                             onClick={() => setFiltersOpen(true)}
                             style={{
                                 border: "none",
-                                background: "#6C63FF",
+                                background: "#6366F1",
                                 color: "#FFFFFF",
                                 borderRadius: 10,
                                 padding: "8px 16px",
@@ -407,7 +407,7 @@ export default function AdminCustomersTable() {
                                                     width: 34,
                                                     height: 34,
                                                     borderRadius: 10,
-                                                    background: row.avatar ? `url(${row.avatar}) center/cover` : "linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)",
+                                                    background: row.avatar ? `url(${row.avatar}) center/cover` : "linear-gradient(135deg, #6366F1 0%, #6366F1 100%)",
                                                     color: "#FFFFFF",
                                                     display: "grid",
                                                     placeItems: "center",
@@ -433,7 +433,7 @@ export default function AdminCustomersTable() {
                                     </td>
                                     <td style={cellStyle}><StatusBadge value={titleCase(row.membership)} tone={row.membership === "pro" ? "green" : "slate"} /></td>
                                     <td style={cellStyle}><strong style={{ color: "#10B981", fontSize: 13 }}>{formatDecimalCurrency(row.walletBalance || 0)}</strong></td>
-                                    <td style={cellStyle}><span className="font-extrabold text-purple-600 dark:text-purple-400">{formatInteger(row.rewardPoints || 0)} PTS</span></td>
+                                    <td style={cellStyle}><span className="font-extrabold text-indigo-600 dark:text-indigo-400">{formatInteger(row.rewardPoints || 0)} PTS</span></td>
                                     <td style={cellStyle}>{formatDate(row.lastLogin)}</td>
                                     <td style={cellStyle}>
                                         <button
@@ -517,7 +517,7 @@ function AccountStatusBadge({ status }: { status: UserAccountStatus }) {
     }
     if (status === "Suspended") {
         return (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-black text-amber-500 uppercase">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-black text-amber-500 uppercase dark:text-amber-400">
                 <AlertTriangle size={11} /> Suspended
             </span>
         );
@@ -583,7 +583,7 @@ function CustomerModal({
                             <div className="flex items-center gap-3">
                                 <div
                                     className={`grid h-11 w-11 place-items-center rounded-2xl font-bold ${confirmTargetStatus === "Suspended"
-                                        ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                                        ? "bg-amber-500/10 text-amber-500 border border-amber-500/20 dark:text-amber-400"
                                         : confirmTargetStatus === "Deactivated"
                                             ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
                                             : "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
@@ -615,13 +615,13 @@ function CustomerModal({
                                 {confirmTargetStatus === "Suspended" && (
                                     <>
                                         <div className="flex items-start gap-2.5 text-amber-700 dark:text-amber-300">
-                                            <AlertTriangle size={15} className="shrink-0 mt-0.5 text-amber-500" />
+                                            <AlertTriangle size={15} className="shrink-0 mt-0.5 text-amber-500 dark:text-amber-400" />
                                             <span>
                                                 <strong>Login Access Blocked:</strong> User cannot log in. They will be greeted with a red notification banner explicitly stating their account is suspended.
                                             </span>
                                         </div>
                                         <div className="flex items-start gap-2.5 text-slate-600 dark:text-slate-300">
-                                            <Lock size={15} className="shrink-0 mt-0.5 text-amber-500" />
+                                            <Lock size={15} className="shrink-0 mt-0.5 text-amber-500 dark:text-amber-400" />
                                             <span>
                                                 <strong>Session Revocation:</strong> Active auth tokens & credentials will fail authentication check immediately.
                                             </span>
@@ -731,10 +731,10 @@ function CustomerModal({
                             <p className="mt-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-400 m-0">Instant checkout ready</p>
                         </div>
 
-                        <div className="rounded-xl border border-purple-100 bg-purple-50/50 p-3 dark:border-purple-900/40 dark:bg-purple-950/30">
-                            <span className="text-[9.5px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">Reward Points</span>
+                        <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 dark:border-indigo-900/40 dark:bg-indigo-950/30">
+                            <span className="text-[9.5px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Reward Points</span>
                             <p className="mt-1 text-xl font-black text-slate-900 dark:text-white m-0">
-                                {formatInteger(row.rewardPoints || 0)} <span className="text-xs font-extrabold text-purple-500">PTS</span>
+                                {formatInteger(row.rewardPoints || 0)} <span className="text-xs font-extrabold text-indigo-500 dark:text-indigo-400">PTS</span>
                             </p>
                             <p className="mt-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-400 m-0">Loyalty tier: {titleCase(row.membership)}</p>
                         </div>
@@ -743,7 +743,7 @@ function CustomerModal({
                     {/* Account Profile Specifications */}
                     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
                         <div className="mb-2.5 flex items-center gap-1.5">
-                            <UserCheck size={13} className="text-indigo-500" />
+                            <UserCheck size={13} className="text-indigo-500 dark:text-indigo-400" />
                             <h4 className="m-0 text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">Account Specifications</h4>
                         </div>
                         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -772,7 +772,7 @@ function CustomerModal({
                     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
                         <div className="mb-2 flex items-center justify-between">
                             <div className="flex items-center gap-1.5">
-                                <Lock size={13} className="text-amber-500" />
+                                <Lock size={13} className="text-amber-500 dark:text-amber-400" />
                                 <h4 className="m-0 text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
                                     Account Status & Access Management
                                 </h4>
@@ -784,7 +784,7 @@ function CustomerModal({
                         </p>
                         <div className="flex flex-wrap items-center gap-2">
                             {isSelf ? (
-                                <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 text-xs font-extrabold text-amber-500">
+                                <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 text-xs font-extrabold text-amber-500 dark:text-amber-400">
                                     <ShieldCheck size={16} className="shrink-0" />
                                     <span>Self Protection: You cannot suspend or deactivate your own admin account.</span>
                                 </div>
@@ -798,7 +798,7 @@ function CustomerModal({
                                     <button
                                         type="button"
                                         onClick={() => setConfirmTargetStatus("Suspended")}
-                                        className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 text-xs font-extrabold text-amber-500 hover:bg-amber-500/20 transition active:scale-95"
+                                        className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 text-xs font-extrabold text-amber-500 hover:bg-amber-500/20 transition active:scale-95 dark:text-amber-400"
                                     >
                                         <AlertTriangle size={14} />
                                         Suspend Customer Access
@@ -846,7 +846,7 @@ function LuxuryTile({ icon, label, value }: { icon: React.ReactNode; label: stri
 
 function StatusBadge({ value, tone }: { value: string; tone: "blue" | "green" | "slate" }) {
     const bg = tone === "blue" ? "rgba(59, 130, 246, 0.14)" : tone === "green" ? "rgba(16, 185, 129, 0.14)" : "rgba(148, 163, 184, 0.14)";
-    const color = tone === "blue" ? "#3B82F6" : tone === "green" ? "#10B981" : "var(--admin-text-secondary)";
+    const color = tone === "blue" ? "#38BDF8" : tone === "green" ? "#10B981" : "var(--admin-text-secondary)";
     const border = tone === "blue" ? "rgba(59, 130, 246, 0.28)" : tone === "green" ? "rgba(16, 185, 129, 0.28)" : "var(--admin-border)";
     return (
         <span style={{ background: bg, color: color, border: `1px solid ${border}`, borderRadius: 999, padding: "4px 10px", fontSize: 11, fontWeight: 900 }}>

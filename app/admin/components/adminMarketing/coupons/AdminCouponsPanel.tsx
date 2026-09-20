@@ -1,24 +1,22 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState,useMemo,useEffect,useCallback } from "react";
 import {
-    Search,
-    Plus,
-    CheckCircle2,
-    Clock,
-    XCircle,
-    Trash2,
-    X,
-    TicketPercent,
-    UserPlus,
-    Users,
-    Check,
-    Loader2,
-    RefreshCw,
-    Sparkles,
-    ShieldCheck,
-    Send,
-    AlertTriangle,
+Search,
+Plus,
+CheckCircle2,
+Clock,
+XCircle,
+Trash2,
+X,
+TicketPercent,
+UserPlus,
+Users,
+Check,
+Loader2,
+RefreshCw,ShieldCheck,
+Send,
+AlertTriangle
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
@@ -493,7 +491,7 @@ export default function AdminCouponsPanel() {
                         <span style={{ color: "var(--admin-text)" }} className="text-2xl font-black">
                             {totalAllocations.toLocaleString("en-IN")}
                         </span>
-                        <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-xs font-extrabold text-indigo-500">
+                        <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-xs font-extrabold text-indigo-500 dark:text-indigo-400">
                             Assigned to Wallets
                         </span>
                     </div>
@@ -515,7 +513,7 @@ export default function AdminCouponsPanel() {
                         <span style={{ color: "var(--admin-text)" }} className="text-2xl font-black">
                             {totalRedemptions.toLocaleString("en-IN")}
                         </span>
-                        <span className="text-xs font-bold text-indigo-500">+14.2% uplift</span>
+                        <span className="text-xs font-bold text-indigo-500 dark:text-indigo-400">+14.2% uplift</span>
                     </div>
                 </div>
 
@@ -535,7 +533,7 @@ export default function AdminCouponsPanel() {
                         <span style={{ color: "var(--admin-text)" }} className="text-2xl font-black">
                             {coupons.length}
                         </span>
-                        <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-xs font-extrabold text-indigo-500">
+                        <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-xs font-extrabold text-indigo-500 dark:text-indigo-400">
                             MongoDB Synced
                         </span>
                     </div>
@@ -568,10 +566,10 @@ export default function AdminCouponsPanel() {
                             <button
                                 onClick={() => loadCoupons(true)}
                                 disabled={refreshing}
-                                className="text-slate-400 hover:text-indigo-500 transition cursor-pointer p-1"
+                                className="text-slate-400 hover:text-indigo-500 transition cursor-pointer p-1 dark:text-indigo-400"
                                 title="Refresh Coupons"
                             >
-                                <RefreshCw size={14} className={refreshing ? "animate-spin text-indigo-500" : ""} />
+                                <RefreshCw size={14} className={refreshing ? "animate-spin text-indigo-500 dark:text-indigo-400" : ""} />
                             </button>
                         </div>
                         <p style={{ color: "var(--admin-text-secondary)" }} className="mt-0.5 text-xs font-medium m-0">
@@ -656,7 +654,7 @@ export default function AdminCouponsPanel() {
                                 <tr>
                                     <td colSpan={7} className="py-12 text-center text-slate-400">
                                         <div className="flex items-center justify-center gap-2 font-semibold">
-                                            <Loader2 size={18} className="animate-spin text-indigo-500" />
+                                            <Loader2 size={18} className="animate-spin text-indigo-500 dark:text-indigo-400" />
                                             <span>Loading coupon database...</span>
                                         </div>
                                     </td>
@@ -665,7 +663,7 @@ export default function AdminCouponsPanel() {
                                 <tr>
                                     <td colSpan={7} className="py-14 text-center text-slate-400">
                                         <div className="flex flex-col items-center justify-center gap-2">
-                                            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-500/10 text-indigo-500 mb-1">
+                                            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-500/10 text-indigo-500 mb-1 dark:text-indigo-400">
                                                 <TicketPercent size={24} />
                                             </div>
                                             <p style={{ color: "var(--admin-text)" }} className="text-sm font-extrabold m-0">
@@ -719,7 +717,7 @@ export default function AdminCouponsPanel() {
                                         <td className="py-3.5 px-4">
                                             <div className="w-36">
                                                 <div className="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
-                                                    <span className="text-indigo-500 font-extrabold">{coupon.allocatedCount || 0} allocated</span>
+                                                    <span className="text-indigo-500 font-extrabold dark:text-indigo-400">{coupon.allocatedCount || 0} allocated</span>
                                                     <span>{coupon.usedCount} used</span>
                                                 </div>
                                                 <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -748,7 +746,7 @@ export default function AdminCouponsPanel() {
                                                     <CheckCircle2 size={12} /> Active
                                                 </span>
                                             ) : coupon.status === "scheduled" ? (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase">
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase dark:text-amber-400">
                                                     <Clock size={12} /> Scheduled
                                                 </span>
                                             ) : (
@@ -911,7 +909,7 @@ export default function AdminCouponsPanel() {
                         >
                             {loadingAllocUsers ? (
                                 <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-2 text-slate-400">
-                                    <Loader2 size={24} className="animate-spin text-indigo-500" />
+                                    <Loader2 size={24} className="animate-spin text-indigo-500 dark:text-indigo-400" />
                                     <span className="text-xs font-semibold">Loading user list and allocations...</span>
                                 </div>
                             ) : filteredUsers.length === 0 ? (
@@ -956,7 +954,7 @@ export default function AdminCouponsPanel() {
 
                                                 {/* User Info */}
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 font-bold text-white text-xs uppercase shadow-sm">
+                                                    <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-tr from-indigo-500 to-indigo-600 font-bold text-white text-xs uppercase shadow-sm">
                                                         {user.name ? user.name.slice(0, 2) : "U"}
                                                     </div>
                                                     <div>
@@ -1288,7 +1286,7 @@ export default function AdminCouponsPanel() {
                                     confirmAction.action === "delete"
                                         ? "bg-rose-500/15 text-rose-500"
                                         : confirmAction.action === "deactivate"
-                                        ? "bg-amber-500/15 text-amber-500"
+                                        ? "bg-amber-500/15 text-amber-500 dark:text-amber-400"
                                         : "bg-emerald-500/15 text-emerald-500"
                                 }`}
                             >

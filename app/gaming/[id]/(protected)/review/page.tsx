@@ -12,8 +12,9 @@ import { usePaymentStore } from "@/store/paymentStore";
 import { useThemeStore } from "@/store/themeStore";
 import { AnimatePresence } from "framer-motion";
 import { CreditCard, ShieldCheck, Sparkles, Ticket } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useState } from "react";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 const MIN_REWARD_POINTS_TO_ELIGIBLE = 150;
 const REWARD_REDEEM_POINTS = 100;
@@ -282,4 +283,13 @@ const GamingReview = () => {
   );
 };
 
-export default GamingReview;
+export default function GamingReviewRoute() {
+  const params = useParams();
+  const id = String(params?.id ?? "");
+
+  return (
+    <SectionBookingGuard section="gaming" backHref={`/gaming/${id}`} backLabel="Back to event">
+      <GamingReview />
+    </SectionBookingGuard>
+  );
+}

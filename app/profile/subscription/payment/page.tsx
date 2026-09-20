@@ -1,20 +1,19 @@
 "use client";
 
-import CheckoutNavbar from "@/components/checkout/CheckoutNavbar";
 import PaymentOption from "@/components/checkout/PaymentOption";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import {
-  getDisabledPaymentMethods,
-  persistPaymentPreferences,
-  resolvePreferredPaymentMethod,
-  resolveWalletFallbackMethod,
+getDisabledPaymentMethods,
+persistPaymentPreferences,
+resolvePreferredPaymentMethod,
+resolveWalletFallbackMethod,
 } from "@/lib/paymentPreferences";
 import { useThemeStore } from "@/store/themeStore";
 import type { PaymentMethod } from "@/types/Auth";
-import { ArrowLeft, CreditCard, ShieldCheck } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, startTransition, useEffect, useMemo, useState } from "react";
+import { ArrowLeft,CreditCard,ShieldCheck } from "lucide-react";
+import { useRouter,useSearchParams } from "next/navigation";
+import { Suspense,startTransition,useEffect,useMemo,useState } from "react";
 
 type BillingCycle = "monthly" | "quarterly" | "yearly";
 

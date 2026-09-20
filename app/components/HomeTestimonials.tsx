@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MessageSquareHeart, Star } from "lucide-react";
+import { ArrowRight,Star } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useThemeStore } from "@/store/themeStore";
 

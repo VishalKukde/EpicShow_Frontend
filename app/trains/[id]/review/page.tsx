@@ -11,6 +11,7 @@ import { usePaymentStore } from "@/store/paymentStore";
 import { useThemeStore } from "@/store/themeStore";
 import type { PassengerDetail, Train } from "@/types/Train";
 import TrainLoader from "../../components/TrainLoader";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 type TrainBookingData = {
   trainId: string;
@@ -23,6 +24,17 @@ type TrainBookingData = {
 };
 
 export default function TrainReviewPage() {
+  const routeParams = useParams();
+  const routeId = String(routeParams?.id ?? "");
+
+  return (
+    <SectionBookingGuard section="trains" backHref={`/trains/${routeId}`} backLabel="Back to train">
+      <TrainReviewPageContent />
+    </SectionBookingGuard>
+  );
+}
+
+function TrainReviewPageContent() {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const router = useRouter();

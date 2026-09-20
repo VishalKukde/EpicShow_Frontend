@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Lock, ShieldCheck } from "lucide-react";
+import { Lock,ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { setToken } from "@/lib/tokenStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -10,7 +10,7 @@ import ChangePasswordModal from "./components/ChangePasswordModal";
 import PasswordCard from "./components/PasswordCard";
 import SecurityTipsGrid from "./components/SecurityTipsGrid";
 import SecurityToggleCard from "./components/SecurityToggleCard";
-import { activeSessions, securityTips } from "./data";
+import { securityTips } from "./data";
 
 export default function SecurityPage() {
   const mode = useThemeStore((state) => state.mode);

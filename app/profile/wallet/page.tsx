@@ -1,17 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Plus, RefreshCw } from "lucide-react";
+import { useCallback,useEffect,useMemo,useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 // import { getToken } from "@/lib/tokenStore";
 import { useThemeStore } from "@/store/themeStore";
 import {
-  MAX_TOPUP,
-  MIN_TOPUP,
-  PRESET_AMOUNTS,
-  type WalletTransaction,
+MAX_TOPUP,
+MIN_TOPUP,
+PRESET_AMOUNTS,
+type WalletTransaction,
 } from "./constants";
 import RewardsBoosterCard from "./components/RewardsBoosterCard";
 import WalletActivity from "./components/WalletActivity";

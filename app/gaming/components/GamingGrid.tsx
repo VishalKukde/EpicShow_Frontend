@@ -17,7 +17,9 @@ export default function GamingGrid({ items, loading }: GamingGridProps) {
               className="h-75 rounded-2xl bg-gray-200 animate-pulse"
             />
           ))
-          : items.map((item) => <GamingCard key={item._id} item={item} />)}
+          : items.map((item, index) => (
+              <GamingCard key={item._id} item={item} priority={index === 0} />
+            ))}
       </div>
 
       {!loading && items.length === 0 && (

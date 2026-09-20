@@ -57,7 +57,16 @@ function shouldShowErrorToast(path: string, notifyOnError?: boolean) {
   return !path.includes("/auth/refresh");
 }
 
-export async function apiFetch(path: string, options: ApiRequestOptions = {}) {
+/**
+ * Calls the API and returns the parsed JSON body.
+ *
+ * Pass the expected shape to get a typed result:
+ *   const data = await apiFetch<{ campaigns: Campaign[] }>("/notifications/broadcasts");
+ *
+ * Without a type argument it behaves as before (untyped), so existing callers keep working.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- default keeps untyped callers compiling
+export async function apiFetch<T = any>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const { notifyOnError, publicRequest, ...requestOptions } = options;
   const isAuthPublicPath =
     path.includes("/auth/login") ||
@@ -97,7 +106,7 @@ export async function apiFetch(path: string, options: ApiRequestOptions = {}) {
         toastError(message);
         throw new Error(message);
       }
-      return data;
+      return data as T;
     }
 
     // Handle access token expiry.
@@ -153,7 +162,7 @@ export async function apiFetch(path: string, options: ApiRequestOptions = {}) {
       throw new Error(message);
     }
 
-    return data;
+    return data as T;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Request failed";
     toastError(message);

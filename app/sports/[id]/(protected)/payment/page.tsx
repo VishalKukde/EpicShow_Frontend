@@ -19,8 +19,19 @@ import {
   resolveWalletFallbackMethod,
 } from "@/lib/paymentPreferences";
 import type { PaymentMethod } from "@/types/Auth";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 export default function SportsPaymentPage() {
+  const params = useParams();
+
+  return (
+    <SectionBookingGuard section="sports" backHref={`/sports/${String(params?.id ?? "")}`} backLabel="Back to match">
+      <SportsPaymentPageContent />
+    </SectionBookingGuard>
+  );
+}
+
+function SportsPaymentPageContent() {
   const { id } = useParams();
   const router = useRouter();
   const { user, updateUser } = useAuth();

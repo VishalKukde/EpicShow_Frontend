@@ -1,30 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import {
-  BadgePercent,
-  Clock3,
-  Sparkles,
-  MoreVertical,
-  Copy,
-  Check,
-  Calendar,
-  TicketPercent,
-  Tag,
-  X,
-  ShieldCheck,
-  AlertCircle,
-  ArrowRight,
-  ExternalLink,
-  Layers,
-  Scissors,
+Clock3,
+Sparkles,
+MoreVertical,
+Copy,
+Check,
+Calendar,
+TicketPercent,
+Tag,
+X,
+ShieldCheck,ArrowRight,Layers,
+Scissors
 } from "lucide-react";
 import { useThemeStore } from "@/store/themeStore";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
-import { formatOfferDate, getBookingTypeLabel } from "@/lib/offers";
-import type { MyCouponsResponse, UserCoupon } from "@/types/Offer";
+import { formatOfferDate,getBookingTypeLabel } from "@/lib/offers";
+import type { MyCouponsResponse,UserCoupon } from "@/types/Offer";
 
 type CouponFilter = "ACTIVE" | "USED" | "EXPIRED";
 

@@ -1,20 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import { apiFetch } from "@/lib/api";
 import {
-    Trophy,
-    Database,
-    PlusCircle,
-    Trash2,
-    Loader2,
-    CheckCircle2,
-    AlertTriangle,
-    UploadCloud,
-    Calendar,
-    MapPin,
-    Sparkles,
-    FileCode,
+Trophy,
+Database,
+PlusCircle,
+Trash2,
+Loader2,
+CheckCircle2,
+AlertTriangle,
+UploadCloud,
+Calendar,
+MapPin,
+Sparkles,
+FileCode,
 } from "lucide-react";
 import AdminDeleteConfirmModal from "../shared/AdminDeleteConfirmModal";
 
@@ -221,7 +221,7 @@ export default function AdminAddSportPanel() {
                             <h2 style={{ color: "var(--admin-text)" }} className="text-lg font-black m-0">
                                 Sports & Tournament Catalog
                             </h2>
-                            <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-500 uppercase tracking-wider">
+                            <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-500 uppercase tracking-wider dark:text-amber-400">
                                 Live Database
                             </span>
                         </div>
@@ -303,7 +303,7 @@ export default function AdminAddSportPanel() {
                             type="button"
                             onClick={loadSports}
                             disabled={status === "loading"}
-                            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-amber-500 transition hover:bg-amber-500/10"
+                            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-amber-500 transition hover:bg-amber-500/10 dark:text-amber-400"
                         >
                             {status === "loading" ? <Loader2 size={14} className="animate-spin" /> : <Database size={14} />}
                             <span>Refresh Catalog</span>
@@ -316,7 +316,7 @@ export default function AdminAddSportPanel() {
                             style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                             className="p-12 text-center"
                         >
-                            <Loader2 className="mx-auto text-amber-500 animate-spin" size={32} />
+                            <Loader2 className="mx-auto text-amber-500 animate-spin dark:text-amber-400" size={32} />
                             <p style={{ color: "var(--admin-text-secondary)" }} className="mt-3 text-xs font-bold">
                                 Fetching sports matches from database...
                             </p>
@@ -340,7 +340,7 @@ export default function AdminAddSportPanel() {
                                         <div className="space-y-3">
                                             {/* Badge */}
                                             <div className="flex items-center justify-between">
-                                                <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-500 uppercase">
+                                                <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-500 uppercase dark:text-amber-400">
                                                     {item.league || "IPL 2026"}
                                                 </span>
                                                 <span className="text-[11px] font-mono text-slate-400 font-bold">
@@ -350,12 +350,12 @@ export default function AdminAddSportPanel() {
 
                                             {/* Match Title */}
                                             <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black leading-tight m-0">
-                                                {item.teamA} <span className="text-amber-500 text-xs">VS</span> {item.teamB}
+                                                {item.teamA} <span className="text-amber-500 text-xs dark:text-amber-400">VS</span> {item.teamB}
                                             </h3>
 
                                             <div className="space-y-1.5 text-xs text-slate-400 font-medium">
                                                 <p className="flex items-center gap-1.5 m-0">
-                                                    <Calendar size={14} className="text-amber-500" />
+                                                    <Calendar size={14} className="text-amber-500 dark:text-amber-400" />
                                                     <span>{item.date} {item.time ? `• ${item.time}` : ""}</span>
                                                 </p>
                                                 <p className="flex items-center gap-1.5 m-0">
@@ -367,7 +367,7 @@ export default function AdminAddSportPanel() {
                                             {item.prices && (
                                                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono">
                                                     <span style={{ color: "var(--admin-text-secondary)" }}>Ticket Rates:</span>
-                                                    <span className="font-bold text-emerald-500">
+                                                    <span className="font-bold text-indigo-500 dark:text-indigo-400">
                                                         ₹{item.prices.standard || 300} - ₹{item.prices.vip || 600}
                                                     </span>
                                                 </div>
@@ -391,7 +391,7 @@ export default function AdminAddSportPanel() {
                             style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                             className="p-12 text-center space-y-3"
                         >
-                            <Trophy className="mx-auto text-amber-500" size={32} />
+                            <Trophy className="mx-auto text-amber-500 dark:text-amber-400" size={32} />
                             <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                 No Sports Matches in Database
                             </h3>
@@ -439,7 +439,7 @@ export default function AdminAddSportPanel() {
                             className="p-6 shadow-lg space-y-5"
                         >
                             <div className="flex items-center gap-3">
-                                <Sparkles className="text-amber-500" size={24} />
+                                <Sparkles className="text-amber-500 dark:text-amber-400" size={24} />
                                 <div>
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         Create New Sports Match (UI Form)
@@ -726,7 +726,7 @@ export default function AdminAddSportPanel() {
                             className="p-6 shadow-lg space-y-5"
                         >
                             <div className="flex items-center gap-3">
-                                <UploadCloud className="text-amber-500" size={24} />
+                                <UploadCloud className="text-amber-500 dark:text-amber-400" size={24} />
                                 <div>
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         Insert Sports Match JSON Payload

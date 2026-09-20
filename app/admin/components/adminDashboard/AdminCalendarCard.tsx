@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState,useMemo } from "react";
 
 export type CalendarFilterMode = "date" | "month" | "year" | "overall" | "custom";
 
@@ -146,7 +146,7 @@ export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardP
                 </div>
                 <span
                     style={{
-                        color: "#6C63FF",
+                        color: "#6366F1",
                         background: "rgba(99, 102, 241, 0.08)",
                         border: "1px solid rgba(99, 102, 241, 0.18)",
                         borderRadius: 999,
@@ -181,7 +181,7 @@ export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardP
                             padding: "4px 6px",
                             fontSize: 10.5,
                             fontWeight: mode === m ? 700 : 600,
-                            color: mode === m ? "#6C63FF" : "var(--admin-text-secondary)",
+                            color: mode === m ? "#6366F1" : "var(--admin-text-secondary)",
                             background: mode === m ? "var(--admin-surface)" : "transparent",
                             border: "none",
                             borderRadius: 7,
@@ -269,8 +269,8 @@ export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardP
                                             height: 24,
                                             borderRadius: 6,
                                             border: "none",
-                                            background: isSelected ? "#6C63FF" : isToday ? "rgba(99, 102, 241, 0.12)" : "transparent",
-                                            color: isSelected ? "#FFF" : isToday ? "#6C63FF" : "var(--admin-text)",
+                                            background: isSelected ? "#6366F1" : isToday ? "rgba(99, 102, 241, 0.12)" : "transparent",
+                                            color: isSelected ? "#FFF" : isToday ? "#6366F1" : "var(--admin-text)",
                                             fontSize: 10.5,
                                             fontWeight: isSelected || isToday ? 700 : 500,
                                             cursor: "pointer",
@@ -303,7 +303,7 @@ export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardP
                                         padding: "8px 4px",
                                         borderRadius: 8,
                                         border: "none",
-                                        background: isSelected ? "#6C63FF" : "var(--admin-soft)",
+                                        background: isSelected ? "#6366F1" : "var(--admin-soft)",
                                         color: isSelected ? "#FFF" : "var(--admin-text)",
                                         fontSize: 11,
                                         fontWeight: isSelected ? 700 : 600,
@@ -334,7 +334,7 @@ export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardP
                                         padding: "12px 8px",
                                         borderRadius: 10,
                                         border: "none",
-                                        background: isSelected ? "#6C63FF" : "var(--admin-soft)",
+                                        background: isSelected ? "#6366F1" : "var(--admin-soft)",
                                         color: isSelected ? "#FFF" : "var(--admin-text)",
                                         fontSize: 12,
                                         fontWeight: isSelected ? 700 : 600,

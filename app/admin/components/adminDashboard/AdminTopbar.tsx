@@ -119,7 +119,7 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
             width: 36,
             height: 36,
             borderRadius: 10,
-            background: "#6C63FF",
+            background: "#6366F1",
             display: "grid",
             placeItems: "center",
             color: "#FFFFFF",
@@ -134,7 +134,7 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
               Admin
             </span>
             <span style={{ color: "var(--admin-text-muted)", fontSize: 10 }}>/</span>
-            <span style={{ color: "#6C63FF", fontSize: 11, fontWeight: 800 }}>
+            <span style={{ color: "#6366F1", fontSize: 11, fontWeight: 800 }}>
               {activeArea}
             </span>
           </div>
@@ -162,7 +162,7 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
               fontWeight: 800,
             }}
           >
-            <Clock size={13} style={{ color: "#0EA5E9" }} />
+            <Clock size={13} style={{ color: "#38BDF8" }} />
             <LiveClock />
           </div>
         </div>
@@ -189,7 +189,7 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
           }}
           className="cursor-pointer select-none"
         >
-          {mode === "dark" ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-indigo-500" />}
+          {mode === "dark" ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-indigo-500 dark:text-indigo-400" />}
           <span>{mode === "dark" ? "Light" : "Dark"}</span>
         </button>
 
@@ -370,7 +370,7 @@ function AdminProfileModal({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="m-0 text-xl font-black tracking-tight text-white">{name}</h3>
-                <span className="rounded border border-purple-400/30 bg-purple-500/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-purple-200">
+                <span className="rounded border border-indigo-400/30 bg-indigo-500/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-200">
                   {profile?.role ? titleCase(profile.role) : "Super Admin"}
                 </span>
               </div>
@@ -404,7 +404,7 @@ function AdminProfileModal({
           {/* Loading Indicator */}
           {loading && (
             <div className="flex items-center justify-center gap-2.5 py-8 font-bold text-xs text-slate-600 dark:text-slate-400">
-              <svg className="h-5 w-5 animate-spin text-indigo-600" fill="none" viewBox="0 0 24 24">
+              <svg className="h-5 w-5 animate-spin text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
               </svg>
@@ -447,17 +447,17 @@ function AdminProfileModal({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-3 shadow-sm dark:border-purple-900/40 dark:bg-purple-950/40">
+                <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 shadow-sm dark:border-indigo-900/40 dark:bg-indigo-950/40">
                   <div className="flex items-center justify-between">
-                    <span className="text-[9.5px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                    <span className="text-[9.5px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                       Accumulated Reward Points
                     </span>
-                    <div className="grid h-6 w-6 place-items-center rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400">
+                    <div className="grid h-6 w-6 place-items-center rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
                       <Award size={13} />
                     </div>
                   </div>
                   <p className="mt-1.5 text-xl font-black tracking-tight text-slate-900 dark:text-white">
-                    {String(profile?.rewardPoints || 0)} <span className="text-xs font-extrabold text-purple-500">PTS</span>
+                    {String(profile?.rewardPoints || 0)} <span className="text-xs font-extrabold text-indigo-500 dark:text-indigo-400">PTS</span>
                   </p>
                   <p className="mt-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
                     VIP Loyalty rank active
@@ -468,7 +468,7 @@ function AdminProfileModal({
               {/* Account Telemetry & Contact Specifications */}
               <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
                 <div className="mb-2 flex items-center gap-1.5">
-                  <Sparkles size={13} className="text-indigo-500" />
+                  <Sparkles size={13} className="text-indigo-500 dark:text-indigo-400" />
                   <h4 className="m-0 text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
                     Account Profile Metadata
                   </h4>

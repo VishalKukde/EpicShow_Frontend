@@ -11,6 +11,7 @@ import { useThemeStore } from "@/store/themeStore";
 import type { Gaming } from "@/types/Gaming";
 import Image from "next/image";
 import { toast } from "@/lib/toast";
+import { SECTION_DISABLED_TITLE, SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 
 const formatDate = (value: string) => {
   const date = new Date(value);
@@ -33,6 +34,8 @@ const formatTime = (value: string) => {
 };
 
 export default function GamingDetailPage() {
+  const sectionBooking = useSectionBooking("gaming");
+
   const router = useRouter();
   const { id } = useParams();
   const [item, setItem] = useState<Gaming | null>(null);

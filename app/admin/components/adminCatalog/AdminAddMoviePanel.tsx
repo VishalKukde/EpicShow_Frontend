@@ -1,28 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { Movie } from "@/types/Movie";
 import {
-    Film,
-    Globe,
-    Sparkles,
-    PlusCircle,
-    CheckCircle2,
-    AlertTriangle,
-    FileCode,
-    Search,
-    ChevronLeft,
-    ChevronRight,
-    Star,
-    Clock,
-    UploadCloud,
-    Check,
-    Calendar,
-    Rocket,
-    Trash2,
-    Database,
-    Loader2,
+Film,
+Globe,
+Sparkles,
+PlusCircle,
+CheckCircle2,
+AlertTriangle,
+FileCode,
+Search,
+ChevronLeft,
+ChevronRight,
+Star,
+Clock,
+UploadCloud,
+Check,
+Calendar,
+Rocket,
+Trash2,
+Database,
+Loader2,
 } from "lucide-react";
 import AdminDeleteConfirmModal from "../shared/AdminDeleteConfirmModal";
 
@@ -301,7 +301,7 @@ export default function AdminAddMoviePanel() {
                             <h2 style={{ color: "var(--admin-text)" }} className="text-lg font-black m-0">
                                 Movie Catalog Manager
                             </h2>
-                            <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-black text-indigo-500 uppercase tracking-wider">
+                            <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-black text-indigo-500 uppercase tracking-wider dark:text-indigo-400">
                                 Live Database & TMDB v3
                             </span>
                         </div>
@@ -435,7 +435,7 @@ export default function AdminAddMoviePanel() {
                             style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                             className="p-12 text-center"
                         >
-                            <Loader2 className="mx-auto text-indigo-500 animate-spin" size={32} />
+                            <Loader2 className="mx-auto text-indigo-500 animate-spin dark:text-indigo-400" size={32} />
                             <p style={{ color: "var(--admin-text-secondary)" }} className="mt-3 text-xs font-bold">
                                 Loading movies from database...
                             </p>
@@ -503,7 +503,7 @@ export default function AdminAddMoviePanel() {
                                                     {movie.genre?.map((g) => (
                                                         <span
                                                             key={g}
-                                                            className="rounded-lg bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 text-[10px] font-black text-indigo-500"
+                                                            className="rounded-lg bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 text-[10px] font-black text-indigo-500 dark:text-indigo-400"
                                                         >
                                                             {g}
                                                         </span>
@@ -541,7 +541,7 @@ export default function AdminAddMoviePanel() {
                             style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                             className="p-12 text-center space-y-3"
                         >
-                            <Database className="mx-auto text-indigo-500" size={32} />
+                            <Database className="mx-auto text-indigo-500 dark:text-indigo-400" size={32} />
                             <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                 No Movies Found in Database
                             </h3>
@@ -567,7 +567,7 @@ export default function AdminAddMoviePanel() {
                     >
                         {/* Language Filter */}
                         <div className="flex items-center gap-2">
-                            <Globe size={16} className="text-indigo-500 shrink-0" />
+                            <Globe size={16} className="text-indigo-500 shrink-0 dark:text-indigo-400" />
                             <span style={{ color: "var(--admin-text)" }} className="text-xs font-bold">
                                 Language / Industry:
                             </span>
@@ -609,14 +609,14 @@ export default function AdminAddMoviePanel() {
                                 <button
                                     type="button"
                                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-indigo-500 cursor-pointer"
+                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-indigo-500 cursor-pointer dark:text-indigo-400"
                                 >
                                     <ChevronLeft size={16} />
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setPage((p) => p + 1)}
-                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-indigo-500 cursor-pointer"
+                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-indigo-500 cursor-pointer dark:text-indigo-400"
                                 >
                                     <ChevronRight size={16} />
                                 </button>
@@ -719,7 +719,7 @@ export default function AdminAddMoviePanel() {
                                                     {movie.genre?.map((g) => (
                                                         <span
                                                             key={g}
-                                                            className="rounded-lg bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 text-[10px] font-black text-indigo-500"
+                                                            className="rounded-lg bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 text-[10px] font-black text-indigo-500 dark:text-indigo-400"
                                                         >
                                                             {g}
                                                         </span>
@@ -742,7 +742,7 @@ export default function AdminAddMoviePanel() {
                                                 onClick={() => handleAddToSite(movie)}
                                                 disabled={curState === "saving" || curState === "success"}
                                                 className={`w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition cursor-pointer shadow-md ${curState === "success"
-                                                    ? "bg-emerald-600 text-white"
+                                                    ? "bg-indigo-600 text-white"
                                                     : curState === "saving"
                                                         ? "bg-indigo-500/50 text-white cursor-wait"
                                                         : "bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95"
@@ -775,7 +775,7 @@ export default function AdminAddMoviePanel() {
                                 style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                                 className="p-12 text-center space-y-3"
                             >
-                                <Sparkles className="mx-auto text-indigo-500 animate-bounce" size={32} />
+                                <Sparkles className="mx-auto text-indigo-500 animate-bounce dark:text-indigo-400" size={32} />
                                 <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                     Ready to Load TMDB Catalog
                                 </h3>
@@ -802,7 +802,7 @@ export default function AdminAddMoviePanel() {
                     >
                         {/* Language / Industry Filter */}
                         <div className="flex items-center gap-2">
-                            <Rocket size={18} className="text-amber-500 shrink-0" />
+                            <Rocket size={18} className="text-amber-500 shrink-0 dark:text-amber-400" />
                             <span style={{ color: "var(--admin-text)" }} className="text-xs font-bold">
                                 Upcoming Industry:
                             </span>
@@ -844,14 +844,14 @@ export default function AdminAddMoviePanel() {
                                 <button
                                     type="button"
                                     onClick={() => setUpcomingPage((p) => Math.max(1, p - 1))}
-                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-amber-500 cursor-pointer"
+                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-amber-500 cursor-pointer dark:text-amber-400"
                                 >
                                     <ChevronLeft size={16} />
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setUpcomingPage((p) => p + 1)}
-                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-amber-500 cursor-pointer"
+                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-amber-500 cursor-pointer dark:text-amber-400"
                                 >
                                     <ChevronRight size={16} />
                                 </button>
@@ -954,7 +954,7 @@ export default function AdminAddMoviePanel() {
                                                     {movie.genre?.map((g) => (
                                                         <span
                                                             key={g}
-                                                            className="rounded-lg bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-black text-amber-500"
+                                                            className="rounded-lg bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-black text-amber-500 dark:text-amber-400"
                                                         >
                                                             {g}
                                                         </span>
@@ -966,7 +966,7 @@ export default function AdminAddMoviePanel() {
                                                     <span className="flex items-center gap-1">
                                                         <Clock size={13} /> {movie.runtimeMinutes ? `${movie.runtimeMinutes} mins` : "120 mins (Est.)"}
                                                     </span>
-                                                    <span className="flex items-center gap-1 font-bold text-amber-500">
+                                                    <span className="flex items-center gap-1 font-bold text-amber-500 dark:text-amber-400">
                                                         <Calendar size={13} /> {movie.releaseDate ? `Releasing ${movie.releaseDate}` : "Coming Soon"}
                                                     </span>
                                                 </div>
@@ -980,7 +980,7 @@ export default function AdminAddMoviePanel() {
                                                 onClick={() => handleAddToSite(movie)}
                                                 disabled={curState === "saving" || curState === "success"}
                                                 className={`w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition cursor-pointer shadow-md ${curState === "success"
-                                                    ? "bg-emerald-600 text-white"
+                                                    ? "bg-indigo-600 text-white"
                                                     : curState === "saving"
                                                         ? "bg-amber-500/50 text-slate-950 cursor-wait"
                                                         : "bg-amber-500 hover:bg-amber-400 text-slate-950 font-black active:scale-95"
@@ -1013,7 +1013,7 @@ export default function AdminAddMoviePanel() {
                                 style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                                 className="p-12 text-center space-y-3"
                             >
-                                <Rocket className="mx-auto text-amber-500 animate-bounce" size={32} />
+                                <Rocket className="mx-auto text-amber-500 animate-bounce dark:text-amber-400" size={32} />
                                 <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                     Ready to Fetch Upcoming Movies
                                 </h3>
@@ -1037,7 +1037,7 @@ export default function AdminAddMoviePanel() {
                     className="p-6 shadow-lg space-y-5"
                 >
                     <div className="flex items-center gap-3">
-                        <UploadCloud className="text-indigo-500" size={24} />
+                        <UploadCloud className="text-indigo-500 dark:text-indigo-400" size={24} />
                         <div>
                             <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                 Bulk / Single Movie JSON Payload Import

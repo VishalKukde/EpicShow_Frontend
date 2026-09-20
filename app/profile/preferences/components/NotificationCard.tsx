@@ -1,4 +1,4 @@
-import { Bell, Sparkles } from "lucide-react";
+import { Bell } from "lucide-react";
 import { ComingSoonChip } from "./ComingSoonChip";
 import { ToggleRow } from "./ToggleRow";
 

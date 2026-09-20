@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Armchair, Clapperboard, Plane, Train, Trophy, Grid, Sparkles, Tag, Layers, CheckCircle2 } from "lucide-react";
+import { useEffect,useMemo,useState,type ReactNode } from "react";
+import { Armchair,Clapperboard,Train,Trophy,Sparkles,Tag,Layers,CheckCircle2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { SeatRow } from "@/types/Seat";
 
@@ -196,7 +196,7 @@ export default function AdminVenuesPanel() {
                     <div>
                         <span
                             style={{
-                                color: "#6C63FF",
+                                color: "#6366F1",
                                 fontSize: 10.5,
                                 fontWeight: 900,
                                 letterSpacing: ".08em",
@@ -259,21 +259,21 @@ export default function AdminVenuesPanel() {
                                 label="Total Capacity"
                                 value={`${formatInteger(activeStats.seats)} Seats`}
                                 sublabel={`${activeStats.rows} configured seating rows`}
-                                accent="#6C63FF"
+                                accent="#6366F1"
                                 icon={<Armchair size={16} />}
                             />
                             <ModernVenueKpiCard
                                 label="Seating Rows"
                                 value={`${activeStats.rows} Rows`}
                                 sublabel={`Rows A through ${String.fromCharCode(64 + activeStats.rows)}`}
-                                accent="#0EA5E9"
+                                accent="#38BDF8"
                                 icon={<Layers size={16} />}
                             />
                             <ModernVenueKpiCard
                                 label="Price Range"
                                 value={`${formatCurrency(activeStats.minPrice)} - ${formatCurrency(activeStats.maxPrice)}`}
                                 sublabel={`${activeStats.uniquePrices.length} distinct price tiers`}
-                                accent="#10B981"
+                                accent="#38BDF8"
                                 icon={<Tag size={16} />}
                             />
                             <ModernVenueKpiCard
@@ -364,7 +364,7 @@ export default function AdminVenuesPanel() {
                                                 color: "var(--admin-text-secondary)",
                                             }}
                                         >
-                                            Cinema ID: <span style={{ color: "#6C63FF", fontWeight: 900 }}>{activeLayout.cinemaId}</span>
+                                            Cinema ID: <span style={{ color: "#6366F1", fontWeight: 900 }}>{activeLayout.cinemaId}</span>
                                         </div>
                                     )}
                                 </div>
@@ -396,12 +396,12 @@ export default function AdminVenuesPanel() {
 
 function MovieLayoutPreview({ layout, prices }: { layout: MovieSeatLayout; prices: number[] }) {
     // Border colors by price tier (No gradients, distinct solid borders)
-    const tierBorderColors = ["#3B82F6", "#10B981", "#F59E0B", "#A855F7", "#EC4899"];
+    const tierBorderColors = ["#6366F1", "#F59E0B", "#38BDF8", "#4338CA", "#4F46E5"];
 
     const getPriceBadgeStyle = (price: number) => {
         const sortedPrices = [...prices].sort((a, b) => a - b);
         const index = sortedPrices.indexOf(price);
-        const borderColor = tierBorderColors[index % tierBorderColors.length] || "#3B82F6";
+        const borderColor = tierBorderColors[index % tierBorderColors.length] || "#38BDF8";
 
         let label = "Standard Tier";
         if (sortedPrices.length > 1) {

@@ -63,10 +63,14 @@ const TYPE_LABELS: Record<BookingType, string> = {
 };
 
 const STATUS_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-    confirmed: { bg: "rgba(16, 185, 129, 0.14)", text: "#10B981", border: "rgba(16, 185, 129, 0.28)" },
-    pending: { bg: "rgba(245, 158, 11, 0.14)", text: "#F59E0B", border: "rgba(245, 158, 11, 0.28)" },
-    cancelled: { bg: "rgba(239, 68, 68, 0.14)", text: "#EF4444", border: "rgba(239, 68, 68, 0.28)" },
-    refunded: { bg: "rgba(99, 102, 241, 0.14)", text: "#818CF8", border: "rgba(99, 102, 241, 0.28)" },
+    confirmed: { bg: "var(--status-paid-bg)", text: "var(--status-paid)", border: "var(--status-paid-border)" },
+    paid: { bg: "var(--status-paid-bg)", text: "var(--status-paid)", border: "var(--status-paid-border)" },
+    pending: { bg: "var(--status-pending-bg)", text: "var(--status-pending)", border: "var(--status-pending-border)" },
+    failed: { bg: "var(--status-failed-bg)", text: "var(--status-failed)", border: "var(--status-failed-border)" },
+    cancelled: { bg: "var(--status-cancelled-bg)", text: "var(--status-cancelled)", border: "var(--status-cancelled-border)" },
+    expired: { bg: "var(--status-expired-bg)", text: "var(--status-expired)", border: "var(--status-expired-border)" },
+    refunded: { bg: "var(--status-refunded-bg)", text: "var(--status-refunded)", border: "var(--status-refunded-border)" },
+    refund_initiated: { bg: "var(--status-refund-initiated-bg)", text: "var(--status-refund-initiated)", border: "var(--status-refund-initiated-border)" },
 };
 
 function formatCurrency(val: number) {
@@ -253,7 +257,7 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                             onClick={() => setFiltersOpen(true)}
                             style={{
                                 border: "none",
-                                background: "#6C63FF",
+                                background: "#6366F1",
                                 color: "#FFFFFF",
                                 borderRadius: 10,
                                 padding: "8px 16px",

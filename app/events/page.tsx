@@ -1,14 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect,useState } from "react";
 import { useRouter } from "next/navigation";
-import PageTransition from "../components/PageTransition";
-import CategoryHero from "../components/CategoryHero";
-import { ArrowLeft } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { Event } from "@/types/Event";
-import EventGrid from "./components/EventGrid";
 import ComingSoonPage from "../components/ComingSoonPage";
 
 export default function EventsPage() {

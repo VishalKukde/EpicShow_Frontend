@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import { apiFetch } from "@/lib/api";
 import {
-    Gamepad2,
-    Database,
-    PlusCircle,
-    Trash2,
-    Edit3,
-    Loader2,
-    CheckCircle2,
-    AlertTriangle,
-    UploadCloud,
-    Calendar,
-    MapPin,
-    X,
-    Save,
-    FileCode,
-    Sparkles,
-    Copy,
-    Clock,
+Gamepad2,
+Database,
+PlusCircle,
+Trash2,
+Edit3,
+Loader2,
+CheckCircle2,
+AlertTriangle,
+UploadCloud,
+Calendar,
+MapPin,
+X,
+Save,
+FileCode,
+Sparkles,
+Copy,
+Clock,
 } from "lucide-react";
 import AdminDeleteConfirmModal from "../shared/AdminDeleteConfirmModal";
 
@@ -297,7 +297,7 @@ export default function AdminAddGamingPanel() {
                 className="flex flex-wrap items-center justify-between gap-4 p-5 shadow-xs"
             >
                 <div className="flex items-center gap-3">
-                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-purple-600 text-white shadow-lg shadow-purple-600/30">
+                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
                         <Gamepad2 size={26} />
                     </div>
                     <div>
@@ -305,7 +305,7 @@ export default function AdminAddGamingPanel() {
                             <h2 style={{ color: "var(--admin-text)" }} className="text-lg font-black m-0">
                                 Gaming & Esports Catalog
                             </h2>
-                            <span className="rounded-full bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-black text-purple-400 uppercase tracking-wider">
+                            <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-black text-indigo-400 uppercase tracking-wider">
                                 Live Database
                             </span>
                         </div>
@@ -323,7 +323,7 @@ export default function AdminAddGamingPanel() {
                     <button
                         onClick={() => setActiveTab("database")}
                         className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "database"
-                            ? "bg-purple-600 text-white shadow-md shadow-purple-600/30"
+                            ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                             : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
                             }`}
                     >
@@ -334,7 +334,7 @@ export default function AdminAddGamingPanel() {
                     <button
                         onClick={() => setActiveTab("create")}
                         className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "create"
-                            ? "bg-purple-600 text-white shadow-md shadow-purple-600/30"
+                            ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                             : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
                             }`}
                     >
@@ -390,7 +390,7 @@ export default function AdminAddGamingPanel() {
                                         type="button"
                                         onClick={() => setFilterStatus("all")}
                                         className={`px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer border ${filterStatus === "all"
-                                            ? "bg-purple-600 text-white border-purple-600 shadow-xs"
+                                            ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
                                             : "border-slate-300 dark:border-slate-700 text-slate-400 hover:text-slate-200"
                                             }`}
                                     >
@@ -400,7 +400,7 @@ export default function AdminAddGamingPanel() {
                                         type="button"
                                         onClick={() => setFilterStatus("upcoming")}
                                         className={`px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer border flex items-center gap-1.5 ${filterStatus === "upcoming"
-                                            ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                                            ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
                                             : "border-slate-300 dark:border-slate-700 text-slate-400 hover:text-slate-200"
                                             }`}
                                     >
@@ -422,7 +422,7 @@ export default function AdminAddGamingPanel() {
                                     type="button"
                                     onClick={loadGamingEvents}
                                     disabled={status === "loading"}
-                                    className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-purple-400 transition hover:bg-purple-500/10"
+                                    className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-indigo-400 transition hover:bg-indigo-500/10"
                                 >
                                     {status === "loading" ? <Loader2 size={14} className="animate-spin" /> : <Database size={14} />}
                                     <span>Refresh Catalog</span>
@@ -437,7 +437,7 @@ export default function AdminAddGamingPanel() {
                             style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                             className="p-12 text-center"
                         >
-                            <Loader2 className="mx-auto text-purple-500 animate-spin" size={32} />
+                            <Loader2 className="mx-auto text-indigo-500 animate-spin dark:text-indigo-400" size={32} />
                             <p style={{ color: "var(--admin-text-secondary)" }} className="mt-3 text-xs font-bold">
                                 Fetching gaming events from database...
                             </p>
@@ -456,7 +456,7 @@ export default function AdminAddGamingPanel() {
                                     style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                                     className="p-12 text-center space-y-3"
                                 >
-                                    <Gamepad2 className="mx-auto text-purple-500" size={32} />
+                                    <Gamepad2 className="mx-auto text-indigo-500 dark:text-indigo-400" size={32} />
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         No Gaming Events Found ({filterStatus.toUpperCase()})
                                     </h3>
@@ -490,14 +490,14 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 borderRadius: 20,
                                             }}
-                                            className={`p-5 shadow-lg flex flex-col justify-between space-y-4 transition ${isExpired ? "hover:border-amber-500/40 border-amber-500/20" : "hover:border-purple-500/40"
+                                            className={`p-5 shadow-lg flex flex-col justify-between space-y-4 transition ${isExpired ? "hover:border-amber-500/40 border-amber-500/20" : "hover:border-indigo-500/40"
                                                 }`}
                                         >
                                             <div className="space-y-3">
                                                 {/* Badge & Expired Status Chip */}
                                                 <div className="flex items-center justify-between gap-2 flex-wrap">
                                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                                        <span className="rounded-full bg-purple-500/10 border border-purple-500/20 px-2.5 py-0.5 text-[10px] font-black text-purple-400 uppercase">
+                                                        <span className="rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 text-[10px] font-black text-indigo-400 uppercase">
                                                             {item.showType || "Gaming"}
                                                         </span>
                                                         {isExpired ? (
@@ -529,7 +529,7 @@ export default function AdminAddGamingPanel() {
 
                                                 <div className="space-y-1.5 text-xs text-slate-400 font-medium">
                                                     <p className="flex items-center gap-1.5 m-0">
-                                                        <Calendar size={14} className={isExpired ? "text-amber-400" : "text-purple-400"} />
+                                                        <Calendar size={14} className={isExpired ? "text-amber-400" : "text-indigo-400"} />
                                                         <span>{formattedDate}</span>
                                                     </p>
                                                     <p className="flex items-center gap-1.5 m-0">
@@ -540,7 +540,7 @@ export default function AdminAddGamingPanel() {
 
                                                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono">
                                                     <span style={{ color: "var(--admin-text-secondary)" }}>Ticket Pass:</span>
-                                                    <span className="font-bold text-emerald-500">₹{item.price}</span>
+                                                    <span className="font-bold text-indigo-500 dark:text-indigo-400">₹{item.price}</span>
                                                 </div>
                                             </div>
 
@@ -551,7 +551,7 @@ export default function AdminAddGamingPanel() {
                                                     onClick={() => handleCloneGaming(item)}
                                                     className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition cursor-pointer border active:scale-95 shadow-xs ${isExpired
                                                         ? "border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 dark:text-amber-300"
-                                                        : "border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 dark:text-purple-300"
+                                                        : "border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 dark:text-indigo-300"
                                                         }`}
                                                     title={isExpired ? "Re-create new upcoming event from this expired event" : "Clone event details into Form Builder"}
                                                 >
@@ -582,7 +582,7 @@ export default function AdminAddGamingPanel() {
                             type="button"
                             onClick={() => setCreateMode("form")}
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${createMode === "form"
-                                ? "bg-purple-600 text-white shadow-md shadow-purple-600/30"
+                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                                 : "text-slate-400 hover:text-slate-200"
                                 }`}
                         >
@@ -592,7 +592,7 @@ export default function AdminAddGamingPanel() {
                             type="button"
                             onClick={() => setCreateMode("json")}
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${createMode === "json"
-                                ? "bg-purple-600 text-white shadow-md shadow-purple-600/30"
+                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                                 : "text-slate-400 hover:text-slate-200"
                                 }`}
                         >
@@ -610,7 +610,7 @@ export default function AdminAddGamingPanel() {
                             className="p-6 shadow-lg space-y-5"
                         >
                             <div className="flex items-center gap-3">
-                                <Sparkles className="text-purple-500" size={24} />
+                                <Sparkles className="text-indigo-500 dark:text-indigo-400" size={24} />
                                 <div>
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         Create New Gaming Event (UI Form)
@@ -638,7 +638,7 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-purple-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -657,7 +657,7 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-purple-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -676,7 +676,7 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-purple-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -695,7 +695,7 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-purple-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -713,7 +713,7 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-purple-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -733,7 +733,7 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-purple-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -757,7 +757,7 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-purple-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -774,7 +774,7 @@ export default function AdminAddGamingPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-purple-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
                                 </div>
@@ -794,7 +794,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl p-3 text-xs font-medium outline-none focus:border-purple-500 resize-none"
+                                        className="w-full rounded-xl p-3 text-xs font-medium outline-none focus:border-indigo-500 resize-none"
                                     />
                                 </div>
 
@@ -809,7 +809,7 @@ export default function AdminAddGamingPanel() {
                                     <button
                                         type="submit"
                                         disabled={createStatus === "saving"}
-                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-purple-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-purple-600/30 transition hover:bg-purple-700 active:scale-95 disabled:opacity-50"
+                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 disabled:opacity-50"
                                     >
                                         {createStatus === "saving" ? (
                                             <Loader2 size={16} className="animate-spin" />
@@ -831,7 +831,7 @@ export default function AdminAddGamingPanel() {
                             className="p-6 shadow-lg space-y-5"
                         >
                             <div className="flex items-center gap-3">
-                                <UploadCloud className="text-purple-500" size={24} />
+                                <UploadCloud className="text-indigo-500 dark:text-indigo-400" size={24} />
                                 <div>
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         Insert Gaming Event JSON Payload
@@ -856,7 +856,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-2xl p-4 text-xs font-mono outline-none focus:border-purple-500 leading-relaxed resize-none"
+                                        className="w-full rounded-2xl p-4 text-xs font-mono outline-none focus:border-indigo-500 leading-relaxed resize-none"
                                     />
                                 </div>
 
@@ -882,7 +882,7 @@ export default function AdminAddGamingPanel() {
                                     <button
                                         type="submit"
                                         disabled={jsonStatus === "saving"}
-                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-purple-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-purple-600/30 transition hover:bg-purple-700 active:scale-95 disabled:opacity-50"
+                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 disabled:opacity-50"
                                     >
                                         <UploadCloud size={16} />
                                         <span>{jsonStatus === "saving" ? "Inserting Event..." : "Insert Event to Database"}</span>
@@ -908,7 +908,7 @@ export default function AdminAddGamingPanel() {
                         {/* Header */}
                         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
                             <div className="flex items-center gap-3">
-                                <div className="grid h-10 w-10 place-items-center rounded-xl bg-purple-600 text-white shadow-md">
+                                <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-white shadow-md">
                                     <Edit3 size={20} />
                                 </div>
                                 <div>
@@ -945,7 +945,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-purple-500"
+                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500"
                                     />
                                 </div>
 
@@ -963,7 +963,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-purple-500"
+                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500"
                                     />
                                 </div>
 
@@ -981,7 +981,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-purple-500"
+                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500"
                                     />
                                 </div>
 
@@ -999,7 +999,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-purple-500"
+                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500"
                                     />
                                 </div>
 
@@ -1017,7 +1017,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-purple-500"
+                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500"
                                     />
                                 </div>
 
@@ -1036,7 +1036,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-purple-500"
+                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500"
                                     />
                                 </div>
 
@@ -1054,7 +1054,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-purple-500"
+                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500"
                                     />
                                 </div>
 
@@ -1071,7 +1071,7 @@ export default function AdminAddGamingPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-purple-500"
+                                        className="w-full rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:border-indigo-500"
                                     />
                                 </div>
                             </div>
@@ -1090,7 +1090,7 @@ export default function AdminAddGamingPanel() {
                                         border: "1px solid var(--admin-border)",
                                         color: "var(--admin-text)",
                                     }}
-                                    className="w-full rounded-xl p-3 text-xs font-medium outline-none focus:border-purple-500 resize-none"
+                                    className="w-full rounded-xl p-3 text-xs font-medium outline-none focus:border-indigo-500 resize-none"
                                 />
                             </div>
 
@@ -1112,7 +1112,7 @@ export default function AdminAddGamingPanel() {
                                 <button
                                     type="submit"
                                     disabled={editStatus === "saving"}
-                                    className="flex cursor-pointer items-center gap-2 rounded-xl bg-purple-600 px-5 py-2 text-xs font-extrabold text-white shadow-lg shadow-purple-600/30 transition hover:bg-purple-700 active:scale-95 disabled:opacity-50"
+                                    className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 disabled:opacity-50"
                                 >
                                     {editStatus === "saving" ? (
                                         <Loader2 size={16} className="animate-spin" />

@@ -6,7 +6,7 @@ import ScreenIndicator from "./components/ScreenIndicator";
 import Seats from "./components/Seats";
 import { Seat } from "@/types/Seat";
 import PageTransition from "@/app/components/PageTransition";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useBookingStore } from "@/store/bookingStore";
 import { useSeatLayout } from "@/hooks/useSeatLayout";
 import { useSeatActions } from "@/hooks/useSeatActions";
@@ -15,8 +15,20 @@ import { toast } from "@/lib/toast";
 import { useAuth } from "@/context/AuthContext";
 import { getTicketLimit } from "@/lib/proPerks";
 import { useThemeStore } from "@/store/themeStore";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 export default function SeatLayout() {
+  const routeParams = useParams();
+  const routeId = String(routeParams?.id ?? "");
+
+  return (
+    <SectionBookingGuard section="movies" backHref={`/movies/${routeId}`} backLabel="Back to movie">
+      <SeatLayoutContent />
+    </SectionBookingGuard>
+  );
+}
+
+function SeatLayoutContent() {
   const router = useRouter();
   const mode = useThemeStore((s) => s.mode);
   // ✅ FIXED TYPE

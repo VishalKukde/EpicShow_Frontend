@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Film, Plane, Train, Trophy } from "lucide-react";
+import { Film,Train,Trophy } from "lucide-react";
 import type {
-  FlightSeatPreference,
-  MovieSeatZone,
-  SeatPreferenceCategory,
-  SeatPreferences,
-  SportSeatPreference,
-  TrainSeatPreference,
+FlightSeatPreference,
+MovieSeatZone,
+SeatPreferenceCategory,
+SeatPreferences,
+SportSeatPreference,
+TrainSeatPreference,
 } from "./PreferenceTypes";
 import { ComingSoonChip } from "./ComingSoonChip";
 

@@ -1,26 +1,32 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useEffect,useMemo,useState } from "react";
+import { useParams,useRouter } from "next/navigation";
 import {
-  Calendar,
-  ChevronDown,
-  Clock,
-  Crosshair,
-  Home,
-  MapPin,
-  Plane,
-  Shield,
-  Sparkles,
-  Ticket,
-  User,
-  Users,
+Calendar,
+ChevronDown,
+Clock,
+Crosshair,
+Home,
+MapPin,
+Plane,
+Shield,
+Sparkles,
+Ticket,
+User,
+Users,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import PageTransition from "@/app/components/PageTransition";
-import { toSportBookingItem, type SportMatch } from "@/app/sports/data";
-import { fetchSportById, fetchTeamPlayers, type TeamRoster } from "@/lib/sportsApi";
+import { toSportBookingItem,type SportMatch } from "@/app/sports/data";
+import { fetchSportById,fetchTeamPlayers,type TeamRoster } from "@/lib/sportsApi";
 import { useSportBookingStore } from "@/store/sportBookingStore";
+import {
+  SECTION_DISABLED_TITLE,
+  SectionBookingBanner,
+  useSectionBooking,
+} from "@/components/section/SectionBookingGate";
+import { toast } from "@/lib/toast";
 import { useThemeStore } from "@/store/themeStore";
 
 const TEAM_THEMES: Array<{
@@ -100,6 +106,8 @@ const formatDate = (date: string) =>
   }).format(new Date(`${date}T00:00:00`));
 
 export default function SportDetailPage() {
+  const sportsBooking = useSectionBooking("sports");
+
   const { id } = useParams();
   const router = useRouter();
   const [match, setMatch] = useState<SportMatch | null>(null);
@@ -201,6 +209,11 @@ export default function SportDetailPage() {
   }
 
   const handleProceed = () => {
+    if (!sportsBooking.enabled) {
+      toast.warning(sportsBooking.message, SECTION_DISABLED_TITLE);
+      return;
+    }
+
     setItem("sport", toSportBookingItem(match));
     setShow(match.venueId, match.venue, match.date, match.time);
     router.push(`/sports/${match._id}/seat-layout`);
@@ -512,6 +525,8 @@ export default function SportDetailPage() {
             )}
           </div>
 
+          {!sportsBooking.enabled && <SectionBookingBanner message={sportsBooking.message} className="mb-5" />}
+
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -519,21 +534,34 @@ export default function SportDetailPage() {
             className="hidden sm:flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className={`text-sm ${dark ? "text-zinc-400" : "text-slate-600"}`}>
-              Secure your seats now. Free users can pick 2 seats, Pro members up to 5.
+              {sportsBooking.enabled
+                ? "Secure your seats now. Free users can pick 2 seats, Pro members up to 5."
+                : "Seat selection for this match will open here soon."}
             </div>
             <button
               onClick={handleProceed}
-              className={`cursor-pointer inline-flex items-center justify-center rounded-2xl px-6 py-3 text-sm font-medium text-white transition ${dark ? "bg-indigo-600 hover:bg-indigo-500" : "bg-gray-900 hover:bg-gray-800"}`}
+              disabled={!sportsBooking.enabled}
+              title={sportsBooking.enabled ? undefined : SECTION_DISABLED_TITLE}
+              className={`inline-flex items-center justify-center rounded-2xl px-6 py-3 text-sm font-medium text-white transition ${
+                sportsBooking.enabled
+                  ? `cursor-pointer ${dark ? "bg-indigo-600 hover:bg-indigo-500" : "bg-gray-900 hover:bg-gray-800"}`
+                  : `cursor-not-allowed ${dark ? "bg-zinc-700 text-zinc-300" : "bg-slate-300 text-slate-600"}`
+              }`}
             >
-              Proceed to Seats
+              {sportsBooking.enabled ? "Proceed to Seats" : "Booking opens soon"}
             </button>
           </motion.div>
           <div className={`fixed inset-x-0 bottom-16 z-20 px-4 py-3 sm:hidden ${dark ? "bg-zinc-950/95" : "bg-white/95"}`}>
             <button
               onClick={handleProceed}
-              className={`w-full cursor-pointer rounded-2xl px-6 py-3 text-sm font-medium text-white transition ${dark ? "bg-indigo-600 hover:bg-indigo-500" : "bg-gray-900 hover:bg-gray-800"}`}
+              disabled={!sportsBooking.enabled}
+              className={`w-full rounded-2xl px-6 py-3 text-sm font-medium text-white transition ${
+                sportsBooking.enabled
+                  ? `cursor-pointer ${dark ? "bg-indigo-600 hover:bg-indigo-500" : "bg-gray-900 hover:bg-gray-800"}`
+                  : `cursor-not-allowed ${dark ? "bg-zinc-700 text-zinc-300" : "bg-slate-300 text-slate-600"}`
+              }`}
             >
-              Proceed to Seats
+              {sportsBooking.enabled ? "Proceed to Seats" : "Booking opens soon"}
             </button>
           </div>
         </div>

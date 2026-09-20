@@ -161,7 +161,7 @@ export default function AdminBannersPanel() {
                         <span style={{ color: "var(--admin-text)" }} className="text-2xl font-black">
                             {(totalImpressions / 1000).toFixed(1)}K
                         </span>
-                        <span className="text-xs font-bold text-indigo-500">+12.4% vs last week</span>
+                        <span className="text-xs font-bold text-indigo-500 dark:text-indigo-400">+12.4% vs last week</span>
                     </div>
                 </div>
 
@@ -181,7 +181,7 @@ export default function AdminBannersPanel() {
                         <span style={{ color: "var(--admin-text)" }} className="text-2xl font-black">
                             {avgCtr}%
                         </span>
-                        <span className="text-xs font-bold text-amber-500">{totalClicks.toLocaleString()} Clicks</span>
+                        <span className="text-xs font-bold text-amber-500 dark:text-amber-400">{totalClicks.toLocaleString()} Clicks</span>
                     </div>
                 </div>
 
@@ -201,7 +201,7 @@ export default function AdminBannersPanel() {
                         <span style={{ color: "var(--admin-text)" }} className="text-2xl font-black">
                             ₹8,45,000
                         </span>
-                        <span className="rounded-full bg-purple-500/10 px-2 py-0.5 text-xs font-extrabold text-purple-500">
+                        <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-xs font-extrabold text-indigo-500 dark:text-indigo-400">
                             High Return
                         </span>
                     </div>
@@ -285,12 +285,12 @@ export default function AdminBannersPanel() {
                         <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                             <div className="flex items-center justify-between text-xs font-bold text-slate-500 border-b border-slate-200 dark:border-slate-800 pb-3">
                                 <div className="flex items-center gap-1">
-                                    <ExternalLink size={13} className="text-indigo-500" />
+                                    <ExternalLink size={13} className="text-indigo-500 dark:text-indigo-400" />
                                     <span className="font-mono text-indigo-600 dark:text-indigo-400">{banner.targetRoute}</span>
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <span>{banner.impressions.toLocaleString()} views</span>
-                                    <span className="text-indigo-500">{banner.clicks.toLocaleString()} clicks</span>
+                                    <span className="text-indigo-500 dark:text-indigo-400">{banner.clicks.toLocaleString()} clicks</span>
                                 </div>
                             </div>
 

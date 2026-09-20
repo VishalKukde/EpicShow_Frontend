@@ -1,0 +1,479 @@
+/* Ticket modal — tokens follow the app theme so light/dark match the rest of the profile area.
+   Sizing uses plain vh/px (no dvh, no container queries) so the layout is identical in every browser. */
+.card {
+  --tk-surface: var(--surface, #ffffff);
+  --tk-line: var(--border, #e5e7eb);
+  --tk-text: var(--text-primary, #171717);
+  --tk-muted: var(--text-muted, #6b7280);
+  --tk-subtle: rgba(15, 23, 42, 0.035);
+  --tk-accent: #6366f1;
+
+  position: relative;
+  width: 100%;
+  max-height: 92vh;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--tk-surface);
+  border: 1px solid var(--tk-line);
+  box-shadow: 0 40px 90px -40px rgba(2, 6, 23, 0.55);
+  color: var(--tk-text);
+  user-select: none;
+}
+
+:global(html.theme-dark) .card {
+  --tk-subtle: rgba(255, 255, 255, 0.045);
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-height: inherit;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+}
+
+/* ── Stub ─────────────────────────────────── */
+.stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 190px;
+  padding: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #111427, #0b0d16);
+  color: #fff;
+}
+
+@media (min-width: 900px) {
+  .stub {
+    min-height: 0;
+    padding: 22px;
+  }
+}
+
+.stubImg {
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+.stubShade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(2, 6, 23, 0.55) 0%, rgba(2, 6, 23, 0.35) 40%, rgba(2, 6, 23, 0.92) 100%),
+    radial-gradient(120% 80% at 0% 0%, rgba(99, 102, 241, 0.35), transparent 60%);
+}
+
+.stubTop,
+.stubBottom {
+  position: relative;
+  z-index: 1;
+}
+
+.stubTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 42px; /* clear of the close button */
+}
+
+@media (min-width: 900px) {
+  .stubTop {
+    padding-right: 0;
+  }
+}
+
+.stubKicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.stubTitle {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.stubMeta {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.stubVenue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.seatWrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.25);
+}
+
+.seatLabel {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.seat {
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.perforation {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .perforation {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 0;
+    border-right: 2px dashed var(--tk-line);
+    z-index: 2;
+  }
+}
+
+/* ── Body ─────────────────────────────────── */
+.body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+}
+
+.bodyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 64px 14px 20px;
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.bookingId,
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.total {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.totalValue {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.section {
+  padding: 14px 20px 16px;
+  border-bottom: 1px solid var(--tk-line);
+}
+
+@media (min-width: 900px) {
+  .section + .section {
+    border-left: 1px solid var(--tk-line);
+  }
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tk-muted);
+}
+
+.sectionIcon {
+  width: 13px;
+  height: 13px;
+  color: var(--tk-accent);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--tk-line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.rowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tk-muted);
+}
+
+.rowIcon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.rowValue {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Long ids stack under their label instead of squeezing into a narrow column */
+.rowStack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.rowStack .rowValue {
+  text-align: left;
+}
+
+.mono {
+  font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
+}
+
+/* Close button — uses theme vars so it never disagrees with the active theme */
+.close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-surface);
+  color: var(--tk-text);
+  box-shadow: 0 6px 16px -8px rgba(2, 6, 23, 0.4);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.close:hover {
+  border-color: var(--tk-accent);
+  color: var(--tk-accent);
+}
+
+@media (min-width: 900px) {
+  .close {
+    top: 14px;
+    right: 14px;
+  }
+}
+
+.pnr {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-subtle);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--tk-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.copyBtn:hover {
+  color: var(--tk-accent);
+  border-color: var(--tk-accent);
+}
+
+.note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--tk-subtle);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--tk-muted);
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--tk-line);
+  background: var(--tk-surface);
+}
+
+/* ── Chips ────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tone-paid {
+  color: var(--status-paid);
+  background: rgba(16, 185, 129, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.34);
+}
+
+.tone-pending {
+  color: var(--status-pending);
+  background: rgba(245, 158, 11, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.34);
+}
+
+.tone-failed {
+  color: var(--status-failed);
+  background: rgba(239, 68, 68, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.34);
+}
+
+.tone-cancelled {
+  color: var(--status-cancelled);
+  background: rgba(236, 72, 153, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.34);
+}
+
+.tone-expired {
+  color: var(--status-expired);
+  background: rgba(100, 116, 139, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(100, 116, 139, 0.34);
+}
+
+.tone-refunded {
+  color: var(--status-refunded);
+  background: rgba(99, 102, 241, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.34);
+}
+
+.tone-refund-initiated {
+  color: var(--status-refund-initiated);
+  background: rgba(56, 189, 248, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.34);
+}
+
+/* Chips on the dark stub always use the dark-mode step */
+.stubTop .chip {
+  color: #fff;
+}
+
+.stubTop .tone-paid {
+  color: var(--status-paid);
+}
+
+.stubTop .tone-pending {
+  color: var(--status-pending);
+}
+
+.stubTop .tone-failed {
+  color: var(--status-failed);
+}
+
+.stubTop .tone-cancelled {
+  color: var(--status-cancelled);
+}
+
+.stubTop .tone-expired {
+  color: var(--status-expired);
+}
+
+.stubTop .tone-refunded {
+  color: var(--status-refunded);
+}
+
+.stubTop .tone-refund-initiated {
+  color: var(--status-refund-initiated);
+}
+
+:global(html.theme-light) .stubTop .tone-paid { color: #6ee7b7; }
+:global(html.theme-light) .stubTop .tone-pending { color: #fcd34d; }
+:global(html.theme-light) .stubTop .tone-failed { color: #fca5a5; }
+:global(html.theme-light) .stubTop .tone-cancelled { color: #f9a8d4; }
+:global(html.theme-light) .stubTop .tone-expired { color: #cbd5e1; }
+:global(html.theme-light) .stubTop .tone-refunded { color: #a5b4fc; }
+:global(html.theme-light) .stubTop .tone-refund-initiated { color: #7dd3fc; }

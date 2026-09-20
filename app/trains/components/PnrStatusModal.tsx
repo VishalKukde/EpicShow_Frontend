@@ -1,21 +1,19 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { FormEvent,useMemo,useState } from "react";
+import { motion,AnimatePresence } from "framer-motion";
 import {
-    BadgeCheck,
-    Calendar,
-    Clock3,
-    CreditCard,
-    Hash,
-    IndianRupee,
-    MapPin,
-    Search,
-    Ticket,
-    TrainFront,
-    User,
-    Users,
-    X,
+BadgeCheck,
+Calendar,
+Clock3,
+CreditCard,
+Hash,
+IndianRupee,
+MapPin,
+Search,TrainFront,
+User,
+Users,
+X
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";

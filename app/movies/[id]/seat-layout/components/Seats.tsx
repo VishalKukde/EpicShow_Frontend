@@ -1,5 +1,5 @@
 import { useThemeStore } from '@/store/themeStore';
-import { Seat, SeatRow } from '@/types/Seat';
+import { Seat,SeatRow } from '@/types/Seat';
 import type { MovieSeatPreference } from '@/types/Auth';
 import { X } from "lucide-react";
 

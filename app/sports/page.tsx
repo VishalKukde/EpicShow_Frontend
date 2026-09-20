@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 import { motion } from "framer-motion";
 import PageTransition from "../components/PageTransition";
 import CategoryHero from "../components/CategoryHero";
@@ -148,6 +149,8 @@ const getTeamTheme = (teamName: string) => {
 };
 
 export default function SportsPage() {
+  const sportsBooking = useSectionBooking("sports");
+
   const [matches, setMatches] = useState<SportMatch[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [teamFilter, setTeamFilter] = useState<string>("all");
@@ -200,6 +203,8 @@ export default function SportsPage() {
               {error}
             </div>
           )}
+          {!sportsBooking.enabled && <SectionBookingBanner message={sportsBooking.message} className="mb-6" />}
+
           <div className="mb-6 flex flex-wrap items-center gap-2">
             <label
               htmlFor="team-filter"

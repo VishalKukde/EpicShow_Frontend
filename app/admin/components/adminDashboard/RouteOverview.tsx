@@ -29,7 +29,7 @@ export default function RouteOverview({ activeItem, dashboard, loading }: RouteO
           formatter={(val) => (loading ? "–" : compact.format(val))}
           isInteger={true}
           helper={`Overall ${label.toLowerCase()} bookings`}
-          color="#6C63FF"
+          color="#6366F1"
         />
         <KpiCard
           label={`${label} Revenue`}
@@ -37,7 +37,7 @@ export default function RouteOverview({ activeItem, dashboard, loading }: RouteO
           formatter={(val) => (loading ? "–" : formatCurrency(val))}
           isInteger={false}
           helper={`Overall ${label.toLowerCase()} sales`}
-          color="#10B981"
+          color="#38BDF8"
         />
         <KpiCard
           label="Payment Success Rate"
@@ -45,7 +45,7 @@ export default function RouteOverview({ activeItem, dashboard, loading }: RouteO
           formatter={(val) => (loading ? "–" : `${val}%`)}
           isInteger={true}
           helper={`${compact.format(paidCount)} paid & confirmed`}
-          color="#0EA5E9"
+          color="#F59E0B"
         />
         <KpiCard
           label="Pending & Refund Queue"
@@ -53,7 +53,7 @@ export default function RouteOverview({ activeItem, dashboard, loading }: RouteO
           formatter={() => (loading ? "–" : `${pendingCount} Pending / ${refundCount} Refunded`)}
           isInteger={true}
           helper="Requires admin review"
-          color="#F59E0B"
+          color="#4F46E5"
         />
       </div>
     </div>

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { PassengerDetail, SavedTrainPassenger } from "@/types/Train";
-import { Save, UserRound, X } from "lucide-react";
+import { PassengerDetail,SavedTrainPassenger } from "@/types/Train";
+import { Save,UserRound } from "lucide-react";
 
 interface PassengerFormProps {
   passengerIndex: number;

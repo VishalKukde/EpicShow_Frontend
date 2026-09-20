@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Calendar, Clock, Heart, Lock } from "lucide-react";
+import { Heart,Lock } from "lucide-react";
 import type { MovieRowItem } from "./MovieRow";
 
 type UpcomingMovieCardProps = {

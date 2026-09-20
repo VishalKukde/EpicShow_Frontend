@@ -49,11 +49,13 @@ type OrdersResponse = {
 };
 
 const STATUS_COLORS: Record<string, { bg: string; text: string; border: string; label: string }> = {
-    paid: { bg: "rgba(16, 185, 129, 0.14)", text: "#10B981", border: "rgba(16, 185, 129, 0.28)", label: "PAID" },
-    failed: { bg: "rgba(239, 68, 68, 0.14)", text: "#EF4444", border: "rgba(239, 68, 68, 0.28)", label: "FAILED" },
-    refunded: { bg: "rgba(99, 102, 241, 0.14)", text: "#818CF8", border: "rgba(99, 102, 241, 0.28)", label: "REFUNDED" },
-    refund_initiated: { bg: "rgba(245, 158, 11, 0.14)", text: "#F59E0B", border: "rgba(245, 158, 11, 0.28)", label: "REFUND INITIATED" },
-    cancelled: { bg: "rgba(245, 158, 11, 0.14)", text: "#F59E0B", border: "rgba(245, 158, 11, 0.28)", label: "CANCELLED" },
+    paid: { bg: "var(--status-paid-bg)", text: "var(--status-paid)", border: "var(--status-paid-border)", label: "PAID" },
+    pending: { bg: "var(--status-pending-bg)", text: "var(--status-pending)", border: "var(--status-pending-border)", label: "PENDING" },
+    failed: { bg: "var(--status-failed-bg)", text: "var(--status-failed)", border: "var(--status-failed-border)", label: "FAILED" },
+    cancelled: { bg: "var(--status-cancelled-bg)", text: "var(--status-cancelled)", border: "var(--status-cancelled-border)", label: "CANCELLED" },
+    expired: { bg: "var(--status-expired-bg)", text: "var(--status-expired)", border: "var(--status-expired-border)", label: "EXPIRED" },
+    refunded: { bg: "var(--status-refunded-bg)", text: "var(--status-refunded)", border: "var(--status-refunded-border)", label: "REFUNDED" },
+    refund_initiated: { bg: "var(--status-refund-initiated-bg)", text: "var(--status-refund-initiated)", border: "var(--status-refund-initiated-border)", label: "REFUND INITIATED" },
 };
 
 function formatDecimalCurrency(val: number) {
@@ -362,7 +364,7 @@ export default function AdminOrdersTable() {
                             onClick={() => setFiltersOpen(true)}
                             style={{
                                 border: "none",
-                                background: "#6C63FF",
+                                background: "#6366F1",
                                 color: "#FFFFFF",
                                 borderRadius: 10,
                                 padding: "8px 16px",
@@ -426,7 +428,7 @@ export default function AdminOrdersTable() {
                                             <strong
                                                 title={displayId}
                                                 style={{
-                                                    color: "#6C63FF",
+                                                    color: "#6366F1",
                                                     fontSize: 12,
                                                     display: "block",
                                                     maxWidth: 120,
@@ -600,7 +602,7 @@ function SeatPanel({ seats }: { seats: string[] }) {
             <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">Seats Allocation</p>
             <div className="flex flex-wrap gap-1.5">
                 {seats.length ? seats.map((seat) => (
-                    <span key={seat} className="rounded-full border border-purple-400/30 bg-purple-500/10 px-2.5 py-1 text-[11px] font-black text-purple-600 dark:text-purple-300">{seat}</span>
+                    <span key={seat} className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-black text-indigo-600 dark:text-indigo-300">{seat}</span>
                 )) : <span className="text-xs font-bold text-slate-500 dark:text-slate-400">No seat data available</span>}
             </div>
         </div>

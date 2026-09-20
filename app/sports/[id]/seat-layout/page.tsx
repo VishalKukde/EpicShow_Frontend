@@ -12,6 +12,7 @@ import { toSportBookingItem, type SportMatch } from "@/app/sports/data";
 import { fetchSportById } from "@/lib/sportsApi";
 import { useThemeStore } from "@/store/themeStore";
 import { getTicketLimit } from "@/lib/proPerks";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 const DEFAULT_PRICES = {
   standard: 320,
@@ -161,6 +162,16 @@ const buildStandLayouts = (prices: typeof DEFAULT_PRICES) =>
   }, {});
 
 export default function SportSeatLayout() {
+  const { id } = useParams();
+
+  return (
+    <SectionBookingGuard section="sports" backHref={`/sports/${String(id)}`} backLabel="Back to match">
+      <SportSeatLayoutContent />
+    </SectionBookingGuard>
+  );
+}
+
+function SportSeatLayoutContent() {
   const router = useRouter();
   const { id } = useParams();
   const [match, setMatch] = useState<SportMatch | null>(null);

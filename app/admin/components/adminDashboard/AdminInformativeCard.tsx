@@ -16,7 +16,7 @@ const CHANNELS_CONFIG = [
         type: "movies",
         badge: "🍿 Movie Channel",
         tag: "🎬 Top Trending Vertical",
-        color: "#6C63FF",
+        color: "#6366F1",
     },
     {
         type: "sports",
@@ -34,7 +34,7 @@ const CHANNELS_CONFIG = [
         type: "trains",
         badge: "🚆 Train Channel",
         tag: "🎫 Express Transit Lines",
-        color: "#0EA5E9",
+        color: "#38BDF8",
     },
 ];
 

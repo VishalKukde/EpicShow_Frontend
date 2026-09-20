@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import TicketFooter from "./TicketFooter";
 import { apiFetch } from "@/lib/api";
-import { TicketHeader } from "./TicketHeader";
-import { BookingDetails } from "./BookingDetails";
 import TicketModalSkeleton from "./skeleton/TicketModalSkeleton";
-import { PaymentCard } from "./PaymentDetails";
-import RefundDetails from "./RefundDetails";
+import TicketModalView from "./TicketModalView";
 import type { Booking } from "@/types/Booking";
 import type { Payment } from "@/types/Payment";
 
@@ -111,47 +107,6 @@ export default function TicketModalContent({
   }
 
   return (
-    <div className="relative mx-auto flex h-auto w-full max-h-[94dvh] select-none flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:rounded-3xl">
-      <TicketHeader id={id} name={show.name} closeHref={closeHref} status={data.booking.status} />
-
-      <div className="flex-1 overflow-y-auto bg-gray-50/70 p-2.5 sm:p-3 md:p-4">
-        <div className="grid h-full grid-cols-1 gap-2.5 sm:gap-3 xl:grid-cols-3">
-          <div className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
-            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500">
-              Booking Details
-            </h3>
-            <BookingDetails booking={data.booking} />
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
-            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500">
-              Payment Details
-            </h3>
-            <PaymentCard payment={data.payment} />
-          </div>
-
-          <RefundDetails
-            status={data.payment?.status ?? null}
-            amount={data.payment?.amount ?? null}
-            date={data.payment?.createdAt ?? null}
-          />
-        </div>
-      </div>
-
-      <div className="border-t border-gray-200 bg-white p-2.5 sm:p-3 md:p-4">
-        <TicketFooter
-          showName={show.name}
-          bookingId={id}
-          bookingStatus={data.booking.status}
-          movieId={data.booking.itemId}
-          cinemaId={data.booking.cinemaId}
-          date={data.booking.date}
-          slot={data.booking.slot}
-          seatIds={data.booking.seatIds}
-          amount={data.booking.amount}
-          posterUrl={show.imageUrl}
-        />
-      </div>
-    </div>
+    <TicketModalView id={id} booking={data.booking} payment={data.payment} show={show} closeHref={closeHref} type={type} />
   );
 }

@@ -99,7 +99,7 @@ export default function RevenueChart({ data = [], expanded }: RevenueChartProps)
                                         <span style={{ fontWeight: 800, color: "var(--admin-text)", fontSize: 12.5 }}>
                                             {item.month} Revenue
                                         </span>
-                                        <span style={{ fontWeight: 800, color: "#6C63FF", fontSize: 13 }}>
+                                        <span style={{ fontWeight: 800, color: "#6366F1", fontSize: 13 }}>
                                             {formatCurrency(item.revenue)}
                                         </span>
                                     </div>
@@ -132,11 +132,11 @@ export default function RevenueChart({ data = [], expanded }: RevenueChartProps)
                                             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 12px", fontSize: 10.5 }}>
                                                 <div style={{ display: "flex", justifyContent: "space-between", color: "var(--admin-text)" }}>
                                                     <span>Movies ({cats.movies?.count || 0})</span>
-                                                    <strong style={{ color: "#6C63FF", marginLeft: 6 }}>{formatCurrency(cats.movies?.sales || 0)}</strong>
+                                                    <strong style={{ color: "#6366F1", marginLeft: 6 }}>{formatCurrency(cats.movies?.sales || 0)}</strong>
                                                 </div>
                                                 <div style={{ display: "flex", justifyContent: "space-between", color: "var(--admin-text)" }}>
                                                     <span>Sports ({cats.sports?.count || 0})</span>
-                                                    <strong style={{ color: "#10B981", marginLeft: 6 }}>{formatCurrency(cats.sports?.sales || 0)}</strong>
+                                                    <strong style={{ color: "#38BDF8", marginLeft: 6 }}>{formatCurrency(cats.sports?.sales || 0)}</strong>
                                                 </div>
                                                 <div style={{ display: "flex", justifyContent: "space-between", color: "var(--admin-text)" }}>
                                                     <span>Gaming ({cats.gaming?.count || 0})</span>
@@ -144,7 +144,7 @@ export default function RevenueChart({ data = [], expanded }: RevenueChartProps)
                                                 </div>
                                                 <div style={{ display: "flex", justifyContent: "space-between", color: "var(--admin-text)" }}>
                                                     <span>Trains ({cats.trains?.count || 0})</span>
-                                                    <strong style={{ color: "#0EA5E9", marginLeft: 6 }}>{formatCurrency(cats.trains?.sales || 0)}</strong>
+                                                    <strong style={{ color: "#4338CA", marginLeft: 6 }}>{formatCurrency(cats.trains?.sales || 0)}</strong>
                                                 </div>
                                             </div>
                                         </>
@@ -161,7 +161,7 @@ export default function RevenueChart({ data = [], expanded }: RevenueChartProps)
                                     height: `${Math.max((item.revenue / max) * (expanded ? 140 : 100), 6)}px`,
                                     borderRadius: "6px 6px 2px 2px",
                                     background: isHovered
-                                        ? "#6C63FF"
+                                        ? "#6366F1"
                                         : isCurrentMonth
                                             ? "rgba(108, 99, 255, 0.75)"
                                             : "var(--admin-chart-muted)",

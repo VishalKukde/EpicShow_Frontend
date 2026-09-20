@@ -1,7 +1,6 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { Activity, CheckCircle2, Clock3, Ticket, Wallet } from "lucide-react";
 import { useThemeStore } from "@/store/themeStore";
 
 const activityFeed = [

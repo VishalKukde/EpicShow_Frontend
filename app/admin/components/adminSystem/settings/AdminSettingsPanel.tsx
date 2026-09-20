@@ -2,24 +2,22 @@
 
 import { useState } from "react";
 import {
-    Settings,
-    Shield,
-    CreditCard,
-    Percent,
-    Server,
-    Save,
-    CheckCircle2,
-    Lock,
-    Eye,
-    EyeOff,
-    RefreshCw,
-    Sliders,
-    AlertTriangle,
-    Globe,
+Settings,
+Shield,
+CreditCard,
+Percent,
+Server,
+Save,
+CheckCircle2,Eye,
+EyeOff,
+RefreshCw,AlertTriangle,
+Globe,
+ToggleRight
 } from "lucide-react";
+import AdminSectionAvailabilityCard from "./AdminSectionAvailabilityCard";
 
 export default function AdminSettingsPanel() {
-    const [activeTab, setActiveTab] = useState<"general" | "payments" | "security" | "finance" | "maintenance">("general");
+    const [activeTab, setActiveTab] = useState<"general" | "sections" | "payments" | "security" | "finance" | "maintenance">("general");
     const [saving, setSaving] = useState(false);
     const [saveSuccessMsg, setSaveSuccessMsg] = useState("");
 
@@ -106,7 +104,7 @@ export default function AdminSettingsPanel() {
                 <button
                     onClick={handleSaveSettings}
                     disabled={saving}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50"
+                    className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 disabled:opacity-50"
                 >
                     <Save size={16} />
                     <span>{saving ? "Saving Changes..." : "Save All Settings"}</span>
@@ -148,6 +146,17 @@ export default function AdminSettingsPanel() {
                 </button>
 
                 <button
+                    onClick={() => setActiveTab("sections")}
+                    className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "sections"
+                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
+                        : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+                        }`}
+                >
+                    <ToggleRight size={15} />
+                    <span>Sections</span>
+                </button>
+
+                <button
                     onClick={() => setActiveTab("security")}
                     className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "security"
                         ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
@@ -180,6 +189,9 @@ export default function AdminSettingsPanel() {
                     <span>System & Maintenance</span>
                 </button>
             </div>
+
+            {/* Section availability is saved on its own, outside the mock settings form */}
+            {activeTab === "sections" && <AdminSectionAvailabilityCard />}
 
             {/* Tab Panels */}
             <form onSubmit={handleSaveSettings}>

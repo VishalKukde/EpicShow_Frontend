@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { Laptop, Smartphone, Tablet, Globe, Shield, RefreshCw, LogOut, CheckCircle2 } from "lucide-react";
+import { useEffect,useState,useCallback } from "react";
+import { Laptop,Smartphone,Tablet,Globe,RefreshCw,LogOut,CheckCircle2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 export type SessionItemBackend = {

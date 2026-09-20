@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import QuickAction from "./QuickAction";
 import { Movie } from "@/types/Movie";
-import { Backlight } from "@/app/components/Backlight";
 
 type IMovieCardProps = {
     movie: Movie;

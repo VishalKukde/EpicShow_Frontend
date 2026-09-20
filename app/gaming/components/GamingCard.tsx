@@ -23,7 +23,7 @@ const formatTime = (value: string) => {
   });
 };
 
-export default function GamingCard({ item }: { item: Gaming }) {
+export default function GamingCard({ item, priority = false }: { item: Gaming; priority?: boolean }) {
   const rawImageUrl = item.imageUrl?.trim() || "";
   const normalizedImageUrl = rawImageUrl.startsWith("/public/")
     ? rawImageUrl.replace("/public", "")
@@ -39,6 +39,7 @@ export default function GamingCard({ item }: { item: Gaming }) {
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           className="object-cover"
+          priority={priority}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
         <div className="absolute bottom-3 left-3 right-3 text-white">

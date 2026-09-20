@@ -10,7 +10,7 @@ import {
   Wallet,
   Radio,
   ExternalLink,
-  Sparkles,
+  Trash2,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useThemeStore } from "@/store/themeStore";
@@ -50,10 +50,11 @@ function formatDate(value: string) {
 
 export default function NotificationsPage() {
   const dark = useThemeStore((s) => s.mode === "dark");
-  const { unreadCount, setUnreadCount, markAllRead, markRead } = useNotificationStore();
+  const { setUnreadCount, markAllRead, markRead } = useNotificationStore();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [markingAll, setMarkingAll] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -146,6 +147,24 @@ export default function NotificationsPage() {
     );
   };
 
+  const handleDelete = async (id: string) => {
+    if (deletingId) return;
+    setDeletingId(id);
+    try {
+      const data: { unreadCount?: number } = await apiFetch(`/notifications/${id}`, {
+        method: "DELETE",
+      });
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
+      if (typeof data?.unreadCount === "number") {
+        setUnreadCount(data.unreadCount);
+      }
+    } catch {
+      // apiFetch surfaces the error toast
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const unreadItemsCount = notifications.filter((n) => !n.readAt).length;
 
   return (
@@ -172,7 +191,7 @@ export default function NotificationsPage() {
               dark ? "text-zinc-400" : "text-slate-500"
             } dark:text-zinc-400`}
           >
-            Stay updated with refund credits, announcements, special offers, and booking alerts.
+            Stay updated with refund credits, announcements, special offers, and booking alerts. Notifications are auto-deleted after 20 days.
           </p>
         </div>
 
@@ -353,6 +372,16 @@ export default function NotificationsPage() {
                         <Clock3 className="h-3.5 w-3.5" />
                         {formatDate(item.createdAt)}
                       </span>
+
+                      <button
+                        onClick={() => handleDelete(item.id)}
+                        disabled={deletingId === item.id}
+                        title="Delete notification"
+                        aria-label="Delete notification"
+                        className="cursor-pointer rounded-md p-1 text-rose-500 hover:bg-rose-500/10 transition disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
                 </article>

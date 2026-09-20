@@ -313,7 +313,7 @@ function AdminNavItem({
           className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${active
             ? "bg-white/20 text-white"
             : badge === "TMDB"
-              ? "bg-indigo-500/20 text-indigo-500"
+              ? "bg-indigo-500/20 text-indigo-500 dark:text-indigo-400"
               : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
             }`}
         >
@@ -360,7 +360,7 @@ function AdminSubItem({
           className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${active
             ? "bg-white/20 text-white"
             : badge === "TMDB"
-              ? "bg-indigo-500/20 text-indigo-500"
+              ? "bg-indigo-500/20 text-indigo-500 dark:text-indigo-400"
               : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
             }`}
         >

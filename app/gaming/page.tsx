@@ -9,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { Gaming } from "@/types/Gaming";
 import GamingGrid from "./components/GamingGrid";
+import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 
 const isUpcomingFromTomorrow = (dateStr?: string) => {
   if (!dateStr) return false;
@@ -30,6 +31,8 @@ const isUpcomingFromTomorrow = (dateStr?: string) => {
 };
 
 export default function GamingPage() {
+  const sectionBooking = useSectionBooking("gaming");
+
   const [items, setItems] = useState<Gaming[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -56,6 +59,12 @@ export default function GamingPage() {
     <PageTransition>
       <div className="bg-background min-h-screen select-none">
         <CategoryHero title="Gaming" subtitle="Live tournaments and gaming experiences" />
+
+        {!sectionBooking.enabled && (
+          <div className="max-w-7xl mx-auto px-5 mb-6">
+            <SectionBookingBanner message={sectionBooking.message} />
+          </div>
+        )}
 
         <motion.div
           initial={{ opacity: 0, x: -10 }}

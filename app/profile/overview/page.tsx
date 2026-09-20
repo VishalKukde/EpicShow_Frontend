@@ -1,20 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useEffect,useMemo,useState,type ComponentType } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import {
-  ArrowUpRight,
-  CalendarDays,
-  ChevronRight,
-  CircleCheckBig,
-  CreditCard,
-  Film,
-  Sparkles,
-  Ticket,
-  TicketPercent,
-  UserRoundCheck,
-  Wallet,
+ArrowUpRight,
+CalendarDays,CircleCheckBig,Film,
+Sparkles,
+Ticket,Wallet
 } from "lucide-react";
 import { formatDateUI } from "@/lib/helper";
 import { useBookingStats } from "@/hooks/useBookingStats";

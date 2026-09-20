@@ -107,7 +107,9 @@ export const ACTIVE_PAGES = new Set<string>([
   "settings",
 ]);
 
-export const COLORS = ["#6C63FF", "#0EA5E9", "#10B981", "#F59E0B"];
+// Category series — validated for colour-blind separation in light and dark mode.
+// Order: Movies (primary) · Gaming (accent) · Sports (secondary) · Trains (deep primary)
+export const COLORS = ["#6366F1", "#F59E0B", "#38BDF8", "#4338CA"];
 
 export const ADMIN_PAGE_ROUTES: Record<ActivePage, string> = {
   dashboard: "/admin",

@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { CreditCard, ShieldCheck, Wallet } from "lucide-react";
 import { useBookingStore } from "@/store/bookingStore";
 import { usePaymentStore } from "@/store/paymentStore";
@@ -17,6 +17,7 @@ import {
   resolveWalletFallbackMethod,
 } from "@/lib/paymentPreferences";
 import type { PaymentMethod } from "@/types/Auth";
+import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 const PaymentPage = () => {
   const router = useRouter();
@@ -506,4 +507,13 @@ const PaymentPage = () => {
   );
 };
 
-export default PaymentPage;
+export default function PaymentPageRoute() {
+  const params = useParams();
+  const id = String(params?.id ?? "");
+
+  return (
+    <SectionBookingGuard section="movies" backHref={`/movies/${id}`} backLabel="Back to movie">
+      <PaymentPage />
+    </SectionBookingGuard>
+  );
+}

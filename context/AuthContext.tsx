@@ -25,6 +25,37 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+
+/**
+ * Guests have no refresh cookie, so /auth/refresh answers 401 on every page load and
+ * clutters the console. Remember that for the tab; any login clears it again.
+ */
+const GUEST_FLAG = "epicshow_guest_session";
+
+function isKnownGuest() {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(GUEST_FLAG) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markGuest() {
+  try {
+    window.sessionStorage.setItem(GUEST_FLAG, "1");
+  } catch {
+    // storage unavailable — fall back to calling refresh every load
+  }
+}
+
+function clearGuestFlag() {
+  try {
+    window.sessionStorage.removeItem(GUEST_FLAG);
+  } catch {
+    // ignore
+  }
+}
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -82,8 +113,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const bootstrapAuth = async () => {
+      // Guests have no refresh cookie, so calling /auth/refresh on every page load
+      // just logs a 401 in the console. Remember the result for this tab instead.
+      if (isKnownGuest() && !getToken()) {
+        clearSession();
+        return;
+      }
+
       try {
         const data: AuthResponse = await apiFetch("/auth/refresh", { method: "POST", credentials: "include" });
+        clearGuestFlag();
         setSession(data.user, data.accessToken);
       } catch {
         const token = getToken();
@@ -91,6 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (!token || !baseUrl) {
           clearSession();
+          markGuest();
           return;
         }
 
@@ -112,6 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession(data.user, token);
         } catch {
           clearSession();
+          markGuest();
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -150,6 +191,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error("Your account is suspended");
     }
 
+    clearGuestFlag();
     setUser(data.user);
     setToken(data.accessToken);
     setAccessToken(data.accessToken);
@@ -162,6 +204,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // If network/API fails, still clear local session to avoid stale state bugs.
     } finally {
       const currentMode = useThemeStore.getState().mode;
+      markGuest();
       setUser(null);
       setAccessToken(null);
       setToken(null);

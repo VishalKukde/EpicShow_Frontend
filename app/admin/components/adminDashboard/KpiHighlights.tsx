@@ -30,7 +30,7 @@ export default function KpiHighlights({ dashboard, loading }: KpiHighlightsProps
                 formatter={(val) => (loading ? "–" : compact.format(val))}
                 isInteger={true}
                 helper="All active categories"
-                color="#6C63FF"
+                color="#6366F1"
             />
             <KpiCard
                 label="Total Revenue"
@@ -38,7 +38,7 @@ export default function KpiHighlights({ dashboard, loading }: KpiHighlightsProps
                 formatter={(val) => (loading ? "–" : formatCurrency(val))}
                 isInteger={false}
                 helper="Paid & confirmed sales"
-                color="#10B981"
+                color="#38BDF8"
             />
             <KpiCard
                 label="Total Users"
@@ -46,10 +46,10 @@ export default function KpiHighlights({ dashboard, loading }: KpiHighlightsProps
                 formatter={(val) => (loading ? "–" : compact.format(val))}
                 isInteger={true}
                 helper="Membership breakdown"
-                color="#0EA5E9"
+                color="#F59E0B"
                 subMetrics={[
-                    { label: "Free", rawValue: freeUsers, formatter: (val) => compact.format(val), isInteger: true, color: "#0EA5E9" },
-                    { label: "Pro", rawValue: proUsers, formatter: (val) => compact.format(val), isInteger: true, color: "#8B5CF6" },
+                    { label: "Free", rawValue: freeUsers, formatter: (val) => compact.format(val), isInteger: true, color: "#38BDF8" },
+                    { label: "Pro", rawValue: proUsers, formatter: (val) => compact.format(val), isInteger: true, color: "#6366F1" },
                 ]}
             />
             <KpiCard
@@ -58,7 +58,7 @@ export default function KpiHighlights({ dashboard, loading }: KpiHighlightsProps
                 formatter={(val) => (loading ? "–" : compact.format(val))}
                 isInteger={true}
                 helper="Order breakdown"
-                color="#F59E0B"
+                color="#4F46E5"
                 subMetrics={[
                     { label: "Paid", rawValue: paidOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#10B981" },
                     { label: "Failed", rawValue: failedOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#EF4444" },

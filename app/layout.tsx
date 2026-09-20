@@ -3,7 +3,6 @@ import "./globals.css";
 import "sweetalert2/dist/sweetalert2.min.css";
 import { AuthProvider } from "@/context/AuthContext";
 import ScrollToTop from "./components/ScrollToTop";
-import BackendWarmup from "./components/BackendWarmup";
 import Navbar from "@/components/Navbar";
 import ThemeBridge from "@/components/ThemeBridge";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -119,8 +118,10 @@ export default function RootLayout({
   children: React.ReactNode;
   modal: React.ReactNode;
 }>) {
+  // The theme script sets the class and color-scheme on <html> before hydration, so React
+  // must not warn about those attributes differing from the server render.
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

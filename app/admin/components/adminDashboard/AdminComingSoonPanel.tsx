@@ -16,7 +16,7 @@ export default function AdminComingSoonPanel({ label }: AdminComingSoonPanelProp
       }}
       className="w-full p-10 shadow-sm text-center select-none space-y-4"
     >
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-500">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-500 dark:text-indigo-400">
         <Construction size={28} />
       </div>
 
@@ -25,7 +25,7 @@ export default function AdminComingSoonPanel({ label }: AdminComingSoonPanelProp
           <h2 style={{ color: "var(--admin-text)" }} className="text-xl font-black m-0">
             {label}
           </h2>
-          <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-500 uppercase tracking-wider">
+          <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-500 uppercase tracking-wider dark:text-amber-400">
             In Development
           </span>
         </div>
