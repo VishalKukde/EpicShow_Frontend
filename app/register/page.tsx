@@ -1,8 +1,19 @@
 "use client";
+
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Check, Loader2, Lock, Mail, User, UserPlus } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import AuthShell, { AuthError } from "@/components/auth/AuthShell";
+import AuthField, { PasswordStrength } from "@/components/auth/AuthField";
+
+type FieldErrors = {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+};
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -13,20 +24,10 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{
-    name?: string;
-    email?: string;
-    password?: string;
-    confirmPassword?: string;
-  }>({});
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const validateForm = () => {
-    const nextErrors: {
-      name?: string;
-      email?: string;
-      password?: string;
-      confirmPassword?: string;
-    } = {};
+    const nextErrors: FieldErrors = {};
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim().toLowerCase();
@@ -56,20 +57,14 @@ export default function RegisterPage() {
     }
 
     setFieldErrors(nextErrors);
-    const firstError = Object.values(nextErrors).find(Boolean);
-    return {
-      valid: Object.keys(nextErrors).length === 0,
-      firstError,
-    };
+    return { valid: Object.keys(nextErrors).length === 0 };
   };
 
   async function handleRegister(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    const { valid, firstError } = validateForm();
-    if (!valid) {
-      return;
-    }
+
+    if (!validateForm().valid) return;
 
     setLoading(true);
     try {
@@ -84,130 +79,101 @@ export default function RegisterPage() {
     }
   }
 
+  /** Clears a field's error as soon as the customer starts correcting it. */
+  const bind = (field: keyof FieldErrors, setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const passwordsMatch = Boolean(confirmPassword) && confirmPassword === password;
+
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 py-12">
-      <div className="absolute inset-0" style={{ background: "var(--auth-page-bg)" }} />
-      <div
-        className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full blur-3xl opacity-70"
-        style={{ background: "var(--auth-orb-1)" }}
-      />
-      <div
-        className="pointer-events-none absolute right-[-6rem] top-1/4 h-80 w-80 rounded-full blur-3xl opacity-60"
-        style={{ background: "var(--auth-orb-2)" }}
-      />
-      <div
-        className="pointer-events-none absolute bottom-[-5rem] left-1/3 h-72 w-72 rounded-full blur-3xl opacity-55"
-        style={{ background: "var(--auth-orb-3)" }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-35"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, var(--auth-grid-color) 1px, transparent 0)",
-          backgroundSize: "48px 48px",
-        }}
-      />
+    <AuthShell
+      title="Create your account"
+      subtitle="Book movies, matches, gaming events and trains in one place."
+      footer={
+        <>
+          Already have an account?{" "}
+          <button
+            type="button"
+            onClick={() => router.push("/login")}
+            className="auth-link cursor-pointer font-bold hover:underline"
+          >
+            Sign in
+          </button>
+        </>
+      }
+    >
+      {error && <AuthError message={error} />}
 
-      <div className="relative z-10 flex min-h-[calc(100vh-6rem)] items-center justify-center">
-        {/* Card */}
-        <div
-          className="relative w-full max-w-md rounded-[28px] border p-8 shadow-[0_30px_80px_-55px_rgba(15,23,42,0.55)] backdrop-blur-xl sm:p-10"
-          style={{
-            background: "var(--auth-card-bg)",
-            borderColor: "var(--auth-card-border)",
-          }}
-        >
-          <div className="pointer-events-none absolute inset-0 rounded-[28px] ring-1 ring-white/30" />
-          <div className="relative">
-            <h1 className="text-2xl font-semibold text-center mb-2" style={{ color: "var(--text-primary)" }}>
-              Create account
-            </h1>
-            <p className="text-sm text-center mb-6" style={{ color: "var(--text-secondary)" }}>
-              Sign up to get started
-            </p>
+      <form className="space-y-4" onSubmit={handleRegister} noValidate>
+        <AuthField
+          id="name"
+          label="Full name"
+          icon={User}
+          value={name}
+          onChange={bind("name", setName)}
+          placeholder="Your name"
+          autoComplete="name"
+          error={fieldErrors.name}
+        />
 
-            {error && (
-              <p className="mb-4 rounded-lg border px-3 py-2 text-sm text-center auth-error">
-                {error}
-              </p>
-            )}
+        <AuthField
+          id="email"
+          label="Email address"
+          type="email"
+          icon={Mail}
+          value={email}
+          onChange={bind("email", setEmail)}
+          placeholder="you@example.com"
+          autoComplete="email"
+          error={fieldErrors.email}
+        />
 
-            <form className="space-y-4" onSubmit={handleRegister}>
-              <input
-                placeholder="Full name"
-                value={name}
-                onChange={e => {
-                  setName(e.target.value);
-                  setFieldErrors((prev) => ({ ...prev, name: undefined }));
-                }}
-                className="auth-input w-full px-4 py-3 rounded-lg border focus:outline-none"
-              />
-              {fieldErrors.name && (
-                <p className="-mt-2 text-xs auth-error-text">{fieldErrors.name}</p>
-              )}
-
-              <input
-                placeholder="Email"
-                value={email}
-                onChange={e => {
-                  setEmail(e.target.value);
-                  setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                }}
-                className="auth-input w-full px-4 py-3 rounded-lg border focus:outline-none"
-              />
-              {fieldErrors.email && (
-                <p className="-mt-2 text-xs auth-error-text">{fieldErrors.email}</p>
-              )}
-
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={e => {
-                  setPassword(e.target.value);
-                  setFieldErrors((prev) => ({ ...prev, password: undefined }));
-                }}
-                className="auth-input w-full px-4 py-3 rounded-lg border focus:outline-none"
-              />
-              {fieldErrors.password && (
-                <p className="-mt-2 text-xs auth-error-text">{fieldErrors.password}</p>
-              )}
-
-              <input
-                type="password"
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChange={e => {
-                  setConfirmPassword(e.target.value);
-                  setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }));
-                }}
-                className="auth-input w-full px-4 py-3 rounded-lg border focus:outline-none"
-              />
-              {fieldErrors.confirmPassword && (
-                <p className="-mt-2 text-xs auth-error-text">{fieldErrors.confirmPassword}</p>
-              )}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="auth-primary-btn w-full cursor-pointer py-3 rounded-lg font-medium disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {loading ? "Creating account..." : "Register"}
-              </button>
-            </form>
-
-            <p className="text-center mt-6 text-sm" style={{ color: "var(--text-muted)" }}>
-              Already have an account?{" "}
-              <span
-                onClick={() => router.push("/login")}
-                className="auth-link font-medium cursor-pointer hover:underline"
-              >
-                Sign in
-              </span>
-            </p>
-          </div>
+        <div>
+          <AuthField
+            id="password"
+            label="Password"
+            type="password"
+            icon={Lock}
+            value={password}
+            onChange={bind("password", setPassword)}
+            placeholder="Create a password"
+            autoComplete="new-password"
+            error={fieldErrors.password}
+          />
+          <PasswordStrength password={password} />
         </div>
-      </div>
-    </div>
+
+        <div>
+          <AuthField
+            id="confirmPassword"
+            label="Confirm password"
+            type="password"
+            icon={Lock}
+            value={confirmPassword}
+            onChange={bind("confirmPassword", setConfirmPassword)}
+            placeholder="Re-enter your password"
+            autoComplete="new-password"
+            error={fieldErrors.confirmPassword}
+          />
+          {passwordsMatch && !fieldErrors.confirmPassword && (
+            <p className="m-0 mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-emerald-500">
+              <Check size={12} />
+              Passwords match
+            </p>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
+          {loading ? "Creating account..." : "Create account"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

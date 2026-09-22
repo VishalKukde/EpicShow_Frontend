@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Award,
-  Bell,
   Calendar,
   Check,
   ChevronDown,
@@ -93,6 +92,8 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
   }
 
   const displayName = profile?.name || user?.name || "Admin";
+  // profile only loads once the modal is opened, so fall back to the auth user.
+  const avatarUrl = profile?.avatar || user?.avatar || "";
   const displayEmail = profile?.email || user?.email || "admin@epicshow";
 
   return (
@@ -146,23 +147,24 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
 
       {/* Right Section: Controls & Profile Button */}
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        {/* Center Section: Live Clock Pill */}
-        <div className="hidden lg:flex items-center gap-3">
+        {/* Live Clock */}
+        <div className="hidden lg:flex items-center">
           <div
             style={{
+              height: 36,
               display: "flex",
               alignItems: "center",
               gap: 7,
-              background: "var(--admin-soft-solid)",
+              background: "var(--admin-surface)",
               border: "1px solid var(--admin-border)",
-              borderRadius: 999,
-              padding: "5px 14px",
-              color: "var(--admin-text-secondary)",
-              fontSize: 11.5,
+              borderRadius: 12,
+              padding: "0 12px",
+              color: "var(--admin-text)",
+              fontSize: 12,
               fontWeight: 800,
             }}
           >
-            <Clock size={13} style={{ color: "#38BDF8" }} />
+            <Clock size={15} style={{ color: "#38BDF8" }} />
             <LiveClock />
           </div>
         </div>
@@ -191,38 +193,6 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
         >
           {mode === "dark" ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-indigo-500 dark:text-indigo-400" />}
           <span>{mode === "dark" ? "Light" : "Dark"}</span>
-        </button>
-
-        {/* Bell Notifications */}
-        <button
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: 12,
-            border: "1px solid var(--admin-border)",
-            background: "var(--admin-surface)",
-            cursor: "pointer",
-            color: "var(--admin-text-secondary)",
-            display: "grid",
-            placeItems: "center",
-            position: "relative",
-          }}
-          title="Notifications"
-          className="cursor-pointer select-none"
-        >
-          <Bell size={16} />
-          <span
-            style={{
-              position: "absolute",
-              top: 7,
-              right: 7,
-              width: 7,
-              height: 7,
-              borderRadius: 999,
-              background: "#EF4444",
-              boxShadow: "0 0 0 2px var(--admin-surface)",
-            }}
-          />
         </button>
 
         {/* Profile Button */}
@@ -254,9 +224,21 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
               fontWeight: 900,
               display: "grid",
               placeItems: "center",
+              overflow: "hidden",
             }}
           >
-            {initials(displayName)}
+            {avatarUrl ? (
+              <Image
+                src={avatarUrl}
+                alt={displayName}
+                width={26}
+                height={26}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              // Initials still cover a customer with no picture set.
+              initials(displayName)
+            )}
           </div>
           <span style={{ color: "var(--admin-text)", fontSize: 12.5, fontWeight: 800 }}>
             {displayName}

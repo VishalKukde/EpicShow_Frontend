@@ -1,40 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import PageTransition from "../components/PageTransition";
 import CategoryHero from "../components/CategoryHero";
-import { ArrowLeft } from "lucide-react";
+import { CalendarClock, CheckCircle2, Filter, MapPin, Sparkles } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { Gaming } from "@/types/Gaming";
 import GamingGrid from "./components/GamingGrid";
 import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
+import { isEventCompleted } from "./data";
+import {
+  CategoryActionBar,
+  CategoryActionGroup,
+  CategoryBackButton,
+  CategoryChip,
+  CategoryChipRow,
+  CategoryFilterButton,
+  CategoryFilterModal,
+  CategoryFilterSection,
+  CategoryOptionChip,
+} from "../components/category/CategoryControls";
 
-const isUpcomingFromTomorrow = (dateStr?: string) => {
-  if (!dateStr) return false;
-  const eventDate = new Date(dateStr);
-  if (Number.isNaN(eventDate.getTime())) return false;
-
-  const now = new Date();
-  const endOfToday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    23,
-    59,
-    59,
-    999
-  );
-
-  return eventDate > endOfToday;
-};
+type StatusFilter = "ALL" | "UPCOMING" | "COMPLETED";
 
 export default function GamingPage() {
   const sectionBooking = useSectionBooking("gaming");
 
   const [items, setItems] = useState<Gaming[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("UPCOMING");
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -42,9 +40,7 @@ export default function GamingPage() {
       try {
         setLoading(true);
         const data = await apiFetch("/gaming");
-        const list: Gaming[] = Array.isArray(data) ? data : [];
-        const upcomingList = list.filter((item) => isUpcomingFromTomorrow(item.startDateTime));
-        setItems(upcomingList);
+        setItems(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error(err);
       } finally {
@@ -55,9 +51,38 @@ export default function GamingPage() {
     loadGaming();
   }, []);
 
+  // Cities available across the loaded events, for the filter modal.
+  const availableCities = useMemo(() => {
+    const cities = new Set<string>();
+    items.forEach((item) => {
+      if (item.city) cities.add(item.city);
+    });
+    return Array.from(cities).sort();
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const upcoming = !isEventCompleted(item.startDateTime);
+      if (statusFilter === "UPCOMING" && !upcoming) return false;
+      if (statusFilter === "COMPLETED" && upcoming) return false;
+
+      if (selectedCities.length > 0 && !selectedCities.includes(item.city)) return false;
+
+      return true;
+    });
+  }, [items, statusFilter, selectedCities]);
+
+  const activeFilterCount = selectedCities.length;
+
+  const toggleCity = (city: string) => {
+    setSelectedCities((prev) =>
+      prev.includes(city) ? prev.filter((c) => c !== city) : [...prev, city]
+    );
+  };
+
   return (
     <PageTransition>
-      <div className="bg-background min-h-screen select-none">
+      <div className="bg-background min-h-screen select-none pb-12">
         <CategoryHero title="Gaming" subtitle="Live tournaments and gaming experiences" />
 
         {!sectionBooking.enabled && (
@@ -66,29 +91,97 @@ export default function GamingPage() {
           </div>
         )}
 
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3 }}
-          className="max-w-7xl mx-auto px-5 mb-6"
-        >
-          <button
-            onClick={() => router.replace("/")}
-            className="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-100 hover:text-gray-900 transition-all duration-200 sm:px-4 sm:py-2"
-          >
-            <ArrowLeft size={16} />
-            Back
-          </button>
-        </motion.div>
+        {/* Top Action Bar: Back Button, Status Chips & Filter Button */}
+        <CategoryActionBar>
+          <CategoryActionGroup>
+            <CategoryBackButton onClick={() => router.replace("/")} />
 
+            <CategoryChipRow>
+              <CategoryChip
+                active={statusFilter === "ALL"}
+                accent="indigo"
+                icon={<Sparkles size={14} />}
+                label="All Events"
+                onClick={() => setStatusFilter("ALL")}
+              />
+              <CategoryChip
+                active={statusFilter === "UPCOMING"}
+                accent="emerald"
+                icon={<CalendarClock size={14} />}
+                label="Upcoming"
+                onClick={() => setStatusFilter("UPCOMING")}
+              />
+              <CategoryChip
+                active={statusFilter === "COMPLETED"}
+                accent="amber"
+                icon={<CheckCircle2 size={14} />}
+                label="Completed"
+                onClick={() => setStatusFilter("COMPLETED")}
+              />
+            </CategoryChipRow>
+          </CategoryActionGroup>
 
+          <CategoryFilterButton
+            label="City Filter"
+            count={activeFilterCount}
+            icon={<Filter size={16} />}
+            onClick={() => setIsFilterModalOpen(true)}
+          />
+        </CategoryActionBar>
+
+        {/* 🎮 GAMING GRID */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.4 }}
         >
-          <GamingGrid loading={loading} items={items} />
+          <GamingGrid
+            loading={loading}
+            items={filteredItems}
+            emptyMessage={
+              statusFilter === "UPCOMING"
+                ? "There are no upcoming gaming events. Please check back soon!"
+                : "No gaming events match the selected filters."
+            }
+          />
         </motion.div>
+
+        {/* 🎛️ FILTER MODAL (City Only) */}
+        <CategoryFilterModal
+          open={isFilterModalOpen}
+          onClose={() => setIsFilterModalOpen(false)}
+          title="Filter by City"
+          icon={<MapPin className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />}
+          onReset={() => setSelectedCities([])}
+          resetLabel="Reset City"
+          applyLabel={`Apply Filters (${filteredItems.length})`}
+        >
+          {availableCities.length > 0 ? (
+            <CategoryFilterSection
+              title="Select Cities"
+              hint={
+                selectedCities.length > 0 ? (
+                  <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                    {selectedCities.length} selected
+                  </span>
+                ) : undefined
+              }
+            >
+              <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
+                {availableCities.map((city) => (
+                  <CategoryOptionChip
+                    key={city}
+                    label={city}
+                    selected={selectedCities.includes(city)}
+                    onClick={() => toggleCity(city)}
+                  />
+                ))}
+              </div>
+            </CategoryFilterSection>
+          ) : (
+            <p className="text-xs text-gray-400 text-center py-4">No cities available to filter.</p>
+          )}
+        </CategoryFilterModal>
       </div>
     </PageTransition>
   );

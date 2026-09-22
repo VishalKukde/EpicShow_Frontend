@@ -1,8 +1,11 @@
 "use client";
 
 import type { Gaming } from "@/types/Gaming";
-import Image from "next/image";
-import Link from "next/link";
+import {
+  CategoryPosterBadge,
+  CategoryPosterCard,
+} from "@/app/components/category/CategoryCard";
+import { EVENT_COMPLETED_MESSAGE, isEventCompleted } from "../data";
 
 const formatDate = (value: string) => {
   const date = new Date(value);
@@ -29,36 +32,45 @@ export default function GamingCard({ item, priority = false }: { item: Gaming; p
     ? rawImageUrl.replace("/public", "")
     : rawImageUrl;
   const imageSrc = normalizedImageUrl || "/assets/category/Gaming.png";
+  const completed = isEventCompleted(item.startDateTime);
 
   return (
-    <Link href={`/gaming/${item._id}`} className="group cursor-pointer">
-      <div className="relative h-[240px] overflow-hidden rounded-2xl bg-gray-200 transition-all duration-300 ease-out lg:group-hover:scale-[1.03] lg:group-hover:shadow-lg">
-        <Image
-          src={imageSrc}
-          alt={item.title}
-          fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover"
-          priority={priority}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
-        <div className="absolute bottom-3 left-3 right-3 text-white">
-          <p className="text-sm font-semibold line-clamp-2">{item.title}</p>
-          <p className="mt-1 text-xs text-white/80">
+    <CategoryPosterCard
+      href={`/gaming/${item._id}`}
+      imageUrl={imageSrc}
+      alt={item.title}
+      priority={priority}
+      disabled={completed}
+      disabledTitle={EVENT_COMPLETED_MESSAGE}
+      topLeft={
+        completed ? (
+          <CategoryPosterBadge>Booking closed</CategoryPosterBadge>
+        ) : (
+          <CategoryPosterBadge tone="amber">Upcoming</CategoryPosterBadge>
+        )
+      }
+      topRight={
+        completed ? undefined : (
+          <CategoryPosterBadge tone="amber">
+            <span>₹</span>
+            <span>{item.price?.toLocaleString() ?? "--"}</span>
+          </CategoryPosterBadge>
+        )
+      }
+      caption={
+        <>
+          <p className="text-sm font-semibold line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
+            {item.title}
+          </p>
+          <p className="mt-1 text-[11px] font-medium text-white/85 line-clamp-1">
             {formatDate(item.startDateTime)}
             {item.startDateTime ? ` • ${formatTime(item.startDateTime)}` : ""}
           </p>
-        </div>
-      </div>
-
-      <div className="mt-3 space-y-1">
-        <p className="text-sm font-medium text-gray-900 line-clamp-1">
-          {item.venue}
-        </p>
-        <p className="text-xs text-gray-500 line-clamp-1">
-          {item.city} • {item.organizer}
-        </p>
-      </div>
-    </Link>
+          <p className="mt-0.5 text-[11px] text-white/70 line-clamp-1">
+            {item.venue} • {item.city}
+          </p>
+        </>
+      }
+    />
   );
 }

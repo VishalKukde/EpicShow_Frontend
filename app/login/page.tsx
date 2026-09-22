@@ -4,10 +4,18 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import type { FormEvent } from "react";
+import { Loader2, Lock, LogIn, Mail, ShieldCheck, User } from "lucide-react";
+import AuthShell, { AuthError } from "@/components/auth/AuthShell";
+import AuthField from "@/components/auth/AuthField";
+import AdminLoginForm from "@/components/auth/AdminLoginForm";
+
+type LoginTab = "customer" | "admin";
 
 export default function LoginPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen" style={{ background: "var(--auth-page-bg)" }} />}>
+        <Suspense
+            fallback={<div className="min-h-screen" style={{ background: "var(--auth-page-bg)" }} />}
+        >
             <LoginPageContent />
         </Suspense>
     );
@@ -17,12 +25,13 @@ function LoginPageContent() {
     const { login } = useAuth();
     const router = useRouter();
     const searchParams = useSearchParams();
+    const [tab, setTab] = useState<LoginTab>("customer");
+    // Demo credentials, prefilled so the sign-in form is ready to submit.
     const [email, setEmail] = useState("demo@gmail.com");
     const [password, setPassword] = useState("Demo$$123456");
     const [rememberMe, setRememberMe] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-
 
     const redirectPath = searchParams.get("redirect");
 
@@ -31,8 +40,7 @@ function LoginPageContent() {
         const trimmedEmail = email.trim();
 
         if (!trimmedEmail || !password) {
-            const message = "Please enter both email and password.";
-            setError(message);
+            setError("Please enter both email and password.");
             return;
         }
 
@@ -40,131 +48,141 @@ function LoginPageContent() {
             setError(null);
             setLoading(true);
             await login(trimmedEmail, password, rememberMe);
-
-            if (redirectPath) {
-                router.replace(redirectPath);
-            } else {
-                router.replace("/"); // default fallback
-            }
+            router.replace(redirectPath || "/");
         } catch (err: unknown) {
-            const message =
-                err instanceof Error ? err.message : "Login failed. Please try again.";
+            const message = err instanceof Error ? err.message : "Login failed. Please try again.";
             setError(message);
         } finally {
             setLoading(false);
         }
     }
+
+    const isAdmin = tab === "admin";
+
     return (
-        <div className="relative min-h-screen overflow-hidden px-4 py-12">
-            <div className="absolute inset-0" style={{ background: "var(--auth-page-bg)" }} />
-            <div
-                className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full blur-3xl opacity-70"
-                style={{ background: "var(--auth-orb-1)" }}
-            />
-            <div
-                className="pointer-events-none absolute right-[-6rem] top-1/4 h-80 w-80 rounded-full blur-3xl opacity-60"
-                style={{ background: "var(--auth-orb-2)" }}
-            />
-            <div
-                className="pointer-events-none absolute bottom-[-5rem] left-1/3 h-72 w-72 rounded-full blur-3xl opacity-55"
-                style={{ background: "var(--auth-orb-3)" }}
-            />
-            <div
-                className="pointer-events-none absolute inset-0 opacity-35"
-                style={{
-                    backgroundImage:
-                        "radial-gradient(circle at 1px 1px, var(--auth-grid-color) 1px, transparent 0)",
-                    backgroundSize: "48px 48px",
-                }}
-            />
+        <AuthShell
+            title={isAdmin ? "Admin sign-in" : "Welcome back"}
+            subtitle={
+                isAdmin
+                    ? "Password and an authenticator code are both required."
+                    : "Sign in to manage your bookings and tickets."
+            }
+            footer={
+                isAdmin ? (
+                    <>Console access is limited to EpicShow staff accounts.</>
+                ) : (
+                    <>
+                        Don&rsquo;t have an account?{" "}
+                        <button
+                            type="button"
+                            onClick={() => router.push("/register")}
+                            className="auth-link cursor-pointer font-bold hover:underline"
+                        >
+                            Create one
+                        </button>
+                    </>
+                )
+            }
+        >
+            <LoginTabs active={tab} onChange={setTab} />
 
-            <div className="relative z-10 flex min-h-[calc(100vh-6rem)] items-center justify-center">
-                {/* Card */}
-                <div
-                    className="relative w-full max-w-md rounded-[28px] border p-8 shadow-[0_30px_80px_-55px_rgba(15,23,42,0.55)] backdrop-blur-xl sm:p-10"
-                    style={{
-                        background: "var(--auth-card-bg)",
-                        borderColor: "var(--auth-card-border)",
-                    }}
+            {isAdmin ? <AdminLoginForm /> : (
+            <>
+            {error && <AuthError message={error} />}
+
+            <form className="space-y-4" onSubmit={handleLogin} noValidate>
+                <AuthField
+                    id="email"
+                    label="Email address"
+                    type="email"
+                    icon={Mail}
+                    value={email}
+                    onChange={setEmail}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                />
+
+                <AuthField
+                    id="password"
+                    label="Password"
+                    type="password"
+                    icon={Lock}
+                    value={password}
+                    onChange={setPassword}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                />
+
+                <label
+                    className="flex w-fit cursor-pointer items-center gap-2 text-[13px] font-medium"
+                    style={{ color: "var(--text-secondary)" }}
                 >
-                    <div className="pointer-events-none absolute inset-0 rounded-[28px] ring-1 ring-white/30" />
-                    <div className="relative">
-                        <h1 className="text-2xl font-semibold text-center mb-2" style={{ color: "var(--text-primary)" }}>
-                            Sign in
-                        </h1>
-                        <p className="text-sm text-center mb-6" style={{ color: "var(--text-secondary)" }}>
-                            Welcome back, please login to continue
-                        </p>
+                    <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(event) => setRememberMe(event.target.checked)}
+                        className="h-4 w-4 cursor-pointer rounded accent-indigo-600"
+                    />
+                    Keep me signed in
+                </label>
 
-                        {error && (
-                            <div className={`mb-4 rounded-xl border p-3 text-xs font-bold flex items-center gap-2.5 ${error.toLowerCase().includes("suspended")
-                                ? "border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400"
-                                : "auth-error"
-                                }`}>
-                                {error.toLowerCase().includes("suspended") ? (
-                                    <>
-                                        <span className="shrink-0 rounded-full bg-rose-500/20 p-1 text-rose-500">
-                                            ⚠️
-                                        </span>
-                                        <div>
-                                            <p className="font-extrabold text-sm m-0">Your account is suspended</p>
-                                            <p className="font-medium opacity-80 m-0 text-[11px]">Please contact system administrator or support team.</p>
-                                        </div>
-                                    </>
-                                ) : (
-                                    <span>{error}</span>
-                                )}
-                            </div>
-                        )}
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    {loading ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
+                    {loading ? "Signing in..." : "Sign in"}
+                </button>
+            </form>
+            </>
+            )}
+        </AuthShell>
+    );
+}
 
-                        <form className="space-y-4" onSubmit={handleLogin}>
-                            <input
-                                type="email"
-                                placeholder="Email"
-                                value={email}
-                                className="auth-input w-full px-4 py-3 rounded-lg border focus:outline-none"
-                                onChange={e => setEmail(e.target.value)}
-                            />
+/** Segmented switch between the customer and admin sign-in forms. */
+function LoginTabs({
+    active,
+    onChange,
+}: {
+    active: LoginTab;
+    onChange: (tab: LoginTab) => void;
+}) {
+    const tabs: { key: LoginTab; label: string; icon: typeof User }[] = [
+        { key: "customer", label: "Login", icon: User },
+        { key: "admin", label: "Login as Admin", icon: ShieldCheck },
+    ];
 
-                            <input
-                                type="password"
-                                placeholder="Password"
-                                value={password}
-                                className="auth-input w-full px-4 py-3 rounded-lg border focus:outline-none"
-                                onChange={e => setPassword(e.target.value)}
-                            />
+    return (
+        <div
+            className="mb-5 grid grid-cols-2 gap-1 rounded-xl p-1"
+            style={{ background: "var(--auth-tab-track, rgba(120,130,160,0.12))" }}
+            role="tablist"
+        >
+            {tabs.map(({ key, label, icon: Icon }) => {
+                const selected = active === key;
 
-                            <label className="flex cursor-pointer items-center gap-2 text-sm" style={{ color: "var(--text-secondary)" }}>
-                                <input
-                                    type="checkbox"
-                                    checked={rememberMe}
-                                    onChange={(e) => setRememberMe(e.target.checked)}
-                                    className="h-4 w-4 rounded"
-                                />
-                                Remember me
-                            </label>
-
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="auth-primary-btn w-full cursor-pointer py-3 rounded-lg font-medium disabled:opacity-60 disabled:cursor-not-allowed"
-                            >
-                                {loading ? "Signing in..." : "Sign in"}
-                            </button>
-                        </form>
-
-                        <p className="text-center mt-6 text-sm" style={{ color: "var(--text-muted)" }}>
-                            Don’t have an account?{" "}
-                            <span
-                                onClick={() => router.push("/register")}
-                                className="auth-link font-medium cursor-pointer hover:underline"
-                            >
-                                Register
-                            </span>
-                        </p>
-                    </div>
-                </div>
-            </div>
+                return (
+                    <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => onChange(key)}
+                        className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-[12.5px] font-bold transition ${selected ? "shadow-sm" : "hover:opacity-80"
+                            }`}
+                        style={
+                            selected
+                                ? { background: "var(--auth-card-bg, #fff)", color: "var(--text-primary)" }
+                                : { color: "var(--text-muted)" }
+                        }
+                    >
+                        <Icon size={14} />
+                        {label}
+                    </button>
+                );
+            })}
         </div>
     );
 }

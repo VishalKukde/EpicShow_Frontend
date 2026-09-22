@@ -8,11 +8,17 @@ import CategoryHero from "../components/CategoryHero";
 import TrainGrid from "./components/TrainGrid";
 import TrainFilters,{ TrainFilterOptions } from "./components/TrainFilters";
 import PnrStatusModal from "./components/PnrStatusModal";
-import { ArrowLeft,SearchCheck } from "lucide-react";
+import { SearchCheck } from "lucide-react";
 import { Train } from "@/types/Train";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
+import {
+  CategoryActionBar,
+  CategoryActionGroup,
+  CategoryBackButton,
+  IDLE_CONTROL,
+} from "../components/category/CategoryControls";
 
 function getTomorrowDateString() {
   const date = new Date();
@@ -119,71 +125,73 @@ export default function TrainsContent() {
 
   return (
     <PageTransition>
-      <div className="min-h-screen select-none bg-background">
+      <div className="bg-background min-h-screen select-none pb-12">
         <CategoryHero
           title="Trains"
           subtitle="Fast routes, premium seats, and simple railway booking"
         />
 
-        {/* Top Action Bar: Back Button + Small Search + PNR Status + Filters */}
         {!sectionBooking.enabled && (
-          <div className="mx-auto mb-6 max-w-7xl px-5">
+          <div className="max-w-7xl mx-auto px-5 mb-6">
             <SectionBookingBanner message={sectionBooking.message} />
           </div>
         )}
 
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mx-auto mb-6 flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5"
-        >
-          <button
-            onClick={() => router.replace("/")}
-            className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 text-xs font-semibold text-gray-700 shadow-xs transition-all duration-200 hover:bg-gray-100 hover:text-gray-900 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
-          >
-            <ArrowLeft size={15} />
-            Back
-          </button>
+        {/* Top Action Bar: Back Button, Search, PNR Status & Filters */}
+        <CategoryActionBar>
+          <CategoryActionGroup>
+            <CategoryBackButton onClick={() => router.replace("/")} />
+          </CategoryActionGroup>
 
           <TrainFilters
             onFilterChange={setFilters}
             trainTypes={trainTypes}
+            resultCount={filteredTrains.length}
             pnrButton={
               <button
+                type="button"
                 onClick={() => setIsPnrModalOpen(true)}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-cyan-200 bg-cyan-50 px-3.5 text-xs font-semibold text-cyan-700 shadow-xs transition-all duration-200 hover:bg-cyan-100 hover:text-cyan-900 dark:border-cyan-900/60 dark:bg-cyan-950/40 dark:text-cyan-300 dark:hover:bg-cyan-950"
+                className={`cursor-pointer inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-semibold shadow-sm transition-all duration-200 ${IDLE_CONTROL}`}
               >
-                <SearchCheck size={15} />
-                <span>Get PNR Status</span>
+                <SearchCheck size={16} className="text-indigo-600 dark:text-indigo-400" />
+                <span>PNR Status</span>
               </button>
             }
           />
-        </motion.div>
+        </CategoryActionBar>
 
         {/* 📊 Results Count Row with Journey Date Selector on the Right */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.3 }}
-          className="mx-auto mb-6 flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5"
+          className="max-w-7xl mx-auto px-5 mb-6 flex flex-wrap items-center justify-between gap-4"
         >
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Showing <span className="font-semibold text-slate-950 dark:text-slate-50">{filteredTrains.length}</span> curated routes
+          <p className="text-sm text-gray-500 dark:text-zinc-400">
+            Showing{" "}
+            <span className="font-semibold text-gray-900 dark:text-gray-50">
+              {filteredTrains.length}
+            </span>{" "}
+            curated routes
           </p>
 
-          <label className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 shadow-xs dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 cursor-pointer">
-            <span className="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">Journey Date</span>
+          <label
+            className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium shadow-sm transition-all duration-200 ${IDLE_CONTROL}`}
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500">
+              Journey Date
+            </span>
             <input
               type="date"
               min={getTomorrowDateString()}
               value={selectedDate}
               onChange={(event) => setSelectedDate(event.target.value || getTomorrowDateString())}
-              className="bg-transparent text-xs font-bold outline-none cursor-pointer"
+              className="cursor-pointer bg-transparent text-xs font-bold outline-none"
             />
           </label>
         </motion.div>
 
+        {/* 🚆 TRAIN GRID */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -203,7 +211,6 @@ export default function TrainsContent() {
         onClose={() => setIsPnrModalOpen(false)}
       />
     </PageTransition>
-
   );
 }
 

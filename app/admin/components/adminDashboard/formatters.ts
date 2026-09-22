@@ -27,10 +27,11 @@ export function formatActiveLabel(item: string) {
   if (item === "refunds") return "Refunds & Claims";
   if (item === "customers") return "Customer Directory";
   if (item === "coupons") return "Coupons & Promo Offers";
-  if (item === "banners") return "Hero Banners & Spotlight";
+  if (item === "segments") return "Customer Segments";
   if (item === "revenue") return "Revenue Intelligence";
   if (item === "reporting") return "Reports & Data Export";
   if (item === "staff") return "Staff Access Control";
+  if (item === "chat") return "Support Chat";
   if (item === "notifications") return "Push Broadcast Center";
   if (item === "settings") return "Portal Settings";
   return item.charAt(0).toUpperCase() + item.slice(1);

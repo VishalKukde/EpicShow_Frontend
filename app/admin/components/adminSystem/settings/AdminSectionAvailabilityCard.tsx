@@ -134,7 +134,7 @@ export default function AdminSectionAvailabilityCard() {
           Loading sections…
         </div>
       ) : (
-        <div className="grid gap-3">
+        <div className="grid gap-3 md:grid-cols-2">
           {ordered.map((section) => {
             const key = section.key;
             const Icon = ICONS[key];
@@ -148,8 +148,8 @@ export default function AdminSectionAvailabilityCard() {
                 style={{ border: "1px solid var(--admin-border)", borderRadius: 16 }}
                 className="p-4"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-start gap-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
                     <span
                       className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
                         section.bookingEnabled
@@ -172,9 +172,9 @@ export default function AdminSectionAvailabilityCard() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex shrink-0 items-center gap-2.5">
                     <span
-                      className={`text-[11px] font-black uppercase tracking-wider ${
+                      className={`hidden whitespace-nowrap text-[11px] font-black uppercase tracking-wider sm:inline ${
                         section.bookingEnabled ? "text-emerald-500" : "text-amber-500 dark:text-amber-400"
                       }`}
                     >

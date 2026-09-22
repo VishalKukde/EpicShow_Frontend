@@ -13,6 +13,7 @@ import {
     Landmark,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { categoryColor } from "../../adminDashboard/constants";
 import type { DashboardData } from "../../adminDashboard/types";
 import { currency } from "../../adminDashboard/formatters";
 import RevenueChart from "../../adminDashboard/RevenueChart";
@@ -41,6 +42,33 @@ type OrderSummary = {
     bookingTime?: string;
 };
 
+type OrdersBreakdown = {
+    byCategory: { type: string; orders: number; tickets: number; revenue: number }[];
+    byMethod: { method: string; orders: number; revenue: number }[];
+};
+
+/** Normalises a backend booking type onto one of the four dashboard categories. */
+function categoryKey(value?: string) {
+    const type = (value || "").toLowerCase();
+    if (type.includes("movie")) return "movies";
+    // Gaming is tested before sports: "esports" contains "sport".
+    if (type.includes("gam") || type.includes("esport")) return "gaming";
+    if (type.includes("sport")) return "sports";
+    if (type.includes("train") || type.includes("transit")) return "trains";
+    if (type.includes("event")) return "events";
+    return "";
+}
+
+/** Normalises a payment method onto one of the four tracked rails. */
+function methodKey(value?: string) {
+    const method = (value || "").toLowerCase();
+    if (method.includes("upi") || method.includes("qr")) return "upi";
+    if (method.includes("card") || method.includes("credit") || method.includes("debit")) return "card";
+    if (method.includes("wallet") || method.includes("epic")) return "wallet";
+    if (method.includes("net") || method.includes("bank")) return "netbanking";
+    return "";
+}
+
 // Helper to compute SVG Donut Arc Path
 function getDonutArcPath(cx: number, cy: number, radius: number, startAngle: number, endAngle: number) {
     const angleDiff = endAngle - startAngle;
@@ -61,17 +89,21 @@ function getDonutArcPath(cx: number, cy: number, radius: number, startAngle: num
 
 export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps) {
     const [orders, setOrders] = useState<OrderSummary[]>([]);
+    const [breakdown, setBreakdown] = useState<OrdersBreakdown | null>(null);
     const [fetchingOrders, setFetchingOrders] = useState(true);
     const [hoveredSlice, setHoveredSlice] = useState<number | null>(null);
 
     // Fetch real order telemetry from backend API
     const loadOrdersTelemetry = useCallback(() => {
         setFetchingOrders(true);
-        apiFetch("/admin/orders?limit=300", { notifyOnError: false })
-            .then((payload: { data: OrderSummary[] }) => {
+        // The server caps limit at 50, so the rows are only the newest page —
+        // totals and shares come from payload.breakdown, which covers every order.
+        apiFetch("/admin/orders?limit=50", { notifyOnError: false })
+            .then((payload: { data: OrderSummary[]; breakdown?: OrdersBreakdown }) => {
                 if (payload?.data && Array.isArray(payload.data)) {
                     setOrders(payload.data);
                 }
+                setBreakdown(payload?.breakdown ?? null);
             })
             .catch(() => { })
             .finally(() => setFetchingOrders(false));
@@ -83,35 +115,48 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
 
     // 1. Category-Wise Actual Sales (EXCLUDING Event Category)
     const categorySales = useMemo(() => {
+        // Colours come from the validated dashboard palette, keyed by category, so
+        // Movies and Trains stay distinguishable and a missing category never shifts hues.
         const catMap: Record<string, { name: string; revenue: number; count: number; color: string }> = {
-            movies: { name: "Movies", revenue: 0, count: 0, color: "#6366F1" },
-            sports: { name: "Sports", revenue: 0, count: 0, color: "#38BDF8" },
-            gaming: { name: "Gaming & Esports", revenue: 0, count: 0, color: "#F59E0B" },
-            trains: { name: "Transit & Trains", revenue: 0, count: 0, color: "#4338CA" },
+            movies: { name: "Movies", revenue: 0, count: 0, color: categoryColor("movies") },
+            sports: { name: "Sports", revenue: 0, count: 0, color: categoryColor("sports") },
+            gaming: { name: "Gaming & Esports", revenue: 0, count: 0, color: categoryColor("gaming") },
+            trains: { name: "Transit & Trains", revenue: 0, count: 0, color: categoryColor("trains") },
+            other: { name: "Other", revenue: 0, count: 0, color: "var(--admin-text-muted)" },
         };
 
-        orders.forEach((ord) => {
-            let bType = (ord.bookingType || ord.showType || "movies").toLowerCase();
-            // REMOVE EVENT CATEGORY
-            if (bType === "events" || bType === "event") return;
+        const rows = breakdown?.byCategory
+            ? breakdown.byCategory.map((item) => ({
+                key: categoryKey(item.type),
+                revenue: item.revenue,
+                tickets: item.tickets || item.orders,
+            }))
+            : orders.map((ord) => ({
+                key: categoryKey(ord.bookingType || ord.showType),
+                revenue: ord.totalAmount || ord.amount || 0,
+                tickets: ord.ticketCount || 1,
+            }));
 
-            if (bType.includes("movie")) bType = "movies";
-            else if (bType.includes("sport")) bType = "sports";
-            else if (bType.includes("game")) bType = "gaming";
-            else if (bType.includes("train") || bType.includes("transit")) bType = "trains";
-            else bType = "movies";
-
-            catMap[bType].revenue += ord.totalAmount || ord.amount || 0;
-            catMap[bType].count += ord.ticketCount || 1;
+        rows.forEach((row) => {
+            // Events are deliberately out of scope for this panel. Anything else we
+            // cannot classify goes to "Other" rather than being folded into Movies,
+            // so a mislabelled booking type shows up instead of skewing a real category.
+            if (row.key === "events") return;
+            const bucket = row.key && catMap[row.key] ? row.key : "other";
+            catMap[bucket].revenue += row.revenue;
+            catMap[bucket].count += row.tickets;
         });
 
         const totalCatRev = Object.values(catMap).reduce((acc, c) => acc + c.revenue, 0);
 
-        return Object.values(catMap).map((c) => ({
-            ...c,
-            share: totalCatRev > 0 ? Math.round((c.revenue / totalCatRev) * 100) : 0,
-        }));
-    }, [orders]);
+        return Object.entries(catMap)
+            // "Other" only earns a row when something actually landed in it.
+            .filter(([key, c]) => key !== "other" || c.revenue > 0 || c.count > 0)
+            .map(([, c]) => ({
+                ...c,
+                share: totalCatRev > 0 ? Math.round((c.revenue / totalCatRev) * 100) : 0,
+            }));
+    }, [orders, breakdown]);
 
     const totalCategoryRev = useMemo(() => categorySales.reduce((acc, c) => acc + c.revenue, 0), [categorySales]);
 
@@ -124,16 +169,22 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
             netbanking: { name: "NetBanking", revenue: 0, count: 0, color: "#4338CA", icon: <Landmark size={15} /> },
         };
 
-        orders.forEach((ord) => {
-            let mKey = (ord.paymentMethod || ord.method || "upi").toLowerCase();
-            if (mKey.includes("upi") || mKey.includes("qr")) mKey = "upi";
-            else if (mKey.includes("card") || mKey.includes("credit") || mKey.includes("debit")) mKey = "card";
-            else if (mKey.includes("wallet") || mKey.includes("epic")) mKey = "wallet";
-            else if (mKey.includes("net") || mKey.includes("bank")) mKey = "netbanking";
-            else mKey = "upi";
+        const rows = breakdown?.byMethod
+            ? breakdown.byMethod.map((item) => ({
+                key: methodKey(item.method),
+                revenue: item.revenue,
+                orders: item.orders,
+            }))
+            : orders.map((ord) => ({
+                key: methodKey(ord.paymentMethod || ord.method),
+                revenue: ord.totalAmount || ord.amount || 0,
+                orders: 1,
+            }));
 
-            methodMap[mKey].revenue += ord.totalAmount || ord.amount || 0;
-            methodMap[mKey].count += 1;
+        rows.forEach((row) => {
+            if (!row.key) return;
+            methodMap[row.key].revenue += row.revenue;
+            methodMap[row.key].count += row.orders;
         });
 
         const totalMethodRev = Object.values(methodMap).reduce((acc, m) => acc + m.revenue, 0);
@@ -142,7 +193,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
             ...m,
             share: totalMethodRev > 0 ? Math.round((m.revenue / totalMethodRev) * 100) : 0,
         }));
-    }, [orders]);
+    }, [orders, breakdown]);
 
     const totalPaymentRev = useMemo(() => paymentMethodSales.reduce((acc, p) => acc + p.revenue, 0), [paymentMethodSales]);
 

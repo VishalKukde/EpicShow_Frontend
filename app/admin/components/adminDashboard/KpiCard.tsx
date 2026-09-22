@@ -18,106 +18,110 @@ type KpiCardProps = {
   subMetrics?: SubMetric[];
 };
 
-export default function KpiCard({ label, rawValue, formatter, isInteger = false, helper, color, subMetrics }: KpiCardProps) {
+export default function KpiCard({
+  label,
+  rawValue,
+  formatter,
+  isInteger = false,
+  helper,
+  color,
+  subMetrics,
+}: KpiCardProps) {
   return (
     <div
       className="admin-kpi-card"
       style={{
-        background: "var(--admin-soft)",
+        background: "var(--admin-surface)",
         border: "1px solid var(--admin-border)",
-        borderRadius: 16,
-        padding: "16px 18px 14px",
-        position: "relative",
-        overflow: "hidden",
-        boxShadow: "0 6px 24px rgba(15,13,26,.03)",
+        borderRadius: 18,
+        padding: 18,
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        minHeight: 132,
+        gap: 14,
+        minHeight: 138,
       }}
     >
-      {/* Left accent bar bending seamlessly with card outer radius */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: 4.5,
-          background: color,
-          borderRadius: "16px 0 0 16px",
-        }}
-      />
-
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+        {/* Label, with the category mark beside it rather than colouring the text */}
+        <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+          <span style={{ width: 6, height: 6, borderRadius: 999, background: color, flexShrink: 0 }} />
           <p
             style={{
               margin: 0,
               color: "var(--admin-text-secondary)",
-              fontSize: 11,
+              fontSize: 10.5,
               fontWeight: 700,
-              letterSpacing: ".06em",
+              letterSpacing: ".14em",
               textTransform: "uppercase",
             }}
           >
             {label}
           </p>
-          <span style={{ width: 8, height: 8, borderRadius: 999, background: color }} />
         </div>
 
+        {/* Proportional figures — tabular-nums would make a large value look loose */}
         <p
           style={{
-            margin: "4px 0 6px",
+            margin: "10px 0 0",
             color: "var(--admin-text)",
-            fontSize: 22,
+            fontSize: 28,
             fontWeight: 800,
-            letterSpacing: "-.03em",
-            lineHeight: 1.1,
+            letterSpacing: "-.035em",
+            lineHeight: 1.05,
           }}
         >
           <AnimatedNumber value={rawValue} formatter={formatter} isInteger={isInteger} />
         </p>
       </div>
 
-      {/* Sub-metrics breakdown or single helper pill */}
       {subMetrics && subMetrics.length > 0 ? (
-        <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 4 }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px 14px",
+            paddingTop: 12,
+            borderTop: "1px solid var(--admin-border)",
+          }}
+        >
           {subMetrics.map((item) => (
             <span
               key={item.label}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: 4,
-                background: `${item.color}14`,
-                color: item.color,
-                border: `1px solid ${item.color}25`,
-                borderRadius: 6,
-                padding: "2px 7px",
-                fontSize: 10,
-                fontWeight: 700,
+                gap: 5,
+                color: "var(--admin-text-secondary)",
+                fontSize: 11,
+                fontWeight: 600,
               }}
             >
-              <span style={{ width: 4, height: 4, borderRadius: 999, background: item.color }} />
-              {item.label}: <AnimatedNumber value={item.rawValue} formatter={item.formatter} isInteger={item.isInteger} />
+              <span style={{ width: 5, height: 5, borderRadius: 999, background: item.color }} />
+              {item.label}
+              <strong style={{ color: "var(--admin-text)", fontWeight: 700 }}>
+                <AnimatedNumber
+                  value={item.rawValue}
+                  formatter={item.formatter}
+                  isInteger={item.isInteger}
+                />
+              </strong>
             </span>
           ))}
         </div>
       ) : (
-        <span
+        <p
           style={{
-            color: "var(--admin-text-secondary)",
-            background: `${color}0D`,
-            borderRadius: 999,
-            padding: "3px 9px",
-            fontSize: 10.5,
-            fontWeight: 600,
-            width: "fit-content",
+            margin: 0,
+            paddingTop: 12,
+            borderTop: "1px solid var(--admin-border)",
+            color: "var(--admin-text-muted)",
+            fontSize: 11,
+            fontWeight: 500,
           }}
         >
           {helper}
-        </span>
+        </p>
       )}
     </div>
   );

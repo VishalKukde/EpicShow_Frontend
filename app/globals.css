@@ -62,6 +62,7 @@
   --auth-grid-color: rgba(148, 163, 184, 0.18);
   --auth-card-bg: rgba(255, 255, 255, 0.84);
   --auth-card-border: rgba(15, 23, 42, 0.14);
+  --auth-tab-track: rgba(148, 163, 184, 0.18);
   --auth-input-bg: rgba(255, 255, 255, 0.94);
   --auth-input-border: rgba(148, 163, 184, 0.35);
   --auth-ring: rgba(56, 189, 248, 0.35);
@@ -164,6 +165,7 @@ html.theme-light {
   --auth-grid-color: rgba(148, 163, 184, 0.18);
   --auth-card-bg: rgba(255, 255, 255, 0.84);
   --auth-card-border: rgba(15, 23, 42, 0.14);
+  --auth-tab-track: rgba(148, 163, 184, 0.18);
   --auth-input-bg: rgba(255, 255, 255, 0.94);
   --auth-input-border: rgba(148, 163, 184, 0.35);
   --auth-ring: rgba(56, 189, 248, 0.35);
@@ -260,6 +262,7 @@ html.theme-dark {
   --auth-grid-color: rgba(148, 163, 184, 0.12);
   --auth-card-bg: rgba(15, 17, 23, 0.82);
   --auth-card-border: rgba(148, 163, 184, 0.2);
+  --auth-tab-track: rgba(148, 163, 184, 0.14);
   --auth-input-bg: rgba(24, 24, 27, 0.9);
   --auth-input-border: rgba(148, 163, 184, 0.24);
   --auth-ring: rgba(129, 140, 248, 0.45);
@@ -793,11 +796,20 @@ html {
   --status-refund-initiated-bg: rgba(56, 189, 248, 0.16);
   --status-refund-initiated-border: rgba(56, 189, 248, 0.32);
 
-  /* Chart series: fixed per category, validated for CVD on the light surface */
-  --admin-chart-1: #6366f1; /* Movies  — primary */
-  --admin-chart-2: #f59e0b; /* Gaming  — accent  */
-  --admin-chart-3: #38bdf8; /* Sports  — secondary */
-  --admin-chart-4: #4338ca; /* Trains  — deep primary */
+  /* Chart series: one fixed hue per category, in this order.
+     Validated on the light surface (adjacent pairlist): worst CVD ΔE 9.2,
+     worst normal-vision ΔE 27.6. Aqua sits under 3:1 contrast, so every
+     category mark ships with a visible label. */
+  --admin-chart-movies: #2a78d6; /* blue   */
+  --admin-chart-sports: #eb6834; /* orange */
+  --admin-chart-gaming: #1baf7a; /* aqua   */
+  --admin-chart-trains: #4a3aa7; /* violet */
+
+  /* Legacy aliases — prefer the per-category names above. */
+  --admin-chart-1: var(--admin-chart-movies);
+  --admin-chart-2: var(--admin-chart-sports);
+  --admin-chart-3: var(--admin-chart-gaming);
+  --admin-chart-4: var(--admin-chart-trains);
 }
 
 .admin-shell {
@@ -829,10 +841,12 @@ html.theme-dark {
   --status-refunded: #a5b4fc;
   --status-refund-initiated: #7dd3fc;
 
-  --admin-chart-1: #6366f1;
-  --admin-chart-2: #d97706;
-  --admin-chart-3: #0284c7;
-  --admin-chart-4: #4f46e5;
+  /* The same four hues, re-stepped for the dark surface and validated there
+     (adjacent pairlist): worst CVD ΔE 9.4, worst normal-vision ΔE 24.6, all ≥3:1. */
+  --admin-chart-movies: #3987e5;
+  --admin-chart-sports: #d95926;
+  --admin-chart-gaming: #199e70;
+  --admin-chart-trains: #9085e9;
 
   --admin-soft-solid: rgba(39, 39, 42, 1);
   --admin-hero-text: #f8fafc;
@@ -881,7 +895,8 @@ html.theme-dark {
 }
 
 .admin-kpi-card {
-  background: var(--admin-soft) !important;
+  /* One surface across the whole overview, so the bands read as a single sheet. */
+  background: var(--admin-surface) !important;
   border-color: var(--admin-border) !important;
   color: var(--admin-text);
 }
@@ -985,6 +1000,39 @@ html.theme-dark .admin-modal-header {
 .admin-revenue-bar {
   transform-origin: bottom;
   animation: admin-bar-grow 600ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* ── Overview layout: responsive bands ── */
+.admin-overview-split {
+  grid-template-columns: 1.3fr 1fr;
+}
+
+.admin-kpi-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.admin-kpi-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1180px) {
+  .admin-kpi-grid,
+  .admin-kpi-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .admin-overview-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-kpi-grid,
+  .admin-kpi-grid-3 {
+    grid-template-columns: 1fr;
+  }
 }
 
 .admin-fade-up {

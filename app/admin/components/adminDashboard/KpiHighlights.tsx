@@ -16,29 +16,24 @@ export default function KpiHighlights({ dashboard, loading }: KpiHighlightsProps
         dashboard?.kpis?.freeUsers !== undefined && dashboard.kpis.freeUsers > 0
             ? dashboard.kpis.freeUsers
             : Math.max(totalUsers - proUsers, 0);
-    const totalOrders = dashboard?.kpis?.totalOrders ?? dashboard?.totalBookings ?? 0;
-    const paidOrders = dashboard?.kpis?.paidOrders ?? dashboard?.totalBookings ?? 0;
-    const failedOrders = dashboard?.kpis?.failedOrders ?? 0;
-    const refundedOrders = dashboard?.kpis?.refundedOrders ?? 0;
-    const cancelledOrders = dashboard?.kpis?.cancelledOrders ?? 0;
 
     return (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+        <div className="admin-kpi-grid-3" style={{ display: "grid", gap: 14 }}>
             <KpiCard
                 label="Total Bookings"
                 rawValue={totalBookings}
                 formatter={(val) => (loading ? "–" : compact.format(val))}
                 isInteger={true}
-                helper="All active categories"
-                color="#6366F1"
+                helper="Across all active categories"
+                color="var(--admin-primary)"
             />
             <KpiCard
                 label="Total Revenue"
                 rawValue={revenue}
                 formatter={(val) => (loading ? "–" : formatCurrency(val))}
                 isInteger={false}
-                helper="Paid & confirmed sales"
-                color="#38BDF8"
+                helper="Paid and confirmed sales"
+                color="var(--admin-primary)"
             />
             <KpiCard
                 label="Total Users"
@@ -46,24 +41,10 @@ export default function KpiHighlights({ dashboard, loading }: KpiHighlightsProps
                 formatter={(val) => (loading ? "–" : compact.format(val))}
                 isInteger={true}
                 helper="Membership breakdown"
-                color="#F59E0B"
+                color="var(--admin-primary)"
                 subMetrics={[
-                    { label: "Free", rawValue: freeUsers, formatter: (val) => compact.format(val), isInteger: true, color: "#38BDF8" },
-                    { label: "Pro", rawValue: proUsers, formatter: (val) => compact.format(val), isInteger: true, color: "#6366F1" },
-                ]}
-            />
-            <KpiCard
-                label="Total Orders"
-                rawValue={totalOrders}
-                formatter={(val) => (loading ? "–" : compact.format(val))}
-                isInteger={true}
-                helper="Order breakdown"
-                color="#4F46E5"
-                subMetrics={[
-                    { label: "Paid", rawValue: paidOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#10B981" },
-                    { label: "Failed", rawValue: failedOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#EF4444" },
-                    { label: "Refunded", rawValue: refundedOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#6366F1" },
-                    { label: "Cancelled", rawValue: cancelledOrders, formatter: (val) => compact.format(val), isInteger: true, color: "#F59E0B" },
+                    { label: "Free", rawValue: freeUsers, formatter: (val) => compact.format(val), isInteger: true, color: "var(--admin-text-muted)" },
+                    { label: "Pro", rawValue: proUsers, formatter: (val) => compact.format(val), isInteger: true, color: "var(--admin-primary)" },
                 ]}
             />
         </div>

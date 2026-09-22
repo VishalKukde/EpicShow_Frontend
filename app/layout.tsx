@@ -10,6 +10,7 @@ import AskEpicAiOverlay from "@/components/AskEpicAiOverlay";
 import GlobalErrorToastBridge from "@/components/GlobalErrorToastBridge";
 
 import NotificationBridge from "./components/NotificationBridge";
+import PlatformAnnouncement from "@/components/platform/PlatformAnnouncement";
 import SmoothScroll from "@/components/SmoothScroll";
 
 const siteUrl = "https://epicshow.vercel.app";
@@ -131,6 +132,7 @@ export default function RootLayout({
         <AuthProvider>
           <GlobalErrorToastBridge />
           <NotificationBridge />
+          <PlatformAnnouncement />
           {/* <BackendWarmup /> */}
           <ThemeBridge />
           <SmoothScroll>

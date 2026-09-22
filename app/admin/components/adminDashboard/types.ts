@@ -19,12 +19,13 @@ export type ActivePage =
   | "customers"
   // Marketing & Growth
   | "coupons"
-  | "banners"
+  | "segments"
   // Financial Analytics
   | "revenue"
   | "reporting"
   // System & Security
   | "staff"
+  | "chat"
   | "notifications"
   | "settings";
 
@@ -73,6 +74,8 @@ export type DashboardKpis = {
   failedOrders?: number;
   refundedOrders?: number;
   cancelledOrders?: number;
+  /** Bookings with no completed payment yet — keeps the breakdown summing to totalOrders. */
+  pendingOrders?: number;
   pendingRefunds?: number;
 };
 

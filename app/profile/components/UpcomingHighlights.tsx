@@ -262,6 +262,9 @@ const FeatureItem = ({ f, dark }: FeatureItemProps) => {
 
   return (
     <div
+      // The modal body scrolls, so a custom tooltip bubble would be clipped for
+      // items in the top row. The native title always renders above everything.
+      title={f.title}
       className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition-all duration-200 hover:-translate-y-0.5 ${dark
           ? "border-zinc-800 bg-zinc-950/70 hover:border-zinc-700"
           : "border-slate-200 bg-white hover:border-indigo-200 hover:shadow-sm"
@@ -269,7 +272,9 @@ const FeatureItem = ({ f, dark }: FeatureItemProps) => {
     >
       <div className="flex min-w-0 items-center gap-2">
         <span className={`h-2 w-2 rounded-full ${f.status === "live" ? (dark ? "bg-emerald-400" : "bg-emerald-500") : f.status === "upcoming" ? (dark ? "bg-yellow-400" : "bg-yellow-500") : dark ? "bg-indigo-400" : "bg-indigo-500"}`} />
-        <span className="truncate text-sm font-medium">{f.title}</span>
+        <span title={f.title} className="truncate text-sm font-medium">
+          {f.title}
+        </span>
       </div>
       <span className={`flex shrink-0 items-center justify-center rounded-full border px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] leading-none ${chip}`}>
         {f.status}

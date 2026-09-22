@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { ChevronDown, LogOut, ShieldCheck, PlusCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState, type ComponentType, type UIEvent } from "react";
@@ -17,7 +16,7 @@ const SIDEBAR_SCROLL_KEY = "epicshow-admin-sidebar-scroll";
 
 export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps) {
   const router = useRouter();
-  const { logout, user, loading } = useAuth();
+  const { logout } = useAuth();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [openBookings, setOpenBookings] = useState(true);
   const [openCatalog, setOpenCatalog] = useState(true);
@@ -86,42 +85,6 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
         onScroll={handleSidebarScroll}
         className="flex-1 space-y-5 overflow-y-auto px-4 py-5"
       >
-        {/* User Mini Profile Header */}
-        <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-950/60">
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg text-sm font-bold ${loading ? "animate-pulse bg-slate-200 dark:bg-slate-800" : "bg-indigo-600 text-white"
-              }`}
-          >
-            {loading ? null : (
-              <Image
-                src={user?.avatar || "/assets/profiles/user.webp"}
-                alt={user?.name || "Admin"}
-                width={40}
-                height={40}
-                className="h-full w-full object-cover"
-              />
-            )}
-          </div>
-
-          <div className="min-w-0 flex-1">
-            {loading ? (
-              <>
-                <div className="mb-1 h-3.5 w-20 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-                <div className="h-2.5 w-28 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-              </>
-            ) : (
-              <>
-                <p className="truncate text-xs font-extrabold text-slate-900 dark:text-white m-0">
-                  {user?.name || "Super Admin"}
-                </p>
-                <p className="truncate text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 m-0">
-                  {user?.email || "admin@epicshow.app"}
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-
         {/* Dashboard Section */}
         <div>
           <p className="mb-1.5 px-2 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">

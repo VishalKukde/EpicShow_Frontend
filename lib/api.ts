@@ -71,7 +71,14 @@ export async function apiFetch<T = any>(path: string, options: ApiRequestOptions
   const isAuthPublicPath =
     path.includes("/auth/login") ||
     path.includes("/auth/register") ||
-    path.includes("/auth/refresh");
+    path.includes("/auth/refresh") ||
+    // Admin sign-in and enrolment are entry points too: a 401 there means a bad
+    // credential, not an expired session, so it must surface as-is rather than
+    // kicking off a token refresh. Only these three — the admin 2FA routes used
+    // from inside a session still need the normal refresh behaviour.
+    path.includes("/auth/admin/login") ||
+    path.includes("/auth/admin/totp/setup") ||
+    path.includes("/auth/admin/totp/activate");
 
   const shouldNotifyError = shouldShowErrorToast(path, notifyOnError);
   let hasToastedError = false;

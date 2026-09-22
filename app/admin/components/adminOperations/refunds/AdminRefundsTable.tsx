@@ -1,163 +1,26 @@
 "use client";
 
-import { useCallback,useEffect,useMemo,useState,type ReactNode } from "react";
+import { useCallback,useEffect,useMemo,useState } from "react";
 import { X,Search,Filter,RefreshCw,DollarSign,Clock,AlertCircle,RotateCcw } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import AdminFilterModal from "../../shared/AdminFilterModal";
-
-type RefundRow = {
-    _id: string;
-    orderId: string;
-    paymentId: string;
-    bookingId: string;
-    userName: string;
-    userEmail: string;
-    bookingStatus: "cancelled" | "pending" | "paid" | "failed" | "expired" | "unknown";
-    totalAmount: number;
-    paymentStatus: "paid" | "failed" | "refunded" | "refund_initiated";
-    paymentMethod: string;
-    ticketCount: number;
-    createdDate: string;
-    bookingType?: string;
-    bookingTitle?: string;
-    bookingVenue?: string;
-    bookingDate?: string;
-    bookingSlot?: string;
-    seatIds?: string[];
-    coupon?: string;
-    couponDiscount?: number;
-    rewardPointsRedeemed?: number;
-    rewardDiscount?: number;
-    refundId?: string;
-    currency?: string;
-};
-
-type RefundsResponse = {
-    data: RefundRow[];
-    filters: { methods: string[] };
-    stats: {
-        totalOrders: number;
-        totalRevenue: number;
-        ticketsSold: number;
-        refundInitiatedOrders: number;
-    };
-    pagination: { page: number; limit: number; total: number; totalPages: number; hasMore: boolean };
-};
-
-function formatDecimalCurrency(val: number) {
-    return new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    }).format(val || 0);
-}
-
-function formatInteger(val: number) {
-    return new Intl.NumberFormat("en-IN").format(Math.floor(val || 0));
-}
-
-function formatDate(value: string) {
-    if (!value) return "—";
-    return new Intl.DateTimeFormat("en-IN", {
-        dateStyle: "medium",
-        timeStyle: "short",
-    }).format(new Date(value));
-}
-
-function methodLabel(value: string) {
-    if (!value) return "Wallet";
-    return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
-}
-
-function statusLabel(value: string) {
-    if (!value) return "Unknown";
-    return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
-}
-
-function ModernRefundKpiCard({
-    accent,
-    icon,
-    label,
-    sublabel,
-    value,
-}: {
-    accent: string;
-    icon: ReactNode;
-    label: string;
-    sublabel: string;
-    value: string;
-}) {
-    return (
-        <div
-            className="admin-kpi-card select-none"
-            style={{
-                background: "var(--admin-surface)",
-                border: "1px solid var(--admin-border)",
-                borderRadius: 16,
-                padding: "14px 16px",
-                minHeight: 104,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: "0 10px 28px rgba(15,13,26,.035)",
-                transition: "all 0.2s ease",
-            }}
-        >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span
-                    style={{
-                        color: "var(--admin-text-muted)",
-                        fontSize: 10.5,
-                        fontWeight: 800,
-                        letterSpacing: ".06em",
-                        textTransform: "uppercase",
-                    }}
-                >
-                    {label}
-                </span>
-                <div
-                    style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 9,
-                        background: `${accent}18`,
-                        color: accent,
-                        display: "grid",
-                        placeItems: "center",
-                    }}
-                >
-                    {icon}
-                </div>
-            </div>
-
-            <div>
-                <p
-                    style={{
-                        margin: "4px 0 0",
-                        color: "var(--admin-text)",
-                        fontSize: 20,
-                        fontWeight: 900,
-                        letterSpacing: "-.03em",
-                        lineHeight: 1.1,
-                    }}
-                >
-                    {value}
-                </p>
-                <p
-                    style={{
-                        margin: "3px 0 0",
-                        color: "var(--admin-text-muted)",
-                        fontSize: 10.5,
-                        fontWeight: 600,
-                    }}
-                >
-                    {sublabel}
-                </p>
-            </div>
-        </div>
-    );
-}
+import {
+    Detail,
+    Metric,
+    ModernRefundKpiCard,
+    SeatPanel,
+    Section,
+    cellStyle,
+    formatDate,
+    formatDecimalCurrency,
+    formatInteger,
+    matchesRefundSearch,
+    methodLabel,
+    pageButtonStyle,
+    statusLabel,
+    type RefundRow,
+    type RefundsResponse,
+} from "./refundShared";
 
 export default function AdminRefundsTable() {
     const [rows, setRows] = useState<RefundRow[]>([]);
@@ -199,17 +62,10 @@ export default function AdminRefundsTable() {
         return () => window.clearTimeout(timer);
     }, [loadRefunds]);
 
-    const filteredRows = useMemo(() => {
-        if (!search.trim()) return rows;
-        const term = search.toLowerCase().trim();
-        return rows.filter((r) =>
-            (r.userName && r.userName.toLowerCase().includes(term)) ||
-            (r.userEmail && r.userEmail.toLowerCase().includes(term)) ||
-            (r.bookingId && r.bookingId.toLowerCase().includes(term)) ||
-            (r.orderId && r.orderId.toLowerCase().includes(term)) ||
-            (r.paymentId && r.paymentId.toLowerCase().includes(term))
-        );
-    }, [rows, search]);
+    const filteredRows = useMemo(
+        () => rows.filter((row) => matchesRefundSearch(row, search)),
+        [rows, search]
+    );
 
     const updateMethod = (value: string) => {
         setMethod(value);
@@ -573,67 +429,4 @@ export default function AdminRefundsTable() {
             )}
         </section>
     );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
-            <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">{title}</p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
-        </div>
-    );
-}
-
-function Metric({ label, value, tone }: { label: string; value: string; tone?: "rose" }) {
-    return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
-            <p className="m-0 text-[10px] font-black uppercase tracking-[.06em] text-slate-500 dark:text-slate-400">{label}</p>
-            <p className={`mt-1 text-[15px] font-black m-0 ${tone === "rose" ? "text-rose-600 dark:text-rose-400" : "text-slate-900 dark:text-white"}`} style={{ overflowWrap: "anywhere" }}>
-                {value}
-            </p>
-        </div>
-    );
-}
-
-function SeatPanel({ seats }: { seats: string[] }) {
-    return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
-            <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">Seats Allocated</p>
-            <div className="flex flex-wrap gap-1.5">
-                {seats.length ? seats.map((seat) => (
-                    <span key={seat} className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-black text-amber-600 dark:text-amber-400">{seat}</span>
-                )) : <span className="text-xs font-bold text-slate-500 dark:text-slate-400">No seat data available</span>}
-            </div>
-        </div>
-    );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="min-w-0">
-            <p className="m-0 text-[10px] font-black uppercase tracking-[.06em] text-slate-500 dark:text-slate-400">{label}</p>
-            <p className="mt-1 text-xs font-extrabold text-slate-800 dark:text-slate-200 m-0" style={{ overflowWrap: "anywhere" }}>{value || "-"}</p>
-        </div>
-    );
-}
-
-const cellStyle: React.CSSProperties = {
-    padding: "12px 14px",
-    borderBottom: "1px solid var(--admin-border)",
-    color: "var(--admin-text)",
-    fontSize: 12,
-    verticalAlign: "middle",
-};
-
-function pageButtonStyle(disabled: boolean): React.CSSProperties {
-    return {
-        border: "1px solid var(--admin-border)",
-        background: disabled ? "var(--admin-soft-solid)" : "var(--admin-surface)",
-        color: disabled ? "var(--admin-text-muted)" : "var(--admin-text)",
-        borderRadius: 8,
-        padding: "6px 12px",
-        fontSize: 12,
-        fontWeight: 800,
-        cursor: disabled ? "not-allowed" : "pointer",
-    };
 }

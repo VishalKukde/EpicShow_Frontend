@@ -7,12 +7,14 @@ import AdminBookingTable from "./components/adminBookings/AdminBookingTable";
 import AdminCustomersTable from "./components/adminOperations/customer/AdminCustomersTable";
 import AdminOrdersTable from "./components/adminOperations/orders/AdminOrdersTable";
 import AdminRefundsTable from "./components/adminOperations/refunds/AdminRefundsTable";
+import AdminCompletedRefundsTable from "./components/adminOperations/refunds/AdminCompletedRefundsTable";
 import AdminVenuesPanel from "./components/adminOperations/venue/AdminVenuesPanel";
 import AdminCouponsPanel from "./components/adminMarketing/coupons/AdminCouponsPanel";
-import AdminBannersPanel from "./components/adminMarketing/banners/AdminBannersPanel";
+import AdminSegmentsPanel from "./components/adminMarketing/segments/AdminSegmentsPanel";
 import AdminRevenuePanel from "./components/adminFinancial/revenue/AdminRevenuePanel";
 import AdminReportingPanel from "./components/adminFinancial/reporting/AdminReportingPanel";
 import AdminStaffPanel from "./components/adminSystem/staff/AdminStaffPanel";
+import AdminChatPanel from "./components/adminSystem/chat/AdminChatPanel";
 import AdminNotificationsPanel from "./components/adminSystem/notifications/AdminNotificationsPanel";
 import AdminSettingsPanel from "./components/adminSystem/settings/AdminSettingsPanel";
 import AdminAddMoviePanel from "./components/adminCatalog/AdminAddMoviePanel";
@@ -75,6 +77,8 @@ export default function Dashboard() {
     router.push(getAdminRoute(item));
   };
 
+  const isChatPage = activeItem === "chat";
+
   return (
     <div
       className="admin-shell"
@@ -91,8 +95,20 @@ export default function Dashboard() {
       <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
         <AdminTopbar activeArea={activeArea} activeLabel={activeLabel} />
 
-        <main style={{ flex: 1, overflowY: "auto", padding: 24, paddingBottom: 0 }}>
-          <AdminPageTitle activeItem={activeItem} activeLabel={activeLabel} />
+        <main
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: isChatPage ? "flex" : undefined,
+            flexDirection: isChatPage ? "column" : undefined,
+            // The chat sizes itself to the viewport and scrolls internally,
+            // so the page must not scroll as well.
+            overflowY: isChatPage ? "hidden" : "auto",
+            padding: isChatPage ? 0 : 24,
+            paddingBottom: 0,
+          }}
+        >
+          {!isChatPage && <AdminPageTitle activeItem={activeItem} activeLabel={activeLabel} />}
 
           {error && (
             <div
@@ -132,17 +148,23 @@ export default function Dashboard() {
           ) : activeItem === "customers" ? (
             <AdminCustomersTable />
           ) : activeItem === "refunds" ? (
-            <AdminRefundsTable />
+            <>
+              <AdminRefundsTable />
+              <AdminCompletedRefundsTable />
+            </>
           ) : activeItem === "coupons" ? (
             <AdminCouponsPanel />
-          ) : activeItem === "banners" ? (
-            <AdminBannersPanel />
+          ) : activeItem === "segments" ? (
+            <AdminSegmentsPanel />
+
           ) : activeItem === "revenue" ? (
             <AdminRevenuePanel dashboard={dashboard} loading={loading} />
           ) : activeItem === "reporting" ? (
             <AdminReportingPanel />
           ) : activeItem === "staff" ? (
             <AdminStaffPanel />
+          ) : activeItem === "chat" ? (
+            <AdminChatPanel />
           ) : activeItem === "notifications" ? (
             <AdminNotificationsPanel />
           ) : activeItem === "settings" ? (

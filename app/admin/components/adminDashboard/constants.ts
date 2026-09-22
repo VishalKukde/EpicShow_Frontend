@@ -4,15 +4,16 @@ import {
   FileSpreadsheet,
   Film,
   Gamepad2,
+  MessagesSquare,
   Gift,
   LayoutDashboard,
-  Megaphone,
   ReceiptText,
   RefreshCcw,
   Settings,
   ShieldCheck,
   Train,
   Trophy,
+  UsersRound,
   Users,
   WalletCards,
   type LucideIcon,
@@ -62,7 +63,7 @@ export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
     label: "Marketing & Growth",
     items: [
       { key: "coupons", label: "Coupons & Offers", icon: Gift },
-      { key: "banners", label: "Hero Banners", icon: Megaphone },
+      { key: "segments", label: "Customer Segments", icon: UsersRound },
     ],
   },
   {
@@ -76,6 +77,7 @@ export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
     label: "System & Security",
     items: [
       { key: "staff", label: "Staff Access", icon: ShieldCheck },
+      { key: "chat", label: "Support Chat", icon: MessagesSquare },
       { key: "notifications", label: "Push Broadcast", icon: Bell },
       { key: "settings", label: "Portal Settings", icon: Settings },
     ],
@@ -99,17 +101,44 @@ export const ACTIVE_PAGES = new Set<string>([
   "refunds",
   "customers",
   "coupons",
-  "banners",
+  "segments",
   "revenue",
   "reporting",
   "staff",
+  "chat",
   "notifications",
   "settings",
 ]);
 
-// Category series — validated for colour-blind separation in light and dark mode.
-// Order: Movies (primary) · Gaming (accent) · Sports (secondary) · Trains (deep primary)
-export const COLORS = ["#6366F1", "#F59E0B", "#38BDF8", "#4338CA"];
+/**
+ * Category series colour.
+ *
+ * The hue belongs to the CATEGORY, never to its position in a list — filtering a
+ * category out must not repaint the others. The steps live in globals.css so the
+ * light and dark values swap in one place; both were validated for colour-blind
+ * separation on their own surface.
+ */
+export const CATEGORY_COLOR: Record<string, string> = {
+  movies: "var(--admin-chart-movies)",
+  sports: "var(--admin-chart-sports)",
+  gaming: "var(--admin-chart-gaming)",
+  trains: "var(--admin-chart-trains)",
+};
+
+/** Fixed render order, so neighbouring marks are always the validated pairs. */
+export const CATEGORY_ORDER = ["movies", "sports", "gaming", "trains"] as const;
+
+export const categoryColor = (type?: string) =>
+  (type && CATEGORY_COLOR[type]) || "var(--admin-text-muted)";
+
+/** Sorts category rows into CATEGORY_ORDER; unknown types keep their relative order at the end. */
+export function sortByCategoryOrder<T extends { type?: string }>(rows: T[]): T[] {
+  const rank = (type?: string) => {
+    const index = CATEGORY_ORDER.indexOf((type ?? "") as (typeof CATEGORY_ORDER)[number]);
+    return index === -1 ? CATEGORY_ORDER.length : index;
+  };
+  return [...rows].sort((a, b) => rank(a.type) - rank(b.type));
+}
 
 export const ADMIN_PAGE_ROUTES: Record<ActivePage, string> = {
   dashboard: "/admin",
@@ -126,10 +155,11 @@ export const ADMIN_PAGE_ROUTES: Record<ActivePage, string> = {
   refunds: "/admin/operation/refunds",
   customers: "/admin/operation/customers",
   coupons: "/admin/marketing/coupons",
-  banners: "/admin/marketing/banners",
+  segments: "/admin/marketing/segments",
   revenue: "/admin/analytics/revenue",
   reporting: "/admin/analytics/reporting",
   staff: "/admin/system/staff",
+  chat: "/admin/system/chat",
   notifications: "/admin/system/notifications",
   settings: "/admin/system/settings",
 };
@@ -167,7 +197,7 @@ export function getActivePageFromPath(pathname: string): ActivePage {
 
   if (section === "marketing") {
     if (leaf === "coupons") return "coupons";
-    if (leaf === "banners") return "banners";
+    if (leaf === "segments") return "segments";
   }
   if (section === "analytics") {
     if (leaf === "revenue") return "revenue";
@@ -175,6 +205,7 @@ export function getActivePageFromPath(pathname: string): ActivePage {
   }
   if (section === "system") {
     if (leaf === "staff") return "staff";
+    if (leaf === "chat") return "chat";
     if (leaf === "notifications") return "notifications";
     if (leaf === "settings") return "settings";
   }
@@ -191,7 +222,7 @@ export function getActiveArea(activeItem: ActivePage) {
   if (["movies", "sports", "gaming", "trains"].includes(activeItem)) return "Bookings";
   if (["add-movie", "add-sport", "add-gaming", "add-train"].includes(activeItem)) return "Catalog";
   if (["orders", "venues", "refunds", "customers"].includes(activeItem)) return "Operations";
-  if (["coupons", "banners"].includes(activeItem)) return "Marketing";
+  if (["coupons", "segments"].includes(activeItem)) return "Marketing";
   if (["revenue", "reporting"].includes(activeItem)) return "Analytics";
   return "System";
 }

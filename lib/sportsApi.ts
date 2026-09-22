@@ -1,18 +1,5 @@
 import type { SportMatch } from "@/app/sports/data";
 
-export type TeamPlayer = {
-  name: string;
-  role: string;
-  away: boolean;
-};
-
-export type TeamRoster = {
-  _id: string;
-  teamName: string;
-  shortName: string;
-  players: TeamPlayer[];
-};
-
 export const fetchSports = async (): Promise<SportMatch[]> => {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/sports`, {
     cache: "no-store",
@@ -40,18 +27,4 @@ export const fetchSportById = async (id: string): Promise<SportMatch | null> => 
   }
 
   return res.json();
-};
-
-export const fetchTeamPlayers = async (): Promise<TeamRoster[]> => {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/sports/teams`, {
-    cache: "no-store",
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    throw new Error("Failed to load team players");
-  }
-
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
 };

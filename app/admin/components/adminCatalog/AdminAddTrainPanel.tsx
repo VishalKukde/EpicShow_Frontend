@@ -319,10 +319,10 @@ export default function AdminAddTrainPanel() {
                                         <div className="space-y-3">
                                             {/* Badge */}
                                             <div className="flex items-center justify-between">
-                                                <span className="rounded-full bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 text-[10px] font-black text-sky-400 uppercase">
+                                                <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2.5 py-0.5 text-[10px] font-black text-sky-600 dark:text-sky-400 uppercase">
                                                     #{item.trainNumber}
                                                 </span>
-                                                <span className="text-[11px] font-mono text-slate-400 font-bold">
+                                                <span style={{ color: "var(--admin-text-muted)" }} className="text-[11px] font-mono font-bold">
                                                     Seats: {item.totalSeats || 50}
                                                 </span>
                                             </div>
@@ -332,14 +332,21 @@ export default function AdminAddTrainPanel() {
                                                 {item.trainName}
                                             </h3>
 
-                                            <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800/60 space-y-1.5 text-xs text-slate-300 font-mono">
-                                                <div className="flex items-center justify-between">
+                                            <div
+                                                style={{
+                                                    background: "var(--admin-soft)",
+                                                    border: "1px solid var(--admin-border)",
+                                                    color: "var(--admin-text-secondary)",
+                                                }}
+                                                className="p-3 rounded-xl space-y-1.5 text-xs font-mono"
+                                            >
+                                                <div className="flex items-center justify-between gap-2">
                                                     <span>From: {item.fromStation}</span>
-                                                    <span className="text-sky-400">{item.departureTime}</span>
+                                                    <span className="font-bold text-sky-600 dark:text-sky-400">{item.departureTime}</span>
                                                 </div>
-                                                <div className="flex items-center justify-between">
+                                                <div className="flex items-center justify-between gap-2">
                                                     <span>To: {item.toStation}</span>
-                                                    <span className="text-sky-400">{item.arrivalTime}</span>
+                                                    <span className="font-bold text-sky-600 dark:text-sky-400">{item.arrivalTime}</span>
                                                 </div>
                                             </div>
 

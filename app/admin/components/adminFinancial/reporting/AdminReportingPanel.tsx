@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback } from "react";
 import {
+    FileDown,
     Download,
     FileSpreadsheet,
     Search,
@@ -17,19 +18,9 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { currency } from "../../adminDashboard/formatters";
+import { downloadCsv, downloadExcel, downloadPdf, type ReportMeta, type ReportRow } from "./reportExport";
 
-export type ReportRow = {
-    id: string;
-    transactionId: string;
-    customerName: string;
-    customerEmail: string;
-    category: "Movies" | "Sports" | "Gaming" | "Trains";
-    itemTitle: string;
-    revenue: number;
-    paymentMethod: "Credit Card" | "UPI / QR" | "NetBanking" | "EpicWallet";
-    date: string;
-    status: "Confirmed" | "Refunded" | "Pending";
-};
+export type { ReportRow };
 
 // Reusable array of real trending movies for reliable display
 const FEATURED_MOVIES = [
@@ -123,7 +114,7 @@ export default function AdminReportingPanel() {
 
     // Modal State for Format & Range Selection
     const [exportModalOpen, setExportModalOpen] = useState(false);
-    const [exportFormat, setExportFormat] = useState<"excel" | "csv">("excel");
+    const [exportFormat, setExportFormat] = useState<"excel" | "csv" | "pdf">("excel");
     const [exportRange, setExportRange] = useState<"filtered" | "page">("filtered");
 
     // Fetch live order data from backend API
@@ -140,8 +131,8 @@ export default function AdminReportingPanel() {
                         .map((ord, idx) => {
                             let category: "Movies" | "Sports" | "Gaming" | "Trains" = "Movies";
                             const bType = (ord.bookingType || ord.showType || "movies").toLowerCase();
-                            if (bType.includes("sport")) category = "Sports";
-                            else if (bType.includes("game")) category = "Gaming";
+                            if (bType.includes("gam") || bType.includes("esport")) category = "Gaming";
+                            else if (bType.includes("sport")) category = "Sports";
                             else if (bType.includes("train") || bType.includes("transit")) category = "Trains";
 
                             let paymentMethod: "Credit Card" | "UPI / QR" | "NetBanking" | "EpicWallet" = "UPI / QR";
@@ -158,8 +149,8 @@ export default function AdminReportingPanel() {
                             const dObj = ord.createdDate || ord.createdAt || ord.bookingTime ? new Date(ord.createdDate || ord.createdAt || ord.bookingTime) : new Date();
                             const dateStr = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, "0")}-${String(dObj.getDate()).padStart(2, "0")} ${String(dObj.getHours()).padStart(2, "0")}:${String(dObj.getMinutes()).padStart(2, "0")}`;
 
-                            const gross = ord.totalAmount || ord.amount || 1000;
-                            const discount = ord.discount || ord.couponDiscount || 0;
+                            const gross = ord.totalAmount || ord.amount || 0;
+                            const discount = (ord.couponDiscount || 0) + (ord.rewardDiscount || 0) || ord.discount || 0;
                             const netRev = Math.max(0, gross - discount);
 
                             // Extract Clean Human-Readable Title
@@ -181,14 +172,22 @@ export default function AdminReportingPanel() {
                             return {
                                 id: ord._id || `REP-${idx + 101}`,
                                 transactionId: ord.paymentId || ord.razorpayOrderId || ord.orderId || `TXN-984${idx + 200}`,
+                                orderId: ord.orderId || ord._id || "-",
                                 customerName: ord.userName || ord.customerName || "Guest Customer",
                                 customerEmail: ord.userEmail || ord.customerEmail || "guest.user@epicshow.in",
                                 category,
                                 itemTitle,
+                                venue: ord.bookingVenue || "-",
+                                eventDate: [ord.bookingDate, ord.bookingSlot].filter(Boolean).join(" ") || "-",
+                                tickets: ord.ticketCount || 0,
+                                grossRevenue: gross,
+                                discount,
                                 revenue: netRev,
                                 paymentMethod,
                                 date: dateStr,
                                 status,
+                                refundId: ord.refundId || "-",
+                                currency: ord.currency || "INR",
                             };
                         });
                     setRawOrders(mapped);
@@ -247,49 +246,16 @@ export default function AdminReportingPanel() {
     const triggerDownloadReport = () => {
         const exportRows = exportRange === "page" ? paginatedData : filteredData;
 
-        const headers = [
-            "Transaction ID",
-            "Customer Name",
-            "Customer Email",
-            "Category",
-            "Title / Item Name",
-            "Net Revenue (INR)",
-            "Payment Mode",
-            "Date & Time",
-            "Status",
-        ];
+        const meta: ReportMeta = {
+            generatedAt: new Date(),
+            scopeLabel: exportRange === "page" ? `Current page (${currentPage} of ${totalPages})` : "All filtered records",
+            filters: { search, category: categoryFilter, status: statusFilter, dateRange },
+            summary: summaryStats,
+        };
 
-        const delimiter = exportFormat === "excel" ? "\t" : ",";
-        const lines = [headers.join(delimiter)];
-
-        exportRows.forEach((row) => {
-            const values = [
-                `"${row.transactionId}"`,
-                `"${row.customerName.replace(/"/g, '""')}"`,
-                `"${row.customerEmail}"`,
-                `"${row.category}"`,
-                `"${row.itemTitle.replace(/"/g, '""')}"`,
-                row.revenue,
-                `"${row.paymentMethod}"`,
-                `"${row.date}"`,
-                `"${row.status}"`,
-            ];
-            lines.push(values.join(delimiter));
-        });
-
-        const extension = exportFormat === "excel" ? "xls" : "csv";
-        const mimeType = exportFormat === "excel" ? "application/vnd.ms-excel" : "text/csv";
-        const contentPrefix = "\uFEFF"; // UTF-8 BOM
-
-        const blob = new Blob([contentPrefix + lines.join("\n")], { type: `${mimeType};charset=utf-8;` });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `EpicShow_Financial_Report_${exportRange}_${new Date().toISOString().split("T")[0]}.${extension}`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        if (exportFormat === "pdf") downloadPdf(exportRows, meta);
+        else if (exportFormat === "excel") downloadExcel(exportRows, meta);
+        else downloadCsv(exportRows, meta);
 
         setExportModalOpen(false);
     };
@@ -682,7 +648,7 @@ export default function AdminReportingPanel() {
                             <label style={{ color: "var(--admin-text)" }} className="text-xs font-black uppercase tracking-wider block">
                                 1. Select File Format
                             </label>
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-3 gap-3">
                                 <button
                                     type="button"
                                     onClick={() => setExportFormat("excel")}
@@ -705,6 +671,18 @@ export default function AdminReportingPanel() {
                                 >
                                     <FileText size={22} className="mb-1" />
                                     <span>Standard CSV (.csv)</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setExportFormat("pdf")}
+                                    className={`flex flex-col items-center justify-center p-3.5 rounded-xl border text-xs font-bold transition cursor-pointer ${exportFormat === "pdf"
+                                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                        : "border-slate-200 dark:border-slate-800 text-slate-500"
+                                        }`}
+                                >
+                                    <FileDown size={22} className="mb-1" />
+                                    <span>PDF Report (.pdf)</span>
                                 </button>
                             </div>
                         </div>

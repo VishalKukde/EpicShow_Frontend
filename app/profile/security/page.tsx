@@ -1,22 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Lock,ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { setToken } from "@/lib/tokenStore";
 import { useThemeStore } from "@/store/themeStore";
+import { useAuth } from "@/context/AuthContext";
 import ActiveSessionsCard from "./components/ActiveSessionsCard";
 import ChangePasswordModal from "./components/ChangePasswordModal";
 import PasswordCard from "./components/PasswordCard";
 import SecurityTipsGrid from "./components/SecurityTipsGrid";
-import SecurityToggleCard from "./components/SecurityToggleCard";
+import TwoFactorCard from "./components/TwoFactorCard";
 import { securityTips } from "./data";
 
 export default function SecurityPage() {
   const mode = useThemeStore((state) => state.mode);
   const dark = mode === "dark";
-  const [twoFactor, setTwoFactor] = useState(true);
-  const [alerts, setAlerts] = useState(true);
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [changePasswordError, setChangePasswordError] = useState("");
@@ -63,37 +63,17 @@ export default function SecurityPage() {
             Security Settings
           </h1>
           <p className={`text-xs font-medium mt-0.5 ${dark ? "text-zinc-400" : "text-slate-500"} dark:text-zinc-400`}>
-            Manage passwords, two-factor authentication, active devices, and security tips.
+            Manage passwords, active devices, and security tips.
           </p>
         </div>
       </div>
 
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <section className={`grid grid-cols-1 gap-4 ${isAdmin ? "lg:grid-cols-2" : ""}`}>
         <PasswordCard onChangePassword={() => setChangePasswordOpen(true)} />
-        <SecurityToggleCard
-          title="Two-Factor Authentication"
-          note="Add an extra layer of login protection"
-          enabledLabel="Enabled"
-          disabledLabel="Enable 2FA"
-          enabled={twoFactor}
-          onToggle={() => setTwoFactor((prev) => !prev)}
-          icon={ShieldCheck}
-          color="emerald"
-          dark={dark}
-        />
+        {/* Admin-only: the second factor guards the console, so it is not
+            shown on customer accounts. */}
+        <TwoFactorCard dark={dark} />
       </section>
-
-      <SecurityToggleCard
-        title="Login Alerts"
-        note="Receive notifications for suspicious activity"
-        enabledLabel="Alerts On"
-        disabledLabel="Turn On Alerts"
-        enabled={alerts}
-        onToggle={() => setAlerts((prev) => !prev)}
-        icon={Lock}
-        color="indigo"
-        dark={dark}
-      />
 
       <ActiveSessionsCard dark={dark} />
       <SecurityTipsGrid tips={securityTips} />

@@ -4,6 +4,25 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { X, Search, Filter, CheckCircle2, DollarSign, AlertTriangle, RefreshCw, Clock, ShoppingBag, XCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import AdminFilterModal from "../../shared/AdminFilterModal";
+import { categoryColor } from "../../adminDashboard/constants";
+
+/** Backend booking types -> the label and colour shown in the table. */
+const BOOKING_TYPE_META: Record<string, { label: string; category: string }> = {
+    movie: { label: "Movie", category: "movies" },
+    movies: { label: "Movie", category: "movies" },
+    sports: { label: "Sports", category: "sports" },
+    sport: { label: "Sports", category: "sports" },
+    gaming: { label: "Gaming", category: "gaming" },
+    train: { label: "Train", category: "trains" },
+    trains: { label: "Train", category: "trains" },
+    event: { label: "Event", category: "" },
+};
+
+const bookingTypeMeta = (value?: string) =>
+    BOOKING_TYPE_META[(value || "").toLowerCase()] ?? {
+        label: value ? value.charAt(0).toUpperCase() + value.slice(1) : "Unknown",
+        category: "",
+    };
 
 type OrderRow = {
     _id: string;
@@ -34,7 +53,7 @@ type OrderRow = {
 
 type OrdersResponse = {
     data: OrderRow[];
-    filters: { statuses: string[]; methods: string[] };
+    filters: { statuses: string[]; methods: string[]; types?: string[] };
     stats: {
         totalOrders: number;
         totalRevenue: number;
@@ -173,8 +192,10 @@ export default function AdminOrdersTable() {
     const [stats, setStats] = useState<OrdersResponse["stats"] | null>(null);
     const [statuses, setStatuses] = useState<string[]>([]);
     const [methods, setMethods] = useState<string[]>([]);
+    const [types, setTypes] = useState<string[]>([]);
     const [status, setStatus] = useState("");
     const [method, setMethod] = useState("");
+    const [type, setType] = useState("");
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
     const [pagination, setPagination] = useState<OrdersResponse["pagination"] | null>(null);
@@ -187,8 +208,9 @@ export default function AdminOrdersTable() {
         const params = new URLSearchParams({ page: String(page), limit: "10" });
         if (status) params.set("status", status);
         if (method) params.set("method", method);
+        if (type) params.set("type", type);
         return params.toString();
-    }, [method, page, status]);
+    }, [method, page, status, type]);
 
     const loadOrders = useCallback(() => {
         setLoading(true);
@@ -200,6 +222,7 @@ export default function AdminOrdersTable() {
                 setStats(payload.stats || null);
                 setStatuses(payload.filters?.statuses || []);
                 setMethods(payload.filters?.methods || []);
+                setTypes(payload.filters?.types || []);
                 setPagination(payload.pagination || null);
             })
             .catch((err) => setError(err instanceof Error ? err.message : "Failed to load orders"))
@@ -223,7 +246,7 @@ export default function AdminOrdersTable() {
         );
     }, [rows, search]);
 
-    const activeFilterCount = [status, method].filter(Boolean).length;
+    const activeFilterCount = [status, method, type].filter(Boolean).length;
     const updateStatus = (value: string) => {
         setStatus(value);
         setPage(1);
@@ -232,9 +255,14 @@ export default function AdminOrdersTable() {
         setMethod(value);
         setPage(1);
     };
+    const updateType = (value: string) => {
+        setType(value);
+        setPage(1);
+    };
     const clearFilters = () => {
         setStatus("");
         setMethod("");
+        setType("");
         setSearch("");
         setPage(1);
     };
@@ -391,7 +419,7 @@ export default function AdminOrdersTable() {
                     <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, tableLayout: "auto" }}>
                         <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
                             <tr style={{ background: "var(--admin-surface)", backdropFilter: "blur(8px)" }}>
-                                {["Order ID", "User (name/email)", "Total Amount", "Payment Status", "Payment Method", "Created Date", "Actions"].map((head) => (
+                                {["Booking Type", "User (name/email)", "Total Amount", "Payment Status", "Payment Method", "Created Date", "Actions"].map((head) => (
                                     <th
                                         key={head}
                                         style={{
@@ -421,24 +449,50 @@ export default function AdminOrdersTable() {
                             )}
                             {!loading && filteredRows.map((row) => {
                                 const colors = STATUS_COLORS[row.paymentStatus] || STATUS_COLORS.failed;
-                                const displayId = row.orderId || row.paymentId || row._id;
+                                const typeMeta = bookingTypeMeta(row.bookingType);
                                 return (
                                     <tr key={row._id} style={{ background: "transparent" }}>
-                                        <td style={{ ...cellStyle, maxWidth: 130 }}>
-                                            <strong
-                                                title={displayId}
+                                        <td style={cellStyle}>
+                                            <span
                                                 style={{
-                                                    color: "#6366F1",
-                                                    fontSize: 12,
-                                                    display: "block",
-                                                    maxWidth: 120,
-                                                    overflow: "hidden",
-                                                    textOverflow: "ellipsis",
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    gap: 7,
+                                                    fontSize: 12.5,
+                                                    fontWeight: 800,
+                                                    color: "var(--admin-text)",
                                                     whiteSpace: "nowrap",
                                                 }}
                                             >
-                                                {displayId}
-                                            </strong>
+                                                <span
+                                                    style={{
+                                                        width: 7,
+                                                        height: 7,
+                                                        borderRadius: 2,
+                                                        flexShrink: 0,
+                                                        background: typeMeta.category
+                                                            ? categoryColor(typeMeta.category)
+                                                            : "var(--admin-text-muted)",
+                                                    }}
+                                                />
+                                                {typeMeta.label}
+                                            </span>
+                                            {row.bookingTitle && (
+                                                <div
+                                                    title={row.bookingTitle}
+                                                    style={{
+                                                        color: "var(--admin-text-secondary)",
+                                                        fontSize: 11.5,
+                                                        marginTop: 2,
+                                                        maxWidth: 170,
+                                                        overflow: "hidden",
+                                                        textOverflow: "ellipsis",
+                                                        whiteSpace: "nowrap",
+                                                    }}
+                                                >
+                                                    {row.bookingTitle}
+                                                </div>
+                                            )}
                                         </td>
                                         <td style={cellStyle}><strong style={{ color: "var(--admin-text)", fontSize: 13 }}>{row.userName || "Guest User"}</strong><div style={{ color: "var(--admin-text-secondary)", fontSize: 11.5, marginTop: 2 }}>{row.userEmail || "No email"}</div></td>
                                         <td style={cellStyle}><strong style={{ color: "#10B981", fontSize: 13 }}>{formatDecimalCurrency(row.totalAmount || 0)}</strong></td>
@@ -570,6 +624,13 @@ export default function AdminOrdersTable() {
                             allLabel: "All methods",
                             options: methods.map((item) => ({ value: item, label: methodLabel(item) })),
                             onSelect: updateMethod,
+                        },
+                        {
+                            title: "Booking type",
+                            value: type,
+                            allLabel: "All bookings",
+                            options: types.map((item) => ({ value: item, label: bookingTypeMeta(item).label })),
+                            onSelect: updateType,
                         },
                     ]}
                 />

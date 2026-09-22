@@ -19,6 +19,7 @@ interface AuthContextType {
   loading: boolean;
   register: (name: string, email: string, password: string) => Promise<void>;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
+  adminLogin: (email: string, password: string, token: string) => Promise<string>;
   logout: () => Promise<void>;
   updateUser: (data: Partial<User>) => void;
 }
@@ -197,6 +198,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccessToken(data.accessToken);
   }
 
+  /**
+   * Admin sign-in. Needs email, password AND an authenticator code — the
+   * backend refuses unless all three check out, and returns where to land.
+   */
+  async function adminLogin(email: string, password: string, token: string) {
+    const data: AuthResponse & { redirectTo?: string } = await apiFetch("/auth/admin/login", {
+      method: "POST",
+      notifyOnError: false,
+      body: JSON.stringify({ email, password, token }),
+    });
+
+    clearGuestFlag();
+    setUser(data.user);
+    setToken(data.accessToken);
+    setAccessToken(data.accessToken);
+
+    return data.redirectTo || "/admin";
+  }
+
   async function logout() {
     try {
       await apiFetch("/auth/logout", { method: "POST" });
@@ -225,7 +245,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, updateUser, accessToken, loading, register, login, logout }}
+      value={{ user, updateUser, accessToken, loading, register, login, adminLogin, logout }}
     >
       {children}
     </AuthContext.Provider>
