@@ -1,0 +1,53 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Near-black tile: reads as a solid mark on light and dark browser chrome alike. -->
+    <linearGradient id="tile" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0%" stop-color="#1C1C26" />
+      <stop offset="55%" stop-color="#101018" />
+      <stop offset="100%" stop-color="#07070B" />
+    </linearGradient>
+
+    <!-- Champagne to deep gold, angled so the monogram catches light across its bars. -->
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="32" y1="24" x2="70" y2="76">
+      <stop offset="0%" stop-color="#FBF1CE" />
+      <stop offset="34%" stop-color="#E7C972" />
+      <stop offset="68%" stop-color="#C8A036" />
+      <stop offset="100%" stop-color="#9A741C" />
+    </linearGradient>
+
+    <linearGradient id="hairline" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6E3AE" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#C9A344" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#F6E3AE" stop-opacity="0.4" />
+    </linearGradient>
+
+    <!-- Specular sheen in the top-left, which is what stops the tile looking flat. -->
+    <radialGradient id="sheen" cx="0" cy="0" r="1"
+      gradientUnits="userSpaceOnUse" gradientTransform="translate(24 16) rotate(52) scale(74 58)">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="warmth" cx="0" cy="0" r="1"
+      gradientUnits="userSpaceOnUse" gradientTransform="translate(78 84) rotate(-125) scale(56)">
+      <stop offset="0%" stop-color="#E7C972" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#E7C972" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="100" height="100" rx="23" fill="url(#tile)" />
+  <rect width="100" height="100" rx="23" fill="url(#sheen)" />
+  <rect width="100" height="100" rx="23" fill="url(#warmth)" />
+
+  <!-- Inset hairline: the detail that separates a premium mark from a plain tile. -->
+  <rect x="5" y="5" width="90" height="90" rx="18.5" stroke="url(#hairline)" stroke-width="1.6" />
+
+  <!-- E monogram. Bar lengths step in toward the middle so the silhouette stays
+       readable once the icon is scaled down to 16px. -->
+  <g fill="none" stroke="url(#gold)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M35 27 V73" />
+    <path d="M35 27 H67" />
+    <path d="M35 50 H58" />
+    <path d="M35 73 H67" />
+  </g>
+</svg>

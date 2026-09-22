@@ -47,9 +47,16 @@ export const metadata: Metadata = {
     },
   },
 
+  // An explicit icons block overrides Next.js file-convention detection, so the
+  // SVG has to be listed here or app/icon.svg would never be served. SVG first
+  // (crisp at any density), .ico kept as the fallback for older browsers.
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
     shortcut: "/favicon.ico",
+    apple: "/apple-icon.png",
   },
 
   openGraph: {
