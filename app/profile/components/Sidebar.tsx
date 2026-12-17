@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
 User,
 Ticket,
+CalendarDays,
 CreditCard,
 Settings,
 Shield,
@@ -202,7 +203,7 @@ export default function Sidebar() {
             </button>
 
             <div
-              className={`overflow-hidden transition-all ${openBookings ? "max-h-78 mt-2" : "max-h-0"
+              className={`overflow-hidden transition-all ${openBookings ? "max-h-96 mt-2" : "max-h-0"
                 }`}
             >
               <div className="ml-6 space-y-1 border-l border-gray-200 dark:border-zinc-800 pl-3">
@@ -233,6 +234,13 @@ export default function Sidebar() {
                   icon={Gamepad2}
                   label="Gaming"
                   active={isActive("/profile/bookings/gaming")}
+                />
+
+                <SubLink
+                  href="/profile/bookings/events"
+                  icon={CalendarDays}
+                  label="Events"
+                  active={isActive("/profile/bookings/events")}
                 />
               </div>
             </div>

@@ -133,7 +133,7 @@ function PassengerDetailsPageContent() {
 
   const handleProceedToPayment = () => {
     if (passengers.length !== seats.length) {
-      toast.warning("Please fill details for all selected seats");
+      toast.warning("Please fill details for all passengers");
       return;
     }
 
@@ -295,7 +295,7 @@ function PassengerDetailsPageContent() {
                             <div className="min-w-0">
                               <p className="truncate font-bold text-slate-950 dark:text-slate-50">{passenger.name}</p>
                               <p className="text-sm text-slate-600 dark:text-slate-400">
-                                {passenger.age} years | {passenger.gender} | Seat {seatNumber}
+                                {passenger.age} years | {passenger.gender}
                               </p>
                             </div>
                           </div>

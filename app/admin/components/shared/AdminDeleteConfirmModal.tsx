@@ -45,13 +45,13 @@ export default function AdminDeleteConfirmModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-modal-title"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs animate-in fade-in duration-150 select-none"
+      className="admin-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs animate-in fade-in duration-150 select-none"
       onClick={() => {
         if (!isDeleting) onClose();
       }}
     >
       <div
-        className="relative w-full max-w-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-[0_24px_70px_rgba(0,0,0,0.35)] animate-in zoom-in-95 duration-150 text-left"
+        className="admin-modal relative w-full max-w-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-[0_24px_70px_rgba(0,0,0,0.35)] animate-in zoom-in-95 duration-150 text-left"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Top Header Row */}

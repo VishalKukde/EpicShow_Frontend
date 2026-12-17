@@ -2,35 +2,45 @@
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import { apiFetch } from "@/lib/api";
-import AdminBookingTable from "./components/adminBookings/AdminBookingTable";
-import AdminCustomersTable from "./components/adminOperations/customer/AdminCustomersTable";
-import AdminOrdersTable from "./components/adminOperations/orders/AdminOrdersTable";
-import AdminRefundsTable from "./components/adminOperations/refunds/AdminRefundsTable";
-import AdminCompletedRefundsTable from "./components/adminOperations/refunds/AdminCompletedRefundsTable";
-import AdminVenuesPanel from "./components/adminOperations/venue/AdminVenuesPanel";
-import AdminCouponsPanel from "./components/adminMarketing/coupons/AdminCouponsPanel";
-import AdminSegmentsPanel from "./components/adminMarketing/segments/AdminSegmentsPanel";
-import AdminRevenuePanel from "./components/adminFinancial/revenue/AdminRevenuePanel";
-import AdminReportingPanel from "./components/adminFinancial/reporting/AdminReportingPanel";
-import AdminStaffPanel from "./components/adminSystem/staff/AdminStaffPanel";
-import AdminChatPanel from "./components/adminSystem/chat/AdminChatPanel";
-import AdminNotificationsPanel from "./components/adminSystem/notifications/AdminNotificationsPanel";
-import AdminSettingsPanel from "./components/adminSystem/settings/AdminSettingsPanel";
-import AdminAddMoviePanel from "./components/adminCatalog/AdminAddMoviePanel";
-import AdminAddSportPanel from "./components/adminCatalog/AdminAddSportPanel";
-import AdminAddGamingPanel from "./components/adminCatalog/AdminAddGamingPanel";
-import AdminAddTrainPanel from "./components/adminCatalog/AdminAddTrainPanel";
-import AdminComingSoonPanel from "./components/adminDashboard/AdminComingSoonPanel";
 import AdminPageTitle from "./components/adminDashboard/AdminPageTitle";
 import AdminSidebar from "./components/adminDashboard/AdminSidebar";
 import AdminTopbar from "./components/adminDashboard/AdminTopbar";
 import DashboardOverview from "./components/adminDashboard/DashboardOverview";
 import RouteOverview from "./components/adminDashboard/RouteOverview";
-import type { DateFilterState } from "./components/adminDashboard/AdminCalendarCard";
 import { getActiveArea, getActivePageFromPath, getAdminRoute, isBookingType } from "./components/adminDashboard/constants";
 import { formatActiveLabel } from "./components/adminDashboard/formatters";
 import type { ActivePage, DashboardData } from "./components/adminDashboard/types";
+
+function PanelLoading() {
+  return (
+    <div className="app-state" role="status" aria-label="Loading">
+      <span className="app-state-spinner" />
+    </div>
+  );
+}
+
+// Each admin screen is its own chunk, fetched when it is first opened.
+const AdminBookingTable = dynamic(() => import("./components/adminBookings/AdminBookingTable"), { loading: PanelLoading });
+const AdminCustomersTable = dynamic(() => import("./components/adminOperations/customer/AdminCustomersTable"), { loading: PanelLoading });
+const AdminOrdersTable = dynamic(() => import("./components/adminOperations/orders/AdminOrdersTable"), { loading: PanelLoading });
+const AdminRefundsPanel = dynamic(() => import("./components/adminOperations/refunds/AdminRefundsPanel"), { loading: PanelLoading });
+const AdminVenuesPanel = dynamic(() => import("./components/adminOperations/venue/AdminVenuesPanel"), { loading: PanelLoading });
+const AdminCouponsPanel = dynamic(() => import("./components/adminMarketing/coupons/AdminCouponsPanel"), { loading: PanelLoading });
+const AdminSegmentsPanel = dynamic(() => import("./components/adminMarketing/segments/AdminSegmentsPanel"), { loading: PanelLoading });
+const AdminRevenuePanel = dynamic(() => import("./components/adminFinancial/revenue/AdminRevenuePanel"), { loading: PanelLoading });
+const AdminReportingPanel = dynamic(() => import("./components/adminFinancial/reporting/AdminReportingPanel"), { loading: PanelLoading });
+const AdminStaffPanel = dynamic(() => import("./components/adminSystem/staff/AdminStaffPanel"), { loading: PanelLoading });
+const AdminChatPanel = dynamic(() => import("./components/adminSystem/chat/AdminChatPanel"), { loading: PanelLoading });
+const AdminNotificationsPanel = dynamic(() => import("./components/adminSystem/notifications/AdminNotificationsPanel"), { loading: PanelLoading });
+const AdminSettingsPanel = dynamic(() => import("./components/adminSystem/settings/AdminSettingsPanel"), { loading: PanelLoading });
+const AdminAddMoviePanel = dynamic(() => import("./components/adminCatalog/AdminAddMoviePanel"), { loading: PanelLoading });
+const AdminAddSportPanel = dynamic(() => import("./components/adminCatalog/AdminAddSportPanel"), { loading: PanelLoading });
+const AdminAddGamingPanel = dynamic(() => import("./components/adminCatalog/AdminAddGamingPanel"), { loading: PanelLoading });
+const AdminEventsPanel = dynamic(() => import("./components/adminCatalog/events/AdminEventsPanel"), { loading: PanelLoading });
+const AdminAddTrainPanel = dynamic(() => import("./components/adminCatalog/AdminAddTrainPanel"), { loading: PanelLoading });
+const AdminComingSoonPanel = dynamic(() => import("./components/adminDashboard/AdminComingSoonPanel"), { loading: PanelLoading });
 
 export default function Dashboard() {
   const pathname = usePathname();
@@ -39,13 +49,9 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadDashboardData = useCallback((startDate?: string, endDate?: string) => {
+  const loadDashboardData = useCallback(() => {
     setLoading(true);
-    let url = "/admin/dashboard";
-    if (startDate && endDate) {
-      url += `?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
-    }
-    apiFetch(url, { notifyOnError: false })
+    apiFetch("/admin/dashboard", { notifyOnError: false })
       .then((payload: { data: DashboardData }) => {
         setDashboard(payload.data);
         setError("");
@@ -57,15 +63,8 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    loadDashboardData();
-  }, [loadDashboardData]);
-
-  const handleDateFilterChange = useCallback((filterState: DateFilterState) => {
-    if (filterState.mode === "overall") {
-      loadDashboardData();
-    } else if (filterState.startDate && filterState.endDate) {
-      loadDashboardData(filterState.startDate, filterState.endDate);
-    }
+    const timer = window.setTimeout(() => loadDashboardData(), 0);
+    return () => window.clearTimeout(timer);
   }, [loadDashboardData]);
 
   const activeItem = useMemo(() => getActivePageFromPath(pathname || "/admin"), [pathname]);
@@ -108,7 +107,10 @@ export default function Dashboard() {
             paddingBottom: 0,
           }}
         >
-          {!isChatPage && <AdminPageTitle activeItem={activeItem} activeLabel={activeLabel} />}
+          {/* Data screens skip the heading: the top bar already names them. */}
+          {!isChatPage && activeItem !== "dashboard" && !["orders", "refunds", "customers", "reporting", "staff", "notifications", "settings", "venues", "add-event"].includes(activeItem) && !isBookingType(activeItem) && (
+            <AdminPageTitle activeItem={activeItem} activeLabel={activeLabel} />
+          )}
 
           {error && (
             <div
@@ -127,7 +129,7 @@ export default function Dashboard() {
           )}
 
           {activeItem === "dashboard" ? (
-            <DashboardOverview dashboard={dashboard} loading={loading} onDateFilterChange={handleDateFilterChange} />
+            <DashboardOverview dashboard={dashboard} loading={loading} />
           ) : isBookingType(activeItem) ? (
             <>
               <RouteOverview activeItem={activeItem} dashboard={dashboard} loading={loading} />
@@ -137,6 +139,8 @@ export default function Dashboard() {
             <AdminAddMoviePanel />
           ) : activeItem === "add-sport" ? (
             <AdminAddSportPanel />
+          ) : activeItem === "add-event" ? (
+            <AdminEventsPanel />
           ) : activeItem === "add-gaming" ? (
             <AdminAddGamingPanel />
           ) : activeItem === "add-train" ? (
@@ -148,10 +152,7 @@ export default function Dashboard() {
           ) : activeItem === "customers" ? (
             <AdminCustomersTable />
           ) : activeItem === "refunds" ? (
-            <>
-              <AdminRefundsTable />
-              <AdminCompletedRefundsTable />
-            </>
+            <AdminRefundsPanel />
           ) : activeItem === "coupons" ? (
             <AdminCouponsPanel />
           ) : activeItem === "segments" ? (

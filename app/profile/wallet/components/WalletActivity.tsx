@@ -76,7 +76,7 @@ export default function WalletActivity({
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-muted/30 p-6 text-center text-sm text-muted-foreground dark:border-zinc-700/60 dark:bg-zinc-900/40">
             <p className={`font-semibold ${isDark ? "text-zinc-200" : "text-foreground"}`}>No wallet transactions yet.</p>
             <p className={`mt-1 text-xs ${isDark ? "text-zinc-400" : "text-muted-foreground"}`}>
-              If your recent transaction hasn't appeared yet, click below to reload.
+              If your recent transaction hasn&apos;t appeared yet, click below to reload.
             </p>
             {onRefresh && (
               <button

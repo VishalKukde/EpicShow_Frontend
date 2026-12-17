@@ -1,3 +1,4 @@
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useThemeStore } from "@/store/themeStore";
@@ -22,6 +23,7 @@ export default function TransactionsTable({
   const mode = useThemeStore((state) => state.mode);
   const dark = mode === "dark";
   const [openFilterModal, setOpenFilterModal] = useState(false);
+  useEscapeKey(openFilterModal, () => setOpenFilterModal(false));
   const [selectedStatuses, setSelectedStatuses] = useState<PaymentStatus[]>([]);
   const [selectedShowTypes, setSelectedShowTypes] = useState<string[]>([]);
 
@@ -186,6 +188,9 @@ export default function TransactionsTable({
             onClick={() => setOpenFilterModal(false)}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filter transactions"
               className={`w-full max-w-lg rounded-2xl border shadow-xl ${dark ? "border-zinc-700 bg-zinc-900 text-white" : "border-gray-200 bg-white text-gray-900"
                 }`}
               onClick={(event) => event.stopPropagation()}

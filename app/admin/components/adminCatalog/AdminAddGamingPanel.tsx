@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect,useState } from "react";
+import SlideGroup from "../shared/SlideGroup";
 import { apiFetch } from "@/lib/api";
 import {
 Gamepad2,
@@ -316,11 +317,12 @@ export default function AdminAddGamingPanel() {
                 </div>
 
                 {/* Tab Switcher */}
-                <div
+                <SlideGroup
                     style={{ background: "var(--admin-soft)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
                     className="p-1 flex items-center gap-1"
                 >
                     <button
+                        data-active={activeTab === "database"}
                         onClick={() => setActiveTab("database")}
                         className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "database"
                             ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
@@ -332,6 +334,7 @@ export default function AdminAddGamingPanel() {
                     </button>
 
                     <button
+                        data-active={activeTab === "create"}
                         onClick={() => setActiveTab("create")}
                         className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "create"
                             ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
@@ -341,7 +344,7 @@ export default function AdminAddGamingPanel() {
                         <PlusCircle size={15} />
                         <span>Create Gaming Event</span>
                     </button>
-                </div>
+                </SlideGroup>
             </div>
 
             {/* Success and Error Banners */}
@@ -370,6 +373,7 @@ export default function AdminAddGamingPanel() {
             )}
 
             {activeTab === "database" && (
+                <div className="admin-tab-in">
                 <div className="space-y-6">
                     {/* Status Bar */}
                     {(() => {
@@ -572,9 +576,11 @@ export default function AdminAddGamingPanel() {
                         );
                     })()}
                 </div>
+                </div>
             )}
 
             {activeTab === "create" && (
+                <div className="admin-tab-in">
                 <div className="space-y-5">
                     {/* Creation Mode Selector */}
                     <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -892,18 +898,19 @@ export default function AdminAddGamingPanel() {
                         </div>
                     )}
                 </div>
+                </div>
             )}
 
             {/* Edit Gaming Modal Overlay */}
             {editingItem && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md animate-in fade-in duration-200">
+                <div className="admin-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md animate-in fade-in duration-200">
                     <div
                         style={{
                             background: "var(--admin-surface)",
                             border: "1px solid var(--admin-border)",
                             borderRadius: 24,
                         }}
-                        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5 relative"
+                        className="admin-modal w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5 relative"
                     >
                         {/* Header */}
                         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { Check, Loader2, QrCode, ShieldCheck, ShieldOff, X } from "lucide-react";
@@ -55,8 +56,6 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
         loadStatus();
     }, [loadStatus]);
 
-    if (!isAdmin) return null;
-
     const close = () => {
         setStep("idle");
         setPassword("");
@@ -64,6 +63,10 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
         setSetupData(null);
         setError("");
     };
+
+    useEscapeKey(step !== "idle" && !busy, close);
+
+    if (!isAdmin) return null;
 
     async function beginSetup() {
         if (!password) {
@@ -218,6 +221,9 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                     onClick={() => !busy && close()}
                 >
                     <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Two-factor authentication"
                         onClick={(e) => e.stopPropagation()}
                         className={`w-full max-w-sm rounded-2xl border p-5 shadow-2xl ${dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"
                             }`}

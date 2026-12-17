@@ -1,6 +1,7 @@
 "use client";
 
 import { BadgeCheck, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useThemeStore } from "@/store/themeStore";
 
 type FreePlanCardProps = {
@@ -41,14 +42,17 @@ export default function FreePlanCard({ features, isCurrent = true }: FreePlanCar
         ))}
       </ul>
 
-      <button
-        className={`mt-5 w-full cursor-pointer rounded-xl border px-4 py-2 text-sm font-medium transition ${dark
-            ? "border-zinc-600 bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
-            : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
-          }`}
-      >
-        {isCurrent ? "Continue Free" : "Free backup plan"}
-      </button>
+      {isCurrent && (
+        <Link
+          href="/"
+          className={`mt-5 block w-full rounded-xl border px-4 py-2 text-center text-sm font-medium transition ${dark
+              ? "border-zinc-600 bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
+              : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+            }`}
+        >
+          Continue Free
+        </Link>
+      )}
     </article>
   );
 }

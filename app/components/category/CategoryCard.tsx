@@ -40,6 +40,8 @@ interface CategoryPosterCardProps {
     imageUrl: string;
     alt: string;
     priority?: boolean;
+    /** For images from hosts next/image is not configured for. */
+    unoptimized?: boolean;
     /** Floating badge over the top-left of the poster. */
     topLeft?: ReactNode;
     /** Floating badge over the top-right of the poster. */
@@ -57,6 +59,7 @@ export function CategoryPosterCard({
     imageUrl,
     alt,
     priority = false,
+    unoptimized = false,
     topLeft,
     topRight,
     caption,
@@ -76,6 +79,7 @@ export function CategoryPosterCard({
                             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                             className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                             priority={priority}
+                            unoptimized={unoptimized}
                         />
 
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />

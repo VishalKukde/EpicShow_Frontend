@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Crown, Heart, QrCode, ShieldCheck, Armchair } from "lucide-react";
+import { ArrowUpRight, Crown, Heart, ShieldCheck, Armchair, Ticket } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import styles from "../landingV2.module.css";
 
@@ -12,6 +12,7 @@ const BOOK_LINKS: FooterLink[] = [
   { label: "Sports", href: "/sports" },
   { label: "Trains", href: "/trains" },
   { label: "Gaming", href: "/gaming" },
+  { label: "Events", href: "/events" },
 ];
 
 const ACCOUNT_LINKS: FooterLink[] = [
@@ -24,7 +25,7 @@ const ACCOUNT_LINKS: FooterLink[] = [
 const TRUST = [
   { Icon: Armchair, label: "Real-time seat lock" },
   { Icon: ShieldCheck, label: "Razorpay-secured payments" },
-  { Icon: QrCode, label: "Instant QR e-tickets" },
+  { Icon: Ticket, label: "Instant e-tickets" },
 ];
 
 function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {

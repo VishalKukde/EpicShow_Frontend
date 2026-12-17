@@ -69,7 +69,8 @@ type WalletTransactionApiItem = {
     | "reward_bonus"
     | "booking_payment"
     | "refund"
-    | "admin_adjustment";
+    | "admin_adjustment"
+    | "referral";
   amount: number;
   balanceBefore: number;
   balanceAfter: number;
@@ -92,6 +93,7 @@ const SOURCE_TO_TITLE: Record<WalletTransactionApiItem["source"], string> = {
   booking_payment: "Booking Payment",
   refund: "Refund",
   admin_adjustment: "Admin Adjustment",
+  referral: "Referral Reward",
 };
 
 function formatWalletDate(dateValue: string) {
@@ -502,6 +504,9 @@ export default function WalletPage() {
           }`}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Reward points"
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-md rounded-3xl border p-6 shadow-2xl ${
               mode === "dark"

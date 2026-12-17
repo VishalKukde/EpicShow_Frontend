@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Bell,
+  CalendarDays,
   FileSpreadsheet,
   Film,
   Gamepad2,
@@ -11,7 +12,6 @@ import {
   RefreshCcw,
   Settings,
   ShieldCheck,
-  Train,
   Trophy,
   UsersRound,
   Users,
@@ -38,7 +38,7 @@ export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
       { key: "movies", label: "Movies", icon: Film },
       { key: "sports", label: "Sports", icon: Trophy },
       { key: "gaming", label: "Gaming & Esports", icon: Gamepad2 },
-      { key: "trains", label: "Transit & Trains", icon: Train },
+      { key: "events", label: "Events", icon: CalendarDays },
     ],
   },
   {
@@ -47,7 +47,7 @@ export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
       { key: "add-movie", label: "Manage Movie", icon: Film, badge: "TMDB" },
       { key: "add-sport", label: "Manage Sports", icon: Trophy },
       { key: "add-gaming", label: "Manage Gaming", icon: Gamepad2 },
-      { key: "add-train", label: "Manage Trains", icon: Train },
+      { key: "add-event", label: "Manage Events", icon: CalendarDays },
     ],
   },
   {
@@ -84,7 +84,7 @@ export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
   },
 ];
 
-export const BOOKING_TYPES = new Set<string>(["movies", "sports", "gaming", "trains"]);
+export const BOOKING_TYPES = new Set<string>(["movies", "sports", "gaming", "trains", "events"]);
 
 export const ACTIVE_PAGES = new Set<string>([
   "dashboard",
@@ -92,6 +92,8 @@ export const ACTIVE_PAGES = new Set<string>([
   "sports",
   "gaming",
   "trains",
+  "events",
+  "add-event",
   "add-movie",
   "add-sport",
   "add-gaming",
@@ -123,10 +125,11 @@ export const CATEGORY_COLOR: Record<string, string> = {
   sports: "var(--admin-chart-sports)",
   gaming: "var(--admin-chart-gaming)",
   trains: "var(--admin-chart-trains)",
+  events: "var(--admin-chart-events)",
 };
 
 /** Fixed render order, so neighbouring marks are always the validated pairs. */
-export const CATEGORY_ORDER = ["movies", "sports", "gaming", "trains"] as const;
+export const CATEGORY_ORDER = ["movies", "sports", "gaming", "events"] as const;
 
 export const categoryColor = (type?: string) =>
   (type && CATEGORY_COLOR[type]) || "var(--admin-text-muted)";
@@ -146,6 +149,8 @@ export const ADMIN_PAGE_ROUTES: Record<ActivePage, string> = {
   sports: "/admin/bookings/sports",
   gaming: "/admin/bookings/gaming",
   trains: "/admin/bookings/trains",
+  events: "/admin/bookings/events",
+  "add-event": "/admin/catalog/add-event",
   "add-movie": "/admin/catalog/add-movie",
   "add-sport": "/admin/catalog/add-sport",
   "add-gaming": "/admin/catalog/add-gaming",
@@ -182,6 +187,7 @@ export function getActivePageFromPath(pathname: string): ActivePage {
     if (leaf === "add-sport" || leaf === "sport") return "add-sport";
     if (leaf === "add-gaming" || leaf === "gaming") return "add-gaming";
     if (leaf === "add-train" || leaf === "train") return "add-train";
+    if (leaf === "add-event" || leaf === "event") return "add-event";
   }
 
   if (section === "bookings" && ACTIVE_PAGES.has(leaf)) {
@@ -219,8 +225,8 @@ export function isBookingType(value: ActivePage): value is BookingType {
 
 export function getActiveArea(activeItem: ActivePage) {
   if (activeItem === "dashboard") return "Overview";
-  if (["movies", "sports", "gaming", "trains"].includes(activeItem)) return "Bookings";
-  if (["add-movie", "add-sport", "add-gaming", "add-train"].includes(activeItem)) return "Catalog";
+  if (["movies", "sports", "gaming", "trains", "events"].includes(activeItem)) return "Bookings";
+  if (["add-movie", "add-sport", "add-gaming", "add-train", "add-event"].includes(activeItem)) return "Catalog";
   if (["orders", "venues", "refunds", "customers"].includes(activeItem)) return "Operations";
   if (["coupons", "segments"].includes(activeItem)) return "Marketing";
   if (["revenue", "reporting"].includes(activeItem)) return "Analytics";

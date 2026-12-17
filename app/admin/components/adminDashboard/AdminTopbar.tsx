@@ -120,7 +120,7 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
             width: 36,
             height: 36,
             borderRadius: 10,
-            background: "#6366F1",
+            background: "var(--admin-button)",
             display: "grid",
             placeItems: "center",
             color: "#FFFFFF",
@@ -218,7 +218,7 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
               width: 26,
               height: 26,
               borderRadius: 8,
-              background: "#6366F1",
+              background: "var(--admin-button)",
               color: "#FFFFFF",
               fontSize: 11,
               fontWeight: 900,
@@ -298,7 +298,7 @@ function AdminProfileModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none"
+      className="admin-modal-backdrop fixed inset-0 z-[100] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none"
       onClick={onClose}
     >
       <motion.div
@@ -306,11 +306,11 @@ function AdminProfileModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 12 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
-        className="flex max-h-[min(85vh,680px)] w-full max-w-[700px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,.35)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_24px_70px_rgba(0,0,0,.65)] cursor-default select-none"
+        className="admin-modal flex max-h-[min(85vh,680px)] w-full max-w-[700px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,.35)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_24px_70px_rgba(0,0,0,.65)] cursor-default select-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Fixed Top Header with Solid Background (No gradients) */}
-        <div className="shrink-0 flex flex-col justify-between border-b border-slate-700/40 bg-slate-900 px-5 py-4 text-white">
+        <div className="admin-modal-head shrink-0 flex flex-col justify-between border-b border-slate-700/40 bg-slate-900 px-5 py-4 text-white">
           {/* Top Control Bar */}
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-2.5 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-emerald-300">
@@ -499,7 +499,7 @@ function AdminProfileModal({
         </div>
 
         {/* Streamlined Footer Actions */}
-        <div className="shrink-0 flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-900/80">
+        <div className="admin-modal-foot shrink-0 flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3 dark:border-slate-800 dark:bg-slate-900/80">
           <span className="text-[10px] font-bold text-slate-400">
             EpicShow Admin Portal • Encrypted TLS v1.3
           </span>

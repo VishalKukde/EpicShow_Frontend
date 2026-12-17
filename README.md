@@ -138,4 +138,3 @@ EpicShow_Frontend/
 ## Notes
 
 - The frontend expects a working backend URL in `NEXT_PUBLIC_API_URL`.
-- `app/components/BackendWarmup.tsx` helps keep the backend responsive on hosts that sleep after inactivity.

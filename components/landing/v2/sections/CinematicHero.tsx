@@ -1,277 +1,307 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight, Star, Ticket } from "lucide-react";
-import { useThemeStore } from "@/store/themeStore";
+import { Heart, Star, Ticket } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
+import { toast } from "@/lib/toast";
 import { formatRuntime, type LandingMovie } from "../../shared/useLandingMovies";
 import styles from "../landingV2.module.css";
+import { usePosterAccent } from "./usePosterAccent";
 
-const SLIDE_MS = 4500;
-const HERO_MOVIES = 7;
-const EASE = [0.2, 0.8, 0.2, 1] as const;
+const HERO_MOVIES = 12;
+const SLIDE_MS = 5000;
+const FALLBACK_POSTER = "/dummy.webp";
 
 type CinematicHeroProps = {
   movies: LandingMovie[];
   loading: boolean;
 };
 
-// Position of card `i` relative to the active card, wrapped so the deck loops.
-const relativeOffset = (i: number, active: number, total: number) => {
-  let d = i - active;
-  const half = Math.floor(total / 2);
-  if (d > half) d -= total;
-  if (d < -half) d += total;
-  return d;
-};
-
-const cardPose = (offset: number) => {
-  const abs = Math.abs(offset);
-  const side = Math.sign(offset);
-  return {
-    x: `${side * [0, 76, 138, 188][abs]}%`,
-    scale: [1, 0.82, 0.68, 0.56][abs],
-    rotateY: -side * [0, 22, 32, 40][abs],
-    opacity: [1, 0.92, 0.7, 0.45][abs],
-  };
-};
-
-// Side cards fade into the stage (dark veil in dark mode, page-colour veil in light mode — see .cfVeil)
-const veilOpacity = (offset: number) => [0, 0.32, 0.52, 0.66][Math.abs(offset)];
-
-export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
-  const dark = useThemeStore((s) => s.mode === "dark");
-  const featured = movies.slice(0, HERO_MOVIES);
-  const total = featured.length;
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const active = featured[index] ?? null;
-
-  const go = (step: number) => {
-    if (total < 2) return;
-    setIndex((current) => (current + step + total) % total);
-  };
+function useWishlist() {
+  const { user, loading } = useAuth();
+  const [ids, setIds] = useState<string[]>([]);
 
   useEffect(() => {
-    if (total < 2 || paused) return;
-    const timer = window.setTimeout(() => {
-      setIndex((current) => (current + 1) % total);
-    }, SLIDE_MS);
-    return () => window.clearTimeout(timer);
-  }, [index, paused, total]);
+    if (loading || !user) return;
+    let active = true;
 
-  const runtime = formatRuntime(active?.runtimeMinutes);
-  const meta = [
-    runtime,
-    active?.language,
-    active?.genre?.slice(0, 2).join(" / "),
-  ].filter(Boolean);
+    apiFetch("/getwishlist", { method: "GET", notifyOnError: false })
+      .then((res) => {
+        if (active) setIds((res?.data ?? []).map((movie: { _id: string }) => movie._id));
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [user, loading]);
+
+  const toggle = async (movieId: string) => {
+    if (loading) return;
+    if (!user) {
+      toast.error("Please log in to use wishlist.");
+      return;
+    }
+
+    const flip = () =>
+      setIds((current) =>
+        current.includes(movieId) ? current.filter((id) => id !== movieId) : [...current, movieId],
+      );
+
+    flip(); // instant UI update
+    try {
+      await apiFetch("/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ movieId }),
+      });
+    } catch {
+      flip(); // roll back
+    }
+  };
+
+  return { has: (movieId: string) => Boolean(user) && ids.includes(movieId), toggle };
+}
+
+// Flags the page while the hero is behind the fixed navbar, so the navbar can use light text.
+function useNavbarOverHero() {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const hero = ref.current;
+    if (!hero) return;
+    const root = document.documentElement;
+    const observer = new IntersectionObserver(
+      ([entry]) => root.toggleAttribute("data-over-hero", entry.isIntersecting),
+      { rootMargin: "0px 0px -95% 0px" },
+    );
+    observer.observe(hero);
+
+    return () => {
+      observer.disconnect();
+      root.removeAttribute("data-over-hero");
+    };
+  }, []);
+
+  return ref;
+}
+
+// Keyed by movie id at the call site, so the loaded/failed state resets with the movie.
+function Artwork({ movie }: { movie: LandingMovie }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failedCount, setFailedCount] = useState(0);
+  // Wide backdrop first, then the poster, then the placeholder.
+  const sources = [movie.backdropUrl, movie.imageUrl, FALLBACK_POSTER].filter(Boolean) as string[];
+  const src = sources[Math.min(failedCount, sources.length - 1)];
+  const wide = src === movie.backdropUrl;
 
   return (
-    <section className={`${styles.hero} ${styles.stage}`}>
-      {/* Ambient colour from the active poster — dark mode only (light mode uses a clean brand glow,
-          and rendering a hidden image would warn about an unused `sizes`). */}
-      <AnimatePresence>
-        {dark && active?.imageUrl && (
-          <motion.div
-            key={`bg-${active.id}`}
-            className={styles.heroBackdrop}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: EASE }}
-          >
-            <Image src={active.imageUrl} alt="" fill priority sizes="100vw" className={styles.heroBackdropImg} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <div className={styles.stageShade} />
-      <div className={styles.beam} />
-      <div className={styles.stageFloor} />
-
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col items-center px-5 pb-[calc(env(safe-area-inset-bottom)+6.5rem)] pt-20 text-center sm:px-8 lg:pb-8 lg:pt-20">
-        {/* Headline */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: EASE }}
-          className="flex flex-col items-center"
-        >
-          <span className={`${styles.glass} mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5`}>
-            <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b] shadow-[0_0_10px_#f59e0b]" />
-            <span className={styles.eyebrow} style={{ letterSpacing: "0.24em" }}>
-              Now showing at EpicShow
-            </span>
-          </span>
-          <h1 className={`${styles.display} ${styles.stageTitle}`}>
-            Every premiere.{" "}
-            <span className={`${styles.serif} ${styles.gradientText} whitespace-nowrap`}>Your perfect seat.</span>
-          </h1>
-        </motion.div>
-
-        {/* Coverflow */}
-        <div
-          className={`${styles.coverflow} relative mt-5 w-full flex-1 sm:mt-6`}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
-          {loading ? (
-            <div className="absolute inset-0 flex items-center justify-center gap-4">
-              {[0.56, 0.68, 0.82, 1, 0.82, 0.68, 0.56].map((scale, i) => (
-                <div
-                  key={i}
-                  className={`${styles.cfCard} animate-pulse rounded-[26px]`}
-                  style={{ position: "relative", transform: `scale(${scale})`, background: "var(--lx-line)" }}
-                />
-              ))}
-            </div>
-          ) : total > 0 ? (
-            <motion.div
-              className="absolute inset-0 flex items-center justify-center"
-              drag={total > 1 ? "x" : false}
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.18}
-              onDragEnd={(_, info) => {
-                if (info.offset.x < -50) go(1);
-                else if (info.offset.x > 50) go(-1);
-              }}
-            >
-              {featured.map((movie, i) => {
-                const offset = relativeOffset(i, index, total);
-                if (Math.abs(offset) > 3) return null;
-                const pose = cardPose(offset);
-                const isActive = offset === 0;
-                return (
-                  <motion.button
-                    key={movie.id}
-                    type="button"
-                    aria-label={isActive ? movie.title : `Show ${movie.title}`}
-                    onClick={() => !isActive && setIndex(i)}
-                    className={`${styles.cfCard} ${isActive ? styles.cfActive : "cursor-pointer"} absolute`}
-                    initial={false}
-                    animate={pose}
-                    transition={{ duration: 0.8, ease: EASE }}
-                    style={{ zIndex: 10 - Math.abs(offset) }}
-                  >
-                    <span className={`${styles.posterFrame} relative block h-full w-full`}>
-                      <Image
-                        src={movie.imageUrl || "/dummy.webp"}
-                        alt={movie.title}
-                        fill
-                        priority={isActive}
-                        sizes="(max-width: 640px) 60vw, 300px"
-                        className="pointer-events-none object-cover"
-                        draggable={false}
-                      />
-                      <span className={styles.posterShine} />
-                      <motion.span
-                        className={styles.cfVeil}
-                        initial={false}
-                        animate={{ opacity: veilOpacity(offset) }}
-                        transition={{ duration: 0.8, ease: EASE }}
-                      />
-                      {isActive && movie.rating && (
-                        <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
-                          <Star size={12} fill="#f59e0b" color="#f59e0b" />
-                          {movie.rating.toFixed(1)}
-                        </span>
-                      )}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </motion.div>
-          ) : null}
-
-          {total > 1 && (
-            <>
-              <button
-                type="button"
-                aria-label="Previous movie"
-                onClick={() => go(-1)}
-                className={`${styles.glass} ${styles.cfArrow} left-0 sm:left-2 lg:-left-2`}
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                aria-label="Next movie"
-                onClick={() => go(1)}
-                className={`${styles.glass} ${styles.cfArrow} right-0 sm:right-2 lg:-right-2`}
-              >
-                <ChevronRight size={20} />
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Active movie details */}
-        <div className="mt-6 flex min-h-34 w-full flex-col items-center sm:mt-8">
-          {active ? (
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={active.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.45, ease: EASE }}
-                className="flex flex-col items-center"
-              >
-                <h2 className={`${styles.display} line-clamp-1 max-w-2xl text-2xl font-bold sm:text-3xl`} style={{ color: "var(--lx-text)" }}>
-                  {active.title}
-                </h2>
-                {meta.length > 0 && (
-                  <p className="mt-1.5 text-[13px] font-medium sm:text-sm" style={{ color: "var(--lx-muted)" }}>
-                    {meta.join("  ·  ")}
-                  </p>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          ) : (
-            !loading && (
-              <p className="max-w-md text-sm" style={{ color: "var(--lx-muted)" }}>
-                From movie seats to stadium passes — book any experience in seconds.
-              </p>
-            )
-          )}
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <Link href={active ? `/movies/${active.id}` : "/movies"} className={styles.btnPrimary}>
-              <Ticket size={17} />
-              Book tickets
-            </Link>
-            <Link href="/movies" className={styles.btnGhost}>
-              All movies
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          {total > 1 && (
-            <div className={`${paused ? styles.railPaused : ""} mt-6 flex items-center gap-2`}>
-              {featured.map((movie, i) => (
-                <button
-                  key={movie.id}
-                  type="button"
-                  aria-label={`Show ${movie.title}`}
-                  onClick={() => setIndex(i)}
-                  className={`${styles.railProgress} cursor-pointer transition-all duration-500`}
-                  style={{ width: i === index ? 36 : 8, height: 4 }}
-                >
-                  {i === index && (
-                    <span
-                      key={`${movie.id}-${index}`}
-                      className={`${styles.railProgressFill} block`}
-                      style={{ ["--rail-duration" as string]: `${SLIDE_MS}ms` }}
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+    <div className={styles.bbMedia}>
+      {/* Without a backdrop: a tiny blurred copy of the poster fills the space behind it. */}
+      {!wide && <Image src={src} alt="" fill sizes="48px" className={styles.bbWash} />}
+      <div className={wide ? styles.bbBackdrop : styles.bbPoster}>
+        {!loaded && <span className={styles.heroSkeleton} />}
+        <Image
+          src={src}
+          alt=""
+          fill
+          priority
+          sizes={wide ? "(max-width: 767px) 200vw, 100vw" : "(max-width: 767px) 100vw, 620px"}
+          className={`${styles.bbArtImg} ${loaded ? styles.bbArtImgLoaded : ""}`}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailedCount((count) => count + 1)}
+          draggable={false}
+        />
       </div>
+      <div className={styles.bbShade} />
+    </div>
+  );
+}
+
+const movieMeta = (movie: LandingMovie) =>
+  [formatRuntime(movie.runtimeMinutes), movie.genre?.slice(0, 2).join(", ")].filter(Boolean).join("  |  ");
+
+/** Billboard for the selected movie, with the latest releases listed underneath. */
+export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
+  const latest = movies.slice(0, HERO_MOVIES);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const wishlist = useWishlist();
+  const heroRef = useNavbarOverHero();
+  const activeIndex = Math.max(0, latest.findIndex((movie) => movie.id === selectedId));
+  const active = latest[activeIndex];
+  const nextId = latest.length > 1 ? latest[(activeIndex + 1) % latest.length].id : null;
+  const [paused, setPaused] = useState(false);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const accent = usePosterAccent(active?.imageUrl);
+
+  // Auto-advance in a loop. Picking a movie by hand restarts the countdown.
+  useEffect(() => {
+    if (!nextId || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setSelectedId(nextId), SLIDE_MS);
+    return () => window.clearTimeout(timer);
+  }, [active?.id, nextId, paused]);
+
+  // Keep the selected card in view. Scrolls only the row, never the page.
+  useEffect(() => {
+    const row = rowRef.current;
+    const card = row?.firstElementChild as HTMLElement | null;
+    if (!row || !card) return;
+    const step = (card.offsetHeight * 2) / 3 + 12; // collapsed card width + gap
+    row.scrollTo({ left: activeIndex * step, behavior: "smooth" });
+  }, [activeIndex]);
+
+  // Hold the slide while the visitor is reading or choosing.
+  const pauseProps = {
+    onMouseEnter: () => setPaused(true),
+    onMouseLeave: () => setPaused(false),
+    onFocus: () => setPaused(true),
+    onBlur: () => setPaused(false),
+  };
+
+  if (loading || !active) {
+    return (
+      <section ref={heroRef} className={styles.hero} aria-busy={loading}>
+        <div className={styles.bbStage}>
+          <div className={styles.bbCopy}>
+            {loading ? (
+              <>
+                <span className={`${styles.bbBone} h-6 w-48`} />
+                <span className={`${styles.bbBone} h-12 w-full max-w-sm`} />
+                <span className={`${styles.bbBone} h-4 w-56`} />
+                <span className={`${styles.bbBone} h-12 w-40`} />
+              </>
+            ) : (
+              <Link href="/movies" className={styles.btnPrimary}>
+                Browse movies
+              </Link>
+            )}
+          </div>
+        </div>
+        {loading && (
+          <div className={styles.bbRow}>
+            {Array.from({ length: HERO_MOVIES }, (_, i) => (
+              <span key={i} className={`${styles.bbBone} ${styles.bbCard} ${i === 0 ? styles.bbCardActive : ""}`} />
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  const year = active.releaseDate ? new Date(active.releaseDate).getFullYear() : null;
+  const facts = [year, active.language, formatRuntime(active.runtimeMinutes)].filter(Boolean);
+  const wishlisted = wishlist.has(active.id);
+  // Poster colour: tints the foot of the hero and casts a soft light below it.
+  const glow = accent
+    ? ({ "--bb-glow": accent.background } as React.CSSProperties)
+    : undefined;
+
+  return (
+    <>
+    <section ref={heroRef} className={styles.hero} style={glow}>
+      <Artwork key={active.id} movie={active} />
+      <div className={styles.bbTint} style={glow} aria-hidden="true" />
+
+      <div className={styles.bbStage}>
+          <div className={styles.bbCopy} {...pauseProps}>
+            {active.genre && active.genre.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {active.genre.slice(0, 3).map((genre) => (
+                  <span key={genre} className={styles.bbPill}>
+                    {genre}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <h1 className={`${styles.display} ${styles.bbTitle}`}>{active.title}</h1>
+
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-white/75">
+              {active.rating && (
+                <span className="inline-flex items-center gap-1 font-bold text-[#fbbf24]">
+                  <Star size={14} fill="currentColor" />
+                  {active.rating.toFixed(1)}
+                </span>
+              )}
+              {facts.map((fact) => (
+                <span key={fact}>{fact}</span>
+              ))}
+            </p>
+
+            {active.description && (
+              <p className="line-clamp-1 max-w-md text-sm leading-relaxed text-white/60">{active.description}</p>
+            )}
+
+            <div className="mt-1 flex items-center gap-3">
+              <Link
+                href={`/movies/${active.id}`}
+                className={`${styles.btnPrimary} ${styles.bbCta}`}
+                style={
+                  accent
+                    ? {
+                        background: `linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 60%) ${accent.background}`,
+                        color: accent.text,
+                        boxShadow: `0 18px 40px -18px ${accent.background}`,
+                      }
+                    : undefined
+                }
+              >
+                <Ticket size={17} />
+                Book now
+              </Link>
+              <button
+                type="button"
+                onClick={() => wishlist.toggle(active.id)}
+                aria-pressed={wishlisted}
+                aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                className={styles.bbIconBtn}
+              >
+                <Heart size={20} className={wishlisted ? "fill-[#fb7185] text-[#fb7185]" : ""} />
+              </button>
+            </div>
+          </div>
+      </div>
+
+      <h2 className={styles.bbHeading}>Latest releases</h2>
+        <div ref={rowRef} className={`${styles.bbRow} ${styles.noScrollbar}`} {...pauseProps}>
+          {latest.map((movie) => {
+            const isActive = movie.id === active.id;
+            return (
+              <div key={movie.id} className={`${styles.bbCard} ${isActive ? styles.bbCardActive : ""}`}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(movie.id)}
+                  aria-label={`Show ${movie.title}`}
+                  aria-pressed={isActive}
+                  className="absolute inset-0 cursor-pointer"
+                >
+                  <Image
+                    src={(isActive && movie.backdropUrl) || movie.imageUrl || FALLBACK_POSTER}
+                    alt=""
+                    fill
+                    sizes={isActive ? "440px" : "140px"}
+                    className="object-cover object-[center_25%]"
+                    draggable={false}
+                  />
+                </button>
+
+                {isActive && (
+                  <div className={styles.bbCardInfo}>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold">{movie.title}</p>
+                      <p className="truncate text-[11px] text-white/70">{movieMeta(movie)}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
     </section>
+    <div className={styles.bbSpill} style={glow} aria-hidden="true" />
+    </>
   );
 }

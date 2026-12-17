@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { BellRing, ChevronLeft, ChevronRight, Info } from "lucide-react";
@@ -36,6 +36,22 @@ const countdownLabel = (date?: string | null) => {
 export default function ComingSoon({ movies, loading }: ComingSoonProps) {
   const [selected, setSelected] = useState<LandingMovie | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  // Hide an arrow once the list cannot scroll further that way.
+  const updateEdges = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const start = el.scrollLeft <= 4;
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    setEdges((current) => (current.start === start && current.end === end ? current : { start, end }));
+  }, []);
+
+  useEffect(() => {
+    updateEdges();
+    window.addEventListener("resize", updateEdges);
+    return () => window.removeEventListener("resize", updateEdges);
+  }, [movies.length, updateEdges]);
 
   if (!loading && movies.length === 0) return null;
 
@@ -57,23 +73,36 @@ export default function ComingSoon({ movies, loading }: ComingSoonProps) {
         }
         subtitle="Mark the dates — the biggest releases heading to the big screen."
         aside={
-          <div className="flex items-center gap-3 self-start sm:self-auto">
-            <span className="text-sm font-semibold" style={{ color: "var(--lx-muted)" }}>
-              {loading ? "Loading…" : `${movies.length} ${movies.length === 1 ? "premiere" : "premieres"}`}
-            </span>
-            <button type="button" aria-label="Scroll back" onClick={() => scrollBy(-1)} className={`${styles.glass} ${styles.tlArrow}`}>
-              <ChevronLeft size={18} />
-            </button>
-            <button type="button" aria-label="Scroll forward" onClick={() => scrollBy(1)} className={`${styles.glass} ${styles.tlArrow}`}>
-              <ChevronRight size={18} />
-            </button>
-          </div>
+          <span className="self-start text-sm font-semibold sm:self-auto" style={{ color: "var(--lx-muted)" }}>
+            {loading ? "Loading…" : `${movies.length} ${movies.length === 1 ? "premiere" : "premieres"}`}
+          </span>
         }
       />
 
       {/* Padding on every breakpoint so the first/last card, its outline and the dot glow are never clipped */}
+      <div className={`${styles.rowWrap} relative`}>
+        <button
+          type="button"
+          aria-label="Scroll back"
+          disabled={edges.start}
+          onClick={() => scrollBy(-1)}
+          className={`${styles.sideArrow} ${styles.sideArrowPrev} ${styles.sideArrowTimeline}`}
+        >
+          <ChevronLeft size={36} strokeWidth={2.5} />
+        </button>
+        <button
+          type="button"
+          aria-label="Scroll forward"
+          disabled={edges.end}
+          onClick={() => scrollBy(1)}
+          className={`${styles.sideArrow} ${styles.sideArrowNext} ${styles.sideArrowTimeline}`}
+        >
+          <ChevronRight size={36} strokeWidth={2.5} />
+        </button>
+
       <div
         ref={trackRef}
+        onScroll={updateEdges}
         className={`${styles.noScrollbar} -mx-5 snap-x snap-mandatory scroll-px-5 overflow-x-auto overflow-y-hidden px-5 pb-6 pt-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:-mx-4 lg:scroll-px-4 lg:px-4`}
       >
         <ol className={`${styles.timeline} relative flex w-max gap-6 sm:gap-8`}>
@@ -170,6 +199,7 @@ export default function ComingSoon({ movies, loading }: ComingSoonProps) {
                 );
               })}
         </ol>
+      </div>
       </div>
 
       <UpcomingMovieModal open={Boolean(selected)} movie={selected} onClose={() => setSelected(null)} />

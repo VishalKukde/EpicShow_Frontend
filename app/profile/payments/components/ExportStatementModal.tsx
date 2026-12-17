@@ -71,6 +71,9 @@ export default function ExportStatementModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Export statement"
         className={`w-full max-w-xl overflow-hidden rounded-2xl border shadow-2xl ${
           dark ? "border-zinc-700 bg-zinc-900 text-white" : "border-gray-200 bg-white text-gray-900"
         }`}

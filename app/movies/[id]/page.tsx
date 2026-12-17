@@ -1,17 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import MovieCard from "./components/MovieCard";
 import Cinemas from "./components/Cinemas";
+import luxStyles from "./components/cinemas.module.css";
 import MovieReviewsSection from "./components/MovieReviewsSection";
 import AskAiModal from "./components/AskAiModal";
+import NotifyMeButton from "@/components/alerts/NotifyMeButton";
 import { apiFetch } from "@/lib/api";
 import PageTransition from "@/app/components/PageTransition";
 import { useBookingStore } from "@/store/bookingStore";
 import { useThemeStore } from "@/store/themeStore";
 import type { Movie } from "@/types/Movie";
 import { toast } from "@/lib/toast";
+import { toLocalDateString } from "@/lib/localDate";
 import { SECTION_DISABLED_TITLE, SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 
 export default function MovieDetailPage() {
@@ -19,7 +23,7 @@ export default function MovieDetailPage() {
 
   const router = useRouter();
   const { id } = useParams();
-  const todayISO = new Date().toISOString().split("T")[0];
+  const todayISO = toLocalDateString();
   const [movie, setMovie] = useState<Movie | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -127,8 +131,8 @@ export default function MovieDetailPage() {
 
   return (
     <PageTransition>
-      <div className="select-none px-3 pb-28 pt-20 sm:px-5 sm:pb-32 sm:pt-24 lg:px-0">
-        <div className="mx-auto max-w-6xl space-y-10 sm:space-y-14">
+      <div className="select-none px-3 pb-28 pt-20 sm:px-5 sm:pb-32 lg:px-0">
+        <div className="mx-auto max-w-6xl space-y-6 sm:space-y-7">
           <MovieCard movie={movie} onOpenAskAi={() => setAskAiOpen(true)} />
 
           {isUpcoming ? (
@@ -153,6 +157,7 @@ export default function MovieDetailPage() {
                   . Tickets will open closer to the release date!
                 </p>
               </div>
+              <NotifyMeButton type="release" category="movie" itemId={String(id)} />
             </div>
           ) : (
             <Cinemas
@@ -187,25 +192,25 @@ export default function MovieDetailPage() {
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.35, ease: "easeOut" }}
-            className={`fixed bottom-0 left-0 right-0 z-50 border-t px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 sm:px-5 sm:py-4 ${dark ? "border-zinc-700 bg-zinc-950" : "border-gray-200 bg-white"
-              }`}
+            className={`${luxStyles.lux} ${luxStyles.bar} fixed bottom-0 left-0 right-0 z-50 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 sm:px-5 sm:py-2.5`}
           >
             <div className="mx-auto flex max-w-6xl flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className={`truncate text-base font-medium ${dark ? "text-zinc-100" : "text-gray-900"}`}>
-                  {selectedCinema}
+                <p className="truncate text-base font-semibold">
+                  {selectedCinema} · {selectedSlot}
                 </p>
-                <p className={`truncate text-sm ${dark ? "text-zinc-300" : "text-gray-600"}`}>
-                  {selectedDate} • {selectedSlot}
+                <p className={`truncate text-sm ${luxStyles.muted}`}>
+                  {new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-IN", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                  })}
                 </p>
               </div>
 
-              <button
-                className={`w-full cursor-pointer rounded-xl px-6 py-3 font-medium text-white transition sm:w-auto ${dark ? "bg-indigo-600 hover:bg-indigo-500" : "bg-gray-900 hover:bg-gray-800"
-                  }`}
-                onClick={handleBooking}
-              >
-                Proceed
+              <button type="button" className={`${luxStyles.cta} w-full sm:w-auto`} onClick={handleBooking}>
+                Select seats
+                <ArrowRight size={18} />
               </button>
             </div>
           </motion.div>

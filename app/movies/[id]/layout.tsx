@@ -99,10 +99,6 @@ export async function generateMetadata({
   const ogParams = new URLSearchParams({
     eventId: id,
     title: movieTitle,
-    venue: "PVR Cinemas",
-    location: "Mumbai",
-    date: "Today 7:00 PM",
-    price: "From ₹199",
     description,
   });
 

@@ -16,6 +16,8 @@ export interface Booking {
   slot: string;   // e.g. "01:30 PM"
 
   seatIds: string[];
+  /** Event bookings: what was bought per ticket type. */
+  tickets?: { key: string; name: string; price: number; quantity: number }[];
 
   amount: number;
   coupon?: string | null;

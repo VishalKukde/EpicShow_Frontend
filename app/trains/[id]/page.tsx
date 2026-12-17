@@ -27,19 +27,6 @@ function getTomorrowDateString() {
   return `${year}-${month}-${day}`;
 }
 
-function generateRandomTrainSeats(totalSeats: number, passengerCount: number) {
-  const maxSeat = Math.max(totalSeats, passengerCount);
-  const picked = new Set<number>();
-
-  while (picked.size < passengerCount) {
-    picked.add(Math.floor(Math.random() * maxSeat) + 1);
-  }
-
-  return Array.from(picked)
-    .sort((a, b) => a - b)
-    .map((seat) => `T${seat.toString().padStart(3, "0")}`);
-}
-
 export default function TrainDetailPage() {
   const sectionBooking = useSectionBooking("trains");
 
@@ -89,7 +76,8 @@ export default function TrainDetailPage() {
       return;
     }
 
-    const seats = generateRandomTrainSeats(10, passengerCount);
+    // One placeholder per passenger; the server allots the berths on payment.
+    const seats = Array.from({ length: passengerCount }, (_, index) => `P${index + 1}`);
     router.push(`/trains/${id}/passenger-details?seats=${seats.join(",")}&date=${journeyDate}`);
   };
 

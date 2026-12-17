@@ -431,6 +431,9 @@ function CouponDetailsModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Coupon details"
         className={`relative w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh] ${
           dark ? "border-zinc-800 bg-[#18181b] text-zinc-100" : "border-slate-200 bg-white text-slate-900"
         }`}

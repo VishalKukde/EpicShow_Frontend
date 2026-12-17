@@ -110,7 +110,6 @@ export default function PaymentMethodsCard({ methods }: PaymentMethodsCardProps)
                       </span>
                     )}
                   </div>
-                  <p className={`text-xs ${dark ? "text-zinc-400" : "text-gray-500"} dark:text-zinc-400`}>{method.detail}</p>
                 </div>
               </div>
               <button
@@ -133,6 +132,9 @@ export default function PaymentMethodsCard({ methods }: PaymentMethodsCardProps)
             onClick={() => setOpen(false)}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Manage payment method"
               className={`w-full max-w-md rounded-2xl border shadow-xl ${dark ? "border-zinc-700 bg-zinc-900 text-white" : "border-gray-200 bg-white text-gray-900"}`}
               onClick={(event) => event.stopPropagation()}
             >

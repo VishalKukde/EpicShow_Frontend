@@ -46,6 +46,9 @@ export default function WalletTopupModal({
       }`}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Add money to wallet"
         onClick={(e) => e.stopPropagation()}
         className={`relative w-full max-w-md rounded-3xl border transition-all duration-300 sm:max-w-lg md:max-w-xl ${
           isDark

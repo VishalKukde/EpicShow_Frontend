@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { X, Search, Filter, CheckCircle2, DollarSign, AlertTriangle, RefreshCw, Clock, ShoppingBag, XCircle } from "lucide-react";
+import { X, Search, Filter } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import AdminFilterModal from "../../shared/AdminFilterModal";
+import StatStrip from "../../shared/StatStrip";
 import { categoryColor } from "../../adminDashboard/constants";
 
 /** Backend booking types -> the label and colour shown in the table. */
@@ -103,90 +104,6 @@ function methodLabel(value: string) {
     return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
-function ModernOrdersKpiCard({
-    accent,
-    icon,
-    label,
-    sublabel,
-    value,
-}: {
-    accent: string;
-    icon: ReactNode;
-    label: string;
-    sublabel: string;
-    value: string;
-}) {
-    return (
-        <div
-            className="admin-kpi-card select-none"
-            style={{
-                background: "var(--admin-surface)",
-                border: "1px solid var(--admin-border)",
-                borderRadius: 16,
-                padding: "14px 16px",
-                minHeight: 104,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: "0 10px 28px rgba(15,13,26,.035)",
-                transition: "all 0.2s ease",
-            }}
-        >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span
-                    style={{
-                        color: "var(--admin-text-muted)",
-                        fontSize: 10.5,
-                        fontWeight: 800,
-                        letterSpacing: ".06em",
-                        textTransform: "uppercase",
-                    }}
-                >
-                    {label}
-                </span>
-                <div
-                    style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 9,
-                        background: `${accent}18`,
-                        color: accent,
-                        display: "grid",
-                        placeItems: "center",
-                    }}
-                >
-                    {icon}
-                </div>
-            </div>
-
-            <div>
-                <p
-                    style={{
-                        margin: "4px 0 0",
-                        color: "var(--admin-text)",
-                        fontSize: 20,
-                        fontWeight: 900,
-                        letterSpacing: "-.03em",
-                        lineHeight: 1.1,
-                    }}
-                >
-                    {value}
-                </p>
-                <p
-                    style={{
-                        margin: "3px 0 0",
-                        color: "var(--admin-text-muted)",
-                        fontSize: 10.5,
-                        fontWeight: 600,
-                    }}
-                >
-                    {sublabel}
-                </p>
-            </div>
-        </div>
-    );
-}
-
 export default function AdminOrdersTable() {
     const [rows, setRows] = useState<OrderRow[]>([]);
     const [stats, setStats] = useState<OrdersResponse["stats"] | null>(null);
@@ -279,60 +196,18 @@ export default function AdminOrdersTable() {
     }, [stats]);
 
     return (
-        <section style={{ display: "grid", gap: 16, paddingBottom: 6 }} className="select-none">
-            {/* Top Summary Chip above KPI Cards */}
-            <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-black text-indigo-600 dark:text-indigo-400 backdrop-blur-md">
-                    <ShoppingBag size={13} strokeWidth={2.5} />
-                    <span>Total Processed Orders: {formatInteger(stats?.totalOrders || 0)}</span>
-                </div>
-            </div>
-
-            {/* KPI Cards Grid (Total Orders replaced with Total Paid Bookings) */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
-                <ModernOrdersKpiCard
-                    label="Total Revenue"
-                    value={formatDecimalCurrency(stats?.totalRevenue || 0)}
-                    sublabel="Gross processed volume"
-                    accent="#6366F1"
-                    icon={<DollarSign size={16} />}
-                />
-                <ModernOrdersKpiCard
-                    label="Total Paid Bookings"
-                    value={formatInteger(paidBookingsCount)}
-                    sublabel="Successfully settled orders"
-                    accent="#10B981"
-                    icon={<CheckCircle2 size={16} />}
-                />
-                <ModernOrdersKpiCard
-                    label="Failed Payments"
-                    value={formatInteger(stats?.failedOrders || 0)}
-                    sublabel="Unsuccessful checkout attempts"
-                    accent="#EF4444"
-                    icon={<AlertTriangle size={16} />}
-                />
-                <ModernOrdersKpiCard
-                    label="Refunded Orders"
-                    value={formatInteger(stats?.refundedOrders || 0)}
-                    sublabel="Completed return transactions"
-                    accent="#818CF8"
-                    icon={<RefreshCw size={16} />}
-                />
-                <ModernOrdersKpiCard
-                    label="Refund Initiated"
-                    value={formatInteger(stats?.refundInitiatedOrders || 0)}
-                    sublabel="Pending refund processing"
-                    accent="#F59E0B"
-                    icon={<Clock size={16} />}
-                />
-                <ModernOrdersKpiCard
-                    label="Cancelled Orders"
-                    value={formatInteger(stats?.cancelledOrders || 0)}
-                    sublabel="Cancelled bookings / orders"
-                    accent="#F59E0B"
-                    icon={<XCircle size={16} />}
-                />
-            </div>
+        <section style={{ display: "grid", gap: 12, paddingBottom: 16 }} className="select-none">
+            <StatStrip
+                items={[
+                    { label: "Revenue", value: formatDecimalCurrency(stats?.totalRevenue || 0), color: "#10B981" },
+                    { label: "Total orders", value: formatInteger(stats?.totalOrders || 0) },
+                    { label: "Paid", value: formatInteger(paidBookingsCount), color: "#10B981" },
+                    { label: "Refund initiated", value: formatInteger(stats?.refundInitiatedOrders || 0), color: "#F59E0B" },
+                    { label: "Refunded", value: formatInteger(stats?.refundedOrders || 0), color: "#818CF8" },
+                    { label: "Failed", value: formatInteger(stats?.failedOrders || 0), color: "#EF4444" },
+                    { label: "Cancelled", value: formatInteger(stats?.cancelledOrders || 0), color: "#EC4899" },
+                ]}
+            />
 
             {/* Orders Table Container (Fixed Card Shell with Internal Sticky Header & Body Scroll) */}
             <div
@@ -349,21 +224,16 @@ export default function AdminOrdersTable() {
                 {/* Table Controls Header */}
                 <div
                     style={{
-                        padding: "16px 20px",
+                        padding: "10px 14px",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-between",
+                        justifyContent: "flex-end",
                         gap: 12,
                         borderBottom: "1px solid var(--admin-border)",
                         background: "var(--admin-soft)",
                         flexWrap: "wrap",
                     }}
                 >
-                    <div>
-                        <p style={{ margin: 0, color: "var(--admin-text)", fontSize: 15, fontWeight: 800 }}>Orders Management Table</p>
-                        <p style={{ margin: "3px 0 0", color: "var(--admin-text-secondary)", fontSize: 12, fontWeight: 500 }}>Comprehensive order history, payment status filters, & customer breakdowns.</p>
-                    </div>
-
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         {/* Search Input */}
                         <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
@@ -392,7 +262,7 @@ export default function AdminOrdersTable() {
                             onClick={() => setFiltersOpen(true)}
                             style={{
                                 border: "none",
-                                background: "#6366F1",
+                                background: "var(--admin-button)",
                                 color: "#FFFFFF",
                                 borderRadius: 10,
                                 padding: "8px 16px",
@@ -415,7 +285,7 @@ export default function AdminOrdersTable() {
                 {error && <div style={{ padding: "12px 18px", color: "#EF4444", background: "rgba(239, 68, 68, 0.12)", borderBottom: "1px solid rgba(239, 68, 68, 0.25)", fontSize: 13, fontWeight: 800 }}>{error}</div>}
 
                 {/* Scrollable Table Content Body (Header is Sticky Fixed, Rows Scroll Internally) */}
-                <div style={{ maxHeight: 400, overflowY: "auto", position: "relative" }}>
+                <div style={{ maxHeight: "max(280px, calc(100vh - 290px))", overflowY: "auto", position: "relative" }}>
                     <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, tableLayout: "auto" }}>
                         <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
                             <tr style={{ background: "var(--admin-surface)", backdropFilter: "blur(8px)" }}>
@@ -504,7 +374,7 @@ export default function AdminOrdersTable() {
                                                 onClick={() => setSelectedRow(row)}
                                                 style={{
                                                     border: "none",
-                                                    background: "#6366F1",
+                                                    background: "var(--admin-button)",
                                                     color: "#FFFFFF",
                                                     borderRadius: 8,
                                                     padding: "7px 14px",
@@ -537,17 +407,17 @@ export default function AdminOrdersTable() {
 
             {/* Order Details View Modal */}
             {selectedRow && (
-                <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none" onClick={() => setSelectedRow(null)}>
+                <div className="admin-modal-backdrop fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none" onClick={() => setSelectedRow(null)}>
                     <div
-                        className="flex max-h-[min(85vh,700px)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none"
+                        className="admin-modal flex max-h-[min(85vh,700px)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none"
                         onClick={(event) => event.stopPropagation()}
                     >
                         {/* Header section */}
                         <div
-                            className="shrink-0 flex items-start justify-between gap-4 px-6 py-4.5 text-white border-b border-slate-700/40 bg-slate-900"
+                            className="admin-modal-head shrink-0 flex items-start justify-between gap-4 px-6 py-4.5 text-white border-b border-slate-700/40 bg-slate-900"
                         >
                             <div>
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-sky-200 backdrop-blur-md">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-200 backdrop-blur-md">
                                     Payment Inspection
                                 </span>
                                 <p className="mt-1.5 text-xl font-black leading-tight text-white m-0">
@@ -641,7 +511,7 @@ export default function AdminOrdersTable() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
             <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">{title}</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
         </div>
@@ -650,7 +520,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Metric({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="admin-modal-metric rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
             <p className="m-0 text-[10px] font-black uppercase tracking-[.06em] text-slate-500 dark:text-slate-400">{label}</p>
             <p className="mt-1 text-[15px] font-black text-slate-900 dark:text-white m-0" style={{ overflowWrap: "anywhere" }}>{value}</p>
         </div>
@@ -659,7 +529,7 @@ function Metric({ label, value }: { label: string; value: string }) {
 
 function SeatPanel({ seats }: { seats: string[] }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
             <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">Seats Allocation</p>
             <div className="flex flex-wrap gap-1.5">
                 {seats.length ? seats.map((seat) => (

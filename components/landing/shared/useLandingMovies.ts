@@ -6,6 +6,7 @@ import type { MovieRowItem } from "@/app/components/MovieRow";
 
 export type LandingMovie = MovieRowItem & {
   id: string;
+  backdropUrl?: string | null;
   language?: string | null;
   runtimeMinutes?: number | null;
 };
@@ -15,6 +16,7 @@ type ApiMovie = {
   name?: string;
   title?: string;
   imageUrl?: string | null;
+  backdropUrl?: string | null;
   description?: string | null;
   genre?: string[] | string | null;
   rating?: number | null;
@@ -27,6 +29,7 @@ const toLandingMovie = (movie: ApiMovie): LandingMovie => ({
   id: String(movie._id || movie.name || movie.title || ""),
   title: movie.name || movie.title || "Untitled",
   imageUrl: movie.imageUrl || null,
+  backdropUrl: movie.backdropUrl || null,
   description: movie.description || null,
   genre: Array.isArray(movie.genre)
     ? movie.genre.filter(Boolean)

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BrainCircuit, X } from "lucide-react";
 import { useThemeStore } from "@/store/themeStore";
-import { apiFetch } from "@/lib/api";
+import { getApiBaseUrl } from "@/lib/api";
 
 type MovieMeta = {
   cast?: string[];
@@ -20,6 +20,28 @@ type AskAiModalProps = {
   releaseDate?: string;
   onClose: () => void;
 };
+
+type Cached = { summary: string; meta: MovieMeta | null };
+
+// Finished summaries stay for the session, so reopening is instant.
+const summaryCache = new Map<string, Cached>();
+const cacheKey = (title: string, date?: string) => `${title.trim().toLowerCase()}|${date ?? ""}`;
+
+/**
+ * Starts the summary on the server before the click (hover / touch), so by the time the
+ * modal opens it is usually already written. Safe to call repeatedly.
+ */
+const warmed = new Set<string>();
+export function warmMovieAi(movieTitle: string, releaseDate?: string) {
+  const key = cacheKey(movieTitle, releaseDate);
+  if (!movieTitle.trim() || warmed.has(key) || summaryCache.has(key)) return;
+  warmed.add(key);
+  void fetch(`${getApiBaseUrl()}/movies/ask-ai/stream?warm=1`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ movieTitle, releaseDate }),
+  }).catch(() => warmed.delete(key));
+}
 
 const formatReleaseDate = (value?: string | null) => {
   if (!value) return null;
@@ -43,25 +65,13 @@ export default function AskAiModal({
   const mode = useThemeStore((s) => s.mode);
   const dark = mode === "dark";
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [summary, setSummary] = useState<string | null>(null);
-  const [displayText, setDisplayText] = useState("");
+  const [summary, setSummary] = useState<string>("");
   const [movieMeta, setMovieMeta] = useState<MovieMeta | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // request running
+  const [streaming, setStreaming] = useState(false); // text is arriving
   const [error, setError] = useState<string | null>(null);
   const [retrySeed, setRetrySeed] = useState(0);
-  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
-  const requestKeyRef = useRef<string>("");
-
-  const loadingMessages = [
-    "Analyzing your request...",
-    "Finding interesting insights...",
-    "Connecting the dots...",
-    "Preparing your response...",
-    "Almost there...",
-  ];
-
-  const isBusyError = (value?: string | null) =>
-    !!value && /rate limit|429|too many requests|try again in a moment|server busy|temporar/i.test(value);
+  const [slow, setSlow] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -74,111 +84,121 @@ export default function AskAiModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
+  // After a few seconds without text, say what is happening instead of looking frozen
   useEffect(() => {
-    if (!loading) {
-      setLoadingMessageIndex(0);
+    if (!loading || summary) {
+      setSlow(false);
       return;
     }
-
-    const messageTimer = window.setInterval(() => {
-      setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
-    }, 1800);
-
-    return () => window.clearInterval(messageTimer);
-  }, [loading, loadingMessages.length]);
+    const timer = window.setTimeout(() => setSlow(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [loading, summary]);
 
   useEffect(() => {
-    if (!summary) {
-      setDisplayText("");
+    if (!open) return;
+
+    const title = movieTitle.trim();
+    if (!title) {
+      setError("Movie title unavailable.");
       return;
     }
 
-    setDisplayText("");
-    let currentIndex = 0;
-    const timer = window.setInterval(() => {
-      currentIndex += 1;
-      const nextValue = summary.slice(0, currentIndex);
-      setDisplayText(nextValue);
-
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-
-      if (currentIndex >= summary.length) {
-        window.clearInterval(timer);
-      }
-    }, 18);
-
-    return () => window.clearInterval(timer);
-  }, [summary]);
-
-  useEffect(() => {
-    if (!open) {
-      requestKeyRef.current = "";
-      return;
-    }
-
-    const requestKey = `${movieTitle}|${releaseDate ?? ""}|${retrySeed}`;
-    if (requestKeyRef.current === requestKey) {
-      return;
-    }
-
-    requestKeyRef.current = requestKey;
-    let active = true;
-
-    const loadSummary = async () => {
-      if (!movieTitle.trim()) {
-        setError("Movie title unavailable.");
-        setSummary(null);
-        setLoading(false);
-        return;
-      }
-
-      setLoading(true);
+    const key = cacheKey(title, releaseDate);
+    const cached = summaryCache.get(key);
+    if (cached) {
+      setSummary(cached.summary);
+      setMovieMeta(cached.meta);
       setError(null);
-      setSummary(null);
-      setMovieMeta(null);
+      setLoading(false);
+      setStreaming(false);
+      return;
+    }
 
+    const controller = new AbortController();
+    let text = "";
+    let meta: MovieMeta | null = null;
+    let failed: string | null = null;
+
+    setSummary("");
+    setMovieMeta(null);
+    setError(null);
+    setLoading(true);
+    setStreaming(false);
+
+    const handle = (payload: { meta?: MovieMeta; chunk?: string; error?: string }) => {
+      if (payload.meta) {
+        meta = payload.meta;
+        setMovieMeta(payload.meta);
+      }
+      if (payload.chunk) {
+        text += payload.chunk;
+        setSummary(text);
+        setStreaming(true);
+      }
+      if (payload.error) failed = payload.error;
+    };
+
+    const load = async () => {
       try {
-        const response = await apiFetch("/movies/ask-ai", {
+        const response = await fetch(`${getApiBaseUrl()}/movies/ask-ai/stream`, {
           method: "POST",
-          publicRequest: true,
-          body: JSON.stringify({ movieTitle, releaseDate }),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ movieTitle: title, releaseDate }),
+          signal: controller.signal,
         });
 
-        if (!active) return;
+        if (response.status === 429) throw new Error("busy");
+        if (!response.ok || !response.body) throw new Error("failed");
 
-        const generated = response?.summary || null;
-        const meta = response?.meta || null;
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
 
-        if (generated) {
-          setMovieMeta(meta);
-          setSummary(generated);
-        } else {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const events = buffer.split("\n\n");
+          buffer = events.pop() ?? "";
+          for (const event of events) {
+            const line = event.trim();
+            if (!line.startsWith("data:")) continue;
+            const data = line.slice(5).trim();
+            if (data === "[DONE]") continue;
+            try {
+              handle(JSON.parse(data));
+            } catch {
+              // ignore a malformed frame
+            }
+          }
+        }
+
+        if (controller.signal.aborted) return;
+        if (failed && !text) {
+          setError(failed);
+        } else if (!text.trim()) {
           setError("No AI summary was returned for this movie.");
+        } else {
+          summaryCache.set(key, { summary: text, meta });
         }
       } catch (err) {
-        if (!active) return;
-        const message =
-          err instanceof Error ? err.message : "Unable to load AI movie details. Please try again.";
-
-        const showBusyMessage = isBusyError(message) || isBusyError(String((err as { status?: number } | null)?.status ?? ""));
-
+        if (controller.signal.aborted) return;
         setError(
-          showBusyMessage
+          err instanceof Error && err.message === "busy"
             ? "Server busy, please wait a moment before trying again"
             : "Unable to load AI movie details. Please try again."
         );
       } finally {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setStreaming(false);
+        }
       }
     };
 
-    void loadSummary();
-
-    return () => {
-      active = false;
-    };
+    void load();
+    return () => controller.abort();
   }, [open, movieTitle, releaseDate, retrySeed]);
 
   const renderSummary = (text: string) => {
@@ -275,41 +295,44 @@ export default function AskAiModal({
           </div>
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">
-            {loading && (
-              <div className="flex min-h-[220px] items-start justify-start">
+            {loading && !summary && (
+              <div className="space-y-5" aria-live="polite" aria-busy="true">
                 <div className="flex items-center gap-3 text-left">
-                  <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-indigo-500/20 bg-indigo-500/10 shadow-[0_0_24px_rgba(99,102,241,0.18)]">
-                    <BrainCircuit size={20} className="text-indigo-600 dark:text-indigo-300" />
+                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-indigo-500/20 bg-indigo-500/10 shadow-[0_0_24px_rgba(99,102,241,0.18)]">
+                    <BrainCircuit size={19} className="text-indigo-600 dark:text-indigo-300" />
                     <span className="absolute inset-0 rounded-full border border-indigo-400/30 animate-spin border-t-transparent dark:border-indigo-300/30" />
                   </div>
-
-                  <div className="min-w-0 text-left">
-                    <p
-                      key={loadingMessageIndex}
-                      className="text-sm font-semibold text-transparent bg-[linear-gradient(90deg,#4f46e5_0%,#c084fc_32%,#f472b6_62%,#4f46e5_100%)] bg-[length:220%_100%] bg-clip-text animate-pulse"
-                    >
-                      {loadingMessages[loadingMessageIndex]}
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-300">
+                      {slow ? "Still working on it..." : "Reading up on this movie..."}
                     </p>
-                    <p className={`mt-1 text-xs ${dark ? "text-zinc-300" : "text-slate-600"}`}>
-                      {loadingMessageIndex === 0 && "Gathering movie context"}
-                      {loadingMessageIndex === 1 && "Spotting the key highlights"}
-                      {loadingMessageIndex === 2 && "Linking story and themes"}
-                      {loadingMessageIndex === 3 && "Shaping the final answer"}
-                      {loadingMessageIndex === 4 && "Finalising the summary"}
+                    <p className={`mt-0.5 text-xs ${dark ? "text-zinc-300" : "text-slate-600"}`}>
+                      {slow ? "The AI is a little busy, this can take a few more seconds" : "Your overview will start appearing in a moment"}
                     </p>
                   </div>
+                </div>
+
+                <div className="space-y-2.5 animate-pulse">
+                  <div className={`h-3.5 w-24 rounded ${dark ? "bg-white/15" : "bg-indigo-100"}`} />
+                  <div className={`h-3 w-full rounded ${dark ? "bg-white/10" : "bg-slate-200"}`} />
+                  <div className={`h-3 w-11/12 rounded ${dark ? "bg-white/10" : "bg-slate-200"}`} />
+                  <div className={`mt-4 h-3.5 w-36 rounded ${dark ? "bg-white/15" : "bg-indigo-100"}`} />
+                  <div className={`h-3 w-full rounded ${dark ? "bg-white/10" : "bg-slate-200"}`} />
+                  <div className={`h-3 w-3/4 rounded ${dark ? "bg-white/10" : "bg-slate-200"}`} />
+                  <div className={`mt-4 h-3.5 w-28 rounded ${dark ? "bg-white/15" : "bg-indigo-100"}`} />
+                  <div className={`h-3 w-10/12 rounded ${dark ? "bg-white/10" : "bg-slate-200"}`} />
                 </div>
               </div>
             )}
 
-            {!loading && error && (
+            {!loading && error && !summary && (
               <div className="space-y-3">
                 <p className={dark ? "text-white/80" : "text-gray-700"}>{error}</p>
                 <button
                   type="button"
                   onClick={() => {
                     setError(null);
-                    setSummary(null);
+                    setSummary("");
                     setRetrySeed((prev) => prev + 1);
                   }}
                   className={`cursor-pointer rounded-xl px-4 py-2 text-sm font-medium ${
@@ -321,7 +344,7 @@ export default function AskAiModal({
               </div>
             )}
 
-            {!loading && !error && summary && (
+            {summary && !(error && !loading) && (
               <div className="space-y-4">
                 <div
                   className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] ${
@@ -377,10 +400,9 @@ export default function AskAiModal({
                 )}
 
                 <div className={`${dark ? "text-zinc-200" : "text-slate-700"}`}>
-                  {displayText ? (
-                    <ul className="min-h-[200px]">{renderSummary(displayText)}</ul>
-                  ) : (
-                    <p className="min-h-[200px] text-sm">Loading summary...</p>
+                  <ul className="min-h-[200px]">{renderSummary(summary)}</ul>
+                  {streaming && (
+                    <span className="mt-1 inline-block h-4 w-[3px] animate-pulse rounded bg-indigo-500 align-middle" aria-hidden="true" />
                   )}
                 </div>
               </div>

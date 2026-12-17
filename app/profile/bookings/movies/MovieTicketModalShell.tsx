@@ -41,7 +41,7 @@ export default function MovieTicketModalShell({
       onMouseDown={closeModal}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-2 backdrop-blur-sm sm:p-4"
     >
-      <div onMouseDown={(event) => event.stopPropagation()} className="w-full max-w-5xl">
+      <div role="dialog" aria-modal="true" aria-label="Ticket details" onMouseDown={(event) => event.stopPropagation()} className="w-full max-w-5xl">
         {children}
       </div>
     </div>

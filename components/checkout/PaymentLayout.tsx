@@ -27,6 +27,10 @@ type PaymentLayoutProps = {
   secureNoteText: string;
   footerNote?: ReactNode;
   secureNoteIcon?: ReactNode;
+  /** Optional hero above the payment card (the sports ticket banner). */
+  banner?: ReactNode;
+  /** Optional two-colour glow behind the page (team colours). */
+  glow?: [string, string];
 };
 
 export default function PaymentLayout({
@@ -45,15 +49,28 @@ export default function PaymentLayout({
   secureNoteText,
   footerNote,
   secureNoteIcon,
+  banner,
+  glow,
 }: PaymentLayoutProps) {
   const mode = useThemeStore((s) => s.mode);
   const dark = mode === "dark";
 
   return (
-    <div className={`min-h-screen px-4 pb-10 pt-28 ${dark ? "bg-zinc-950" : "bg-gradient-to-b from-slate-50 to-white"}`}>
+    <div className={`relative min-h-screen overflow-hidden px-4 pb-10 pt-28 ${dark ? "bg-zinc-950" : "bg-gradient-to-b from-slate-50 to-white"}`}>
+      {glow && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-40 dark:opacity-60"
+          style={{
+            backgroundImage: `radial-gradient(50% 80% at 5% 0%, ${glow[0]}55 0%, transparent 70%), radial-gradient(50% 80% at 95% 0%, ${glow[1]}55 0%, transparent 70%)`,
+          }}
+        />
+      )}
       <CheckoutNavbar backUrl={backUrl} title={title} badgeText={badgeText} />
 
-      <div className="mx-auto grid w-full max-w-4xl gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+      {banner && <div className="relative mx-auto mb-4 w-full max-w-4xl">{banner}</div>}
+
+      <div className="relative mx-auto grid w-full max-w-4xl gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <section className={`rounded-3xl border p-5 shadow-[0_12px_40px_rgba(15,23,42,0.08)] sm:p-6 ${dark ? "border-zinc-700 bg-zinc-900" : "border-slate-200 bg-white"}`}>
           <div className={`rounded-2xl border p-4 ${dark ? "border-zinc-700 bg-zinc-800" : "border-indigo-100 bg-gradient-to-r from-indigo-50 to-cyan-50"}`}>
             <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${dark ? "text-indigo-300" : "text-indigo-700"}`}>

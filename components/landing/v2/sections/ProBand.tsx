@@ -24,14 +24,14 @@ export default function ProBand() {
     >
       <div className="relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#f59e0b]/35 bg-[#f59e0b]/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#fcd34d]">
+          <span className={`${styles.proPill} inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em]`}>
             <Crown size={13} />
             EpicShow Pro
           </span>
           <h2 className={`${styles.display} mt-5 text-[2rem] font-bold leading-[1.05] sm:text-[2.8rem]`}>
             Upgrade to the <span className={`${styles.serif} ${styles.goldText}`}>front row</span>
           </h2>
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className={`${styles.proCopy} mt-4 max-w-lg text-sm leading-relaxed sm:text-base`}>
             Book for the whole group, keep your favourite seats saved and make every booking feel first class.
           </p>
 
@@ -40,8 +40,8 @@ export default function ProBand() {
               Become a Pro member
               <ArrowRight size={16} />
             </Link>
-            <p className="text-sm text-slate-400">
-              From <span className="text-lg font-bold text-white">₹{monthly.amount}</span> {monthly.label}
+            <p className={`${styles.proMuted} text-sm`}>
+              From <span className={`${styles.proPrice} text-lg font-bold`}>₹{monthly.amount}</span> {monthly.label}
             </p>
           </div>
         </div>
@@ -50,7 +50,7 @@ export default function ProBand() {
           {proFeatures.slice(0, 4).map((feature) => (
             <li
               key={feature}
-              className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/4 px-4 py-3.5 text-sm text-slate-200 backdrop-blur-sm"
+              className={`${styles.proItem} flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm backdrop-blur-sm`}
             >
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#fde68a] to-[#f59e0b] text-[#1c1305]">
                 <Check size={14} strokeWidth={3} />

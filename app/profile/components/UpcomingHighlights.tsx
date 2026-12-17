@@ -135,6 +135,9 @@ const LatestReleaseModal = ({ open, onClose, releases }: Props) => {
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Upcoming highlights"
         onClick={(event) => event.stopPropagation()}
         className={`w-[60vw] h-[85vh] max-w-225 rounded-2xl border shadow-2xl flex flex-col overflow-hidden ${dark
           ? "bg-zinc-950 border-zinc-700 text-zinc-100"

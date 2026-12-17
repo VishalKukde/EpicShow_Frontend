@@ -2,8 +2,13 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import AskEpicAiPanel from "@/components/ask-epic-ai/AskEpicAiPanel";
+import dynamic from "next/dynamic";
 import { useAskEpicAiStore } from "@/store/askEpicAiStore";
+
+// Loaded the first time the overlay is opened, not with every page.
+const AskEpicAiPanel = dynamic(() => import("@/components/ask-epic-ai/AskEpicAiPanel"), {
+  ssr: false,
+});
 
 export default function AskEpicAiOverlay() {
   const isOpen = useAskEpicAiStore((state) => state.isOpen);
@@ -86,7 +91,7 @@ export default function AskEpicAiOverlay() {
           <motion.button
             type="button"
             aria-label="Close Ask Epic AI overlay"
-            className="absolute inset-0 cursor-pointer bg-black/45 backdrop-blur-[1px]"
+            className="absolute inset-0 cursor-pointer bg-black/45 backdrop-blur-[1px] lg:bg-slate-950/25"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -95,18 +100,18 @@ export default function AskEpicAiOverlay() {
           />
 
           <div
-            className="absolute inset-0 lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[min(460px,94vw)] lg:p-4 lg:pl-0"
+            className="absolute inset-0 lg:inset-auto lg:bottom-6 lg:right-6 lg:h-[min(620px,calc(var(--ask-epic-ai-vh,100dvh)-3rem))] lg:w-[392px]"
             onClick={(event) => event.stopPropagation()}
           >
             <motion.div
-              initial={{ opacity: 0, x: 34 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 34 }}
-              transition={{ duration: 0.28, ease: "easeOut" }}
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 24, scale: 0.97 }}
+              transition={{ duration: 0.24, ease: "easeOut" }}
               className="h-full w-full"
             >
               <AskEpicAiPanel
-                className="h-full w-full rounded-none lg:rounded-[1.5rem] lg:shadow-[0_34px_70px_rgba(2,6,23,0.4)]"
+                className="h-full w-full rounded-none lg:rounded-[1.25rem] lg:shadow-[0_24px_60px_rgba(15,23,42,0.35)] lg:ring-1 lg:ring-white/10"
                 showMobileBack
                 onMobileBack={requestClose}
                 onDesktopClose={requestClose}

@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { ImageResponse } from "next/og";
 import OgPoster from "./OgPoster";
+import { sanitizeImageUrl } from "@/lib/ogImage";
 
 export const runtime = "edge";
 export const preferredRegion = "auto";
@@ -39,23 +40,6 @@ function titleFromIdentifier(identifier: string) {
     .replace(/[-_]+/g, " ")
     .trim()
     .replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
-function sanitizeImageUrl(value: string | null, origin: string) {
-  if (!value) {
-    return null;
-  }
-
-  try {
-    const url = new URL(value, origin);
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
-      return null;
-    }
-
-    return url.toString();
-  } catch {
-    return null;
-  }
 }
 
 function buildMovieSubtitle(movie: MoviePayload | null) {
@@ -123,10 +107,6 @@ async function fetchMovieById(id: string): Promise<MoviePayload | null> {
 function createImageResponse(payload: {
   title: string;
   description: string;
-  venue: string;
-  location: string;
-  dateTime: string;
-  price: string;
   posterUrl: string | null;
 }) {
   return new ImageResponse(createElement(OgPoster, payload), {
@@ -162,10 +142,6 @@ export async function GET(request: Request) {
       fallbackTitle,
       62
     );
-    const venue = sanitizeText(searchParams.get("venue"), "PVR Cinemas", 38);
-    const location = sanitizeText(searchParams.get("location"), "Mumbai", 38);
-    const dateTime = sanitizeText(searchParams.get("date"), "Today 7:00 PM", 42);
-    const price = sanitizeText(searchParams.get("price"), "From ₹199", 24);
     const description = sanitizeText(
       searchParams.get("description") ?? movie?.description ?? buildMovieSubtitle(movie),
       FALLBACK_DESCRIPTION,
@@ -179,20 +155,12 @@ export async function GET(request: Request) {
     return createImageResponse({
       title,
       description,
-      venue,
-      location,
-      dateTime,
-      price,
       posterUrl,
     });
   } catch {
     return createImageResponse({
       title: "Now Showing",
       description: FALLBACK_DESCRIPTION,
-      venue: "PVR Cinemas",
-      location: "Mumbai",
-      dateTime: "Today 7:00 PM",
-      price: "From ₹199",
       posterUrl: null,
     });
   }

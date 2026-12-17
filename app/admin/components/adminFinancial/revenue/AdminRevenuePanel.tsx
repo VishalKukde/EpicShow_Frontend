@@ -54,7 +54,6 @@ function categoryKey(value?: string) {
     // Gaming is tested before sports: "esports" contains "sport".
     if (type.includes("gam") || type.includes("esport")) return "gaming";
     if (type.includes("sport")) return "sports";
-    if (type.includes("train") || type.includes("transit")) return "trains";
     if (type.includes("event")) return "events";
     return "";
 }
@@ -110,10 +109,11 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
     }, []);
 
     useEffect(() => {
-        loadOrdersTelemetry();
+        const timer = window.setTimeout(loadOrdersTelemetry, 0);
+        return () => window.clearTimeout(timer);
     }, [loadOrdersTelemetry]);
 
-    // 1. Category-Wise Actual Sales (EXCLUDING Event Category)
+    // 1. Category-Wise Actual Sales 
     const categorySales = useMemo(() => {
         // Colours come from the validated dashboard palette, keyed by category, so
         // Movies and Trains stay distinguishable and a missing category never shifts hues.
@@ -121,7 +121,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
             movies: { name: "Movies", revenue: 0, count: 0, color: categoryColor("movies") },
             sports: { name: "Sports", revenue: 0, count: 0, color: categoryColor("sports") },
             gaming: { name: "Gaming & Esports", revenue: 0, count: 0, color: categoryColor("gaming") },
-            trains: { name: "Transit & Trains", revenue: 0, count: 0, color: categoryColor("trains") },
+            events: { name: "Events", revenue: 0, count: 0, color: categoryColor("events") },
             other: { name: "Other", revenue: 0, count: 0, color: "var(--admin-text-muted)" },
         };
 
@@ -162,7 +162,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
 
     // 2. Payment Method Sales PIE CHART
     const paymentMethodSales = useMemo(() => {
-        const methodMap: Record<string, { name: string; revenue: number; count: number; color: string; icon: any }> = {
+        const methodMap: Record<string, { name: string; revenue: number; count: number; color: string; icon: React.ReactNode }> = {
             upi: { name: "UPI / QR Code", revenue: 0, count: 0, color: "#6366F1", icon: <Smartphone size={15} /> },
             card: { name: "Credit / Debit Card", revenue: 0, count: 0, color: "#38BDF8", icon: <CreditCard size={15} /> },
             wallet: { name: "EpicWallet", revenue: 0, count: 0, color: "#F59E0B", icon: <Wallet size={15} /> },

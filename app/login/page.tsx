@@ -8,8 +8,17 @@ import { Loader2, Lock, LogIn, Mail, ShieldCheck, User } from "lucide-react";
 import AuthShell, { AuthError } from "@/components/auth/AuthShell";
 import AuthField from "@/components/auth/AuthField";
 import AdminLoginForm from "@/components/auth/AdminLoginForm";
+import authStyles from "@/components/auth/authExtras.module.css";
+import Link from "next/link";
 
 type LoginTab = "customer" | "admin";
+
+const DEMO_ACCOUNT = { email: "demo@gmail.com", password: "Demo$$123456" };
+
+/** Accept only paths on this site: "/x", never "//host", "/\\host" or a full URL. */
+function safeRedirect(path: string | null) {
+    return path && /^\/(?![/\\])/.test(path) && !/[\t\r\n]/.test(path) ? path : "/";
+}
 
 export default function LoginPage() {
     return (
@@ -26,17 +35,15 @@ function LoginPageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [tab, setTab] = useState<LoginTab>("customer");
-    // Demo credentials, prefilled so the sign-in form is ready to submit.
-    const [email, setEmail] = useState("demo@gmail.com");
-    const [password, setPassword] = useState("Demo$$123456");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const [rememberMe, setRememberMe] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const redirectPath = searchParams.get("redirect");
 
-    async function handleLogin(event?: FormEvent<HTMLFormElement>) {
-        event?.preventDefault();
+    async function signIn(email: string, password: string) {
         const trimmedEmail = email.trim();
 
         if (!trimmedEmail || !password) {
@@ -48,13 +55,18 @@ function LoginPageContent() {
             setError(null);
             setLoading(true);
             await login(trimmedEmail, password, rememberMe);
-            router.replace(redirectPath || "/");
+            router.replace(safeRedirect(redirectPath));
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : "Login failed. Please try again.";
             setError(message);
         } finally {
             setLoading(false);
         }
+    }
+
+    function handleLogin(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        void signIn(email, password);
     }
 
     const isAdmin = tab === "admin";
@@ -113,18 +125,23 @@ function LoginPageContent() {
                     autoComplete="current-password"
                 />
 
-                <label
-                    className="flex w-fit cursor-pointer items-center gap-2 text-[13px] font-medium"
-                    style={{ color: "var(--text-secondary)" }}
-                >
-                    <input
-                        type="checkbox"
-                        checked={rememberMe}
-                        onChange={(event) => setRememberMe(event.target.checked)}
-                        className="h-4 w-4 cursor-pointer rounded accent-indigo-600"
-                    />
-                    Keep me signed in
-                </label>
+                <div className={authStyles.row}>
+                    <label
+                        className="flex w-fit cursor-pointer items-center gap-2 text-[13px] font-medium"
+                        style={{ color: "var(--text-secondary)" }}
+                    >
+                        <input
+                            type="checkbox"
+                            checked={rememberMe}
+                            onChange={(event) => setRememberMe(event.target.checked)}
+                            className="h-4 w-4 cursor-pointer rounded accent-indigo-600"
+                        />
+                        Keep me signed in
+                    </label>
+                    <Link href="/forgot-password" className={`auth-link ${authStyles.forgot}`}>
+                        Forgot password?
+                    </Link>
+                </div>
 
                 <button
                     type="submit"
@@ -133,6 +150,16 @@ function LoginPageContent() {
                 >
                     {loading ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
                     {loading ? "Signing in..." : "Sign in"}
+                </button>
+
+                <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => void signIn(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password)}
+                    className="auth-demo-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    <User size={16} />
+                    Use demo account
                 </button>
             </form>
             </>

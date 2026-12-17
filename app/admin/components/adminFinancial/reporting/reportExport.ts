@@ -6,7 +6,7 @@ export type ReportRow = {
     orderId: string;
     customerName: string;
     customerEmail: string;
-    category: "Movies" | "Sports" | "Gaming" | "Trains";
+    category: "Movies" | "Sports" | "Events" | "Gaming" | "Trains";
     itemTitle: string;
     venue: string;
     eventDate: string;
@@ -16,7 +16,7 @@ export type ReportRow = {
     revenue: number;
     paymentMethod: "Credit Card" | "UPI / QR" | "NetBanking" | "EpicWallet";
     date: string;
-    status: "Confirmed" | "Refunded" | "Pending";
+    status: "Confirmed" | "Pending" | "Refund pending" | "Refunded" | "Failed" | "Cancelled";
     refundId: string;
     currency: string;
 };

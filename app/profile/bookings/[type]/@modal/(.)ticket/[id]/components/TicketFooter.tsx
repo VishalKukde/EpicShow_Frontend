@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { apiFetch } from "@/lib/api";
 import TicketShareButton from "@/components/TicketShareButton";
+import SplitCostButton from "@/components/split/SplitCostButton";
 import { BOOKING_STATUS } from "@/constants/Constants";
 import { toast } from "@/lib/toast";
+import { downloadTicketPdf, type TicketPdfRow } from "@/lib/ticketPdf";
 
 type TicketFooterProps = {
   showName?: string;
@@ -21,6 +23,7 @@ type TicketFooterProps = {
   seatIds?: string[];
   amount?: number;
   posterUrl?: string;
+  pdfRows: TicketPdfRow[];
 };
 
 export default function TicketFooter({
@@ -36,6 +39,7 @@ export default function TicketFooter({
   seatIds,
   amount,
   posterUrl,
+  pdfRows,
 }: TicketFooterProps) {
   const [loading, setLoading] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -54,11 +58,29 @@ export default function TicketFooter({
     return () => window.removeEventListener("keydown", handleEsc);
   }, [showCancelModal]);
 
+  const canDownload =
+    bookingStatus !== BOOKING_STATUS.CANCELLED &&
+    bookingStatus !== BOOKING_STATUS.FAILED &&
+    bookingStatus !== BOOKING_STATUS.REFUNDED;
+
+  const handleDownload = async () => {
+    try {
+      await downloadTicketPdf({
+        title: "EpicShow Ticket",
+        rows: pdfRows,
+        fileName: `EpicShow-Ticket-${bookingId}.pdf`,
+        bookingId,
+      });
+    } catch {
+      toast.error("Unable to create the ticket PDF. Please try again.");
+    }
+  };
+
   const handleCancelConfirm = async () => {
     try {
       setLoading(true);
       await apiFetch(cancelEndpoint || `/cancel/${bookingId}`, { method: cancelMethod });
-      toast.success("Ticket cancelled successfully. Refreshing details...");
+      toast.success("Ticket cancelled. The refund reaches your wallet once approved.");
       window.setTimeout(() => window.location.reload(), 650);
     } catch {
       toast.error("Unable to cancel ticket right now. Please try again.");
@@ -88,12 +110,23 @@ export default function TicketFooter({
               {loading ? "Cancelling..." : "Cancel Ticket"}
             </button>
           ) : null}
+          <SplitCostButton
+            bookingId={bookingId}
+            seatCount={seatIds?.length ?? 0}
+            className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 cursor-pointer sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm"
+          />
         </div>
 
         <div className="flex items-center gap-2">
-          <button className="h-9 rounded-lg bg-gray-900 px-3 text-xs font-medium text-white shadow-sm transition hover:bg-black cursor-pointer sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm">
-            Download Ticket
-          </button>
+          {canDownload && (
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="h-9 rounded-lg bg-gray-900 px-3 text-xs font-medium text-white shadow-sm transition hover:bg-black cursor-pointer sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm"
+            >
+              Download Ticket
+            </button>
+          )}
 
           <TicketShareButton
             iconOnly
@@ -119,6 +152,9 @@ export default function TicketFooter({
             onClick={() => setShowCancelModal(false)}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Cancel booking"
               className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 animate-in zoom-in-95 duration-200 sm:rounded-3xl sm:p-6"
               onClick={(event) => event.stopPropagation()}
             >

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useEffect, useMemo, useState } from "react";
 import type { ComponentType } from "react";
 import {
@@ -390,6 +391,7 @@ function AvatarPickerModal({
   dark?: boolean;
 }) {
   const [selectedAvatar, setSelectedAvatar] = useState(currentAvatar || "");
+  useEscapeKey(open, onClose);
   const [aiPrompt, setAiPrompt] = useState("");
   const [generatedAiAvatar, setGeneratedAiAvatar] = useState<string | null>(null);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
@@ -474,6 +476,9 @@ function AvatarPickerModal({
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Choose an avatar"
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-lg rounded-3xl border p-6 shadow-2xl ${dark ? "border-zinc-800 bg-zinc-950 text-zinc-100" : "border-slate-200 bg-white text-slate-900"
           }`}

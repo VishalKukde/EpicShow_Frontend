@@ -10,7 +10,7 @@ export default function PaymentsStats({ stats }: PaymentsStatsProps) {
   const dark = mode === "dark";
 
   return (
-    <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {stats.map((stat) => (
         <article
           key={stat.title}

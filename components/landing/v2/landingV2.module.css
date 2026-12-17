@@ -132,219 +132,308 @@
   border-color: rgba(99, 102, 241, 0.45);
 }
 
-/* ── Hero ───────────────────────────────── */
+/* ── Hero: full-screen backdrop + latest releases ── */
+/* Always dark, in both themes, so the artwork and white text read well. */
 .hero {
+  --lx-line: rgba(255, 255, 255, 0.14);
+  --bb-base: #0c0d12;
+  --bb-gutter: 20px;
   position: relative;
   isolation: isolate;
-  min-height: 720px;
-  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  /* top padding clears the fixed navbar */
+  padding-top: 72px;
+  color: #fff;
+  background: var(--bb-base);
+  overflow: hidden;
+  box-shadow: 0 28px 60px -34px color-mix(in srgb, var(--bb-glow, #0c0d12) 80%, transparent);
+  transition: box-shadow 0.8s ease;
+}
+
+:global(.theme-dark) .hero {
+  --bb-base: var(--lx-bg);
+}
+
+.bbMedia {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   overflow: hidden;
 }
 
-.heroBackdrop {
-  position: absolute;
-  inset: -8%;
-  z-index: -3;
-}
-
-.heroBackdropImg {
+.bbWash {
   object-fit: cover;
-  filter: blur(46px) saturate(135%);
-  opacity: var(--lx-backdrop-opacity);
+  opacity: 0.45;
+  filter: blur(40px) saturate(130%) brightness(0.6);
+  transform: scale(1.2);
 }
 
-/* Stage: dark-to-light vignette + projector beam + floor glow */
-.stage {
-  --cf-w: clamp(170px, 28vh, 290px);
-}
-
-.stageShade {
+.bbBackdrop,
+.bbPoster {
   position: absolute;
   inset: 0;
-  z-index: -2;
+}
+
+.bbPoster {
+  mask-image: linear-gradient(180deg, #000 40%, transparent 90%);
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 90%);
+}
+
+.bbArtImg {
+  object-fit: cover;
+  object-position: center 20%;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.bbArtImgLoaded {
+  opacity: 1;
+}
+
+/* Darkens behind the navbar, the text and the release list. */
+.bbShade {
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(ellipse 60% 55% at 50% 58%, transparent 0%, color-mix(in srgb, var(--lx-bg) 55%, transparent) 70%, var(--lx-bg) 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--lx-bg) 70%, transparent) 0%, transparent 30%, transparent 70%, var(--lx-bg) 100%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 16%),
+    linear-gradient(0deg, var(--bb-base) 0%, color-mix(in srgb, var(--bb-base) 60%, transparent) 25%, transparent 48%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bb-base) 75%, transparent) 0%, transparent 50%);
 }
 
-.beam {
+/* The poster colour tints the foot of the hero, inside its rounded edge. */
+.bbTint {
   position: absolute;
-  top: -10%;
-  left: 50%;
+  inset: auto 0 0;
   z-index: -1;
-  width: min(1100px, 140vw);
-  height: 95%;
-  transform: translateX(-50%);
+  height: 45%;
+  background-color: color-mix(in srgb, var(--bb-glow, transparent) 55%, var(--bb-base));
+  mask-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.3) 50%, #000);
+  -webkit-mask-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.3) 50%, #000);
   pointer-events: none;
-  background: conic-gradient(from 180deg at 50% 0%, transparent 152deg, rgba(129, 140, 248, 0.22) 172deg, rgba(56, 189, 248, 0.16) 180deg, rgba(129, 140, 248, 0.22) 188deg, transparent 208deg);
-  filter: blur(18px);
-  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
-  animation: beamPulse 6s ease-in-out infinite;
+  transition: background-color 0.8s ease;
 }
 
-:global(.theme-light) .beam {
-  background: conic-gradient(from 180deg at 50% 0%, transparent 152deg, rgba(99, 102, 241, 0.16) 172deg, rgba(56, 189, 248, 0.12) 180deg, rgba(99, 102, 241, 0.16) 188deg, transparent 208deg);
-}
-
-@keyframes beamPulse {
-  0%,
-  100% {
-    opacity: 0.85;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.stageFloor {
-  position: absolute;
-  left: 50%;
-  bottom: 18%;
+/*
+ * Below the hero the colour becomes a pale wash rather than a continuation of
+ * the dark fade, which turned muddy on the light page.
+ * Takes no space, and sits behind the section that follows.
+ */
+.bbSpill {
+  position: relative;
   z-index: -1;
-  width: min(900px, 120vw);
-  height: 180px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, var(--lx-glow) 0%, transparent 70%);
-  filter: blur(30px);
-  pointer-events: none;
+  height: 0;
 }
 
-.stageTitle {
-  font-size: clamp(2rem, 4.6vw, 4rem);
-  line-height: 1.02;
-  font-weight: 800;
-  max-width: 16ch;
-}
-
-@media (min-width: 900px) {
-  .stageTitle {
-    max-width: none;
-  }
-}
-
-.coverflow {
-  min-height: calc(var(--cf-w) * 1.5);
-  perspective: 1400px;
-  touch-action: pan-y;
-}
-
-.cfCard {
-  width: var(--cf-w);
-  aspect-ratio: 2 / 3;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.cfVeil {
+.bbSpill::before {
+  content: "";
   position: absolute;
-  inset: 0;
+  inset: -40px 0 auto;
+  height: 380px;
+  background-color: var(--bb-glow, transparent);
+  opacity: 0.2;
+  mask-image: radial-gradient(75% 100% at 50% 0%, #000, rgba(0, 0, 0, 0.45) 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(75% 100% at 50% 0%, #000, rgba(0, 0, 0, 0.45) 40%, transparent 100%);
   pointer-events: none;
-  background: #060811;
+  transition: background-color 0.8s ease;
 }
 
-:global(.theme-light) .cfVeil {
-  background: var(--lx-bg);
+:global(.theme-dark) .bbSpill::before {
+  opacity: 0.28;
 }
 
-/* Light mode: the blurred poster wash turns muddy on a light page, so use a clean brand glow instead */
-:global(.theme-light) .heroBackdrop {
-  display: none;
-}
-
-:global(.theme-light) .stage {
-  background:
-    radial-gradient(ellipse 55% 45% at 50% 0%, rgba(99, 102, 241, 0.14), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 15% 60%, rgba(56, 189, 248, 0.1), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 85% 60%, rgba(129, 140, 248, 0.1), transparent 70%),
-    var(--lx-bg);
-}
-
-:global(.theme-light) .stageFloor {
-  background: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.16) 0%, transparent 70%);
-}
-
-:global(.theme-light) .cfCard:not(.cfActive) .posterFrame {
-  box-shadow: 0 30px 60px -36px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.06);
-}
-
-.cfActive .posterFrame {
-  box-shadow:
-    0 60px 110px -40px var(--lx-glow),
-    0 40px 80px -40px rgba(2, 6, 23, 0.75),
-    0 0 0 1px rgba(255, 255, 255, 0.18);
-}
-
-.cfArrow {
-  position: absolute;
-  top: 50%;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  color: var(--lx-text);
-  transform: translateY(-50%);
-  cursor: pointer;
-  transition: border-color 0.25s ease, transform 0.25s ease;
-}
-
-.cfArrow:hover {
-  border-color: rgba(99, 102, 241, 0.5);
-  transform: translateY(-50%) scale(1.06);
-}
-
-@media (max-width: 639px) {
-  .cfArrow {
-    display: none;
-  }
-}
-
-.posterFrame {
-  aspect-ratio: 2 / 3;
-  border-radius: 28px;
-  overflow: hidden;
-  box-shadow:
-    0 50px 90px -40px var(--lx-glow),
-    0 40px 80px -40px rgba(2, 6, 23, 0.7),
-    0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-
-.posterShine {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0%, transparent 32%, transparent 70%, rgba(99, 102, 241, 0.18) 100%);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-
-.railProgress {
-  height: 2px;
-  border-radius: 999px;
-  background: var(--lx-line);
-  overflow: hidden;
-}
-
-.railProgressFill {
-  height: 100%;
+.bbStage {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
   width: 100%;
-  transform-origin: left;
-  background: linear-gradient(90deg, var(--lx-accent), var(--lx-sky));
-  animation: railFill var(--rail-duration, 7000ms) linear forwards;
+  max-width: 100rem;
+  min-height: 320px;
+  margin-inline: auto;
 }
 
-.railPaused .railProgressFill {
-  animation-play-state: paused;
+.bbHeading,
+.bbRow {
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding-inline: var(--bb-gutter);
 }
 
-@keyframes railFill {
+.bbHeading {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.bbCopy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 24px var(--bb-gutter);
+}
+
+.bbPill {
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.bbTitle {
+  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+/* Colour comes from the poster; fade between movies. */
+.bbCta {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.5s ease, color 0.5s ease;
+}
+
+.bbIconBtn {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.bbIconBtn {
+  width: 46px;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+}
+
+.bbIconBtn:hover {
+  transform: scale(1.08);
+}
+
+.bbRow {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-block: 12px 6px;
+}
+
+.bbCard {
+  --bb-h: 125px;
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--bb-h) * 2 / 3);
+  height: var(--bb-h);
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  transition: width 0.35s ease, transform 0.25s ease;
+}
+
+.bbCard:hover {
+  transform: translateY(-3px);
+}
+
+.bbCardActive {
+  width: min(260px, 72vw);
+  box-shadow: inset 0 0 0 1px var(--lx-line);
+}
+
+.bbCardInfo {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 28px 12px 10px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.9), transparent);
+  pointer-events: none;
+}
+
+/* Wide screens: the cards share the row, so all of them fit without scrolling. */
+@media (min-width: 1024px) {
+  .bbRow .bbCard {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    transition: flex-grow 0.35s ease, transform 0.25s ease;
+  }
+
+  .bbRow .bbCardActive {
+    flex-grow: 4;
+  }
+}
+
+/* The row runs to the right edge; its left edge stays aligned with the text above. */
+.hero .bbRow {
+  max-width: none;
+  padding-inline: calc(max(0px, (100% - 100rem) / 2) + var(--bb-gutter)) var(--bb-gutter);
+}
+
+.bbBone {
+  display: block;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  animation: bbPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes bbPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    --bb-gutter: 48px;
+  }
+
+  .bbStage {
+    align-items: center;
+  }
+
+  /* The poster fallback sits on the right instead of being stretched across. */
+  .bbPoster {
+    left: auto;
+    width: min(58%, 620px);
+    mask-image: linear-gradient(90deg, transparent, #000 35%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%);
+  }
+
+  .bbCopy {
+    max-width: 52%;
+  }
+
+  .bbCard {
+    --bb-h: clamp(120px, 17svh, 150px);
+  }
+
+  .bbCardActive {
+    width: 340px;
+  }
+}
+
+.heroSkeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, var(--lx-line) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: heroShimmer 1.4s linear infinite;
+}
+
+@keyframes heroShimmer {
   from {
-    transform: scaleX(0);
+    background-position: 100% 0;
   }
   to {
-    transform: scaleX(1);
+    background-position: -50% 0;
   }
 }
 
@@ -356,29 +445,53 @@
   display: none;
 }
 
-/* ── Marquee ────────────────────────────── */
-.marquee {
+/* ── Cards ──────────────────────────────── */
+/* ── Category cards ─────────────────────── */
+.categoryCard {
   display: flex;
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  height: 100%;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: 22px;
+  padding: 22px;
+  color: var(--lx-text);
+  background: var(--lx-card);
+  border: 1px solid var(--lx-line);
+  transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
-.marqueeTrack {
-  display: flex;
+.categoryCard:hover,
+.categoryCard:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--category-accent);
+}
+
+.categoryIcon {
+  display: grid;
   flex-shrink: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: var(--category-accent);
+  background: color-mix(in srgb, var(--category-accent) 16%, transparent);
+}
+
+.categoryAction {
+  display: flex;
   align-items: center;
-  gap: 2.5rem;
-  padding-right: 2.5rem;
-  animation: marquee var(--marquee-duration, 60s) linear infinite;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--category-accent) 16%, transparent);
+  transition: background 0.25s ease;
 }
 
-.marqueeReverse .marqueeTrack {
-  animation-direction: reverse;
-}
-
-.marquee:hover .marqueeTrack {
-  animation-play-state: paused;
+.categoryCard:hover .categoryAction {
+  background: color-mix(in srgb, var(--category-accent) 30%, transparent);
 }
 
 .outlineText {
@@ -386,16 +499,6 @@
   -webkit-text-stroke: 1.2px var(--lx-muted);
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-/* ── Cards ──────────────────────────────── */
 .movieCard {
   position: relative;
   display: block;
@@ -515,289 +618,80 @@
   transform: scale(1.06);
 }
 
-/* ── Experience gallery (bento) ─────────── */
-.expTile {
+.rowWrap {
   position: relative;
-  display: block;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 24px;
-  isolation: isolate;
-  background: #0b0d16;
-  box-shadow: var(--lx-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  transition: box-shadow 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.expTile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 1px transparent;
-  transition: box-shadow 0.5s ease;
-}
-
-.expTile:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--exp-accent) 55%, transparent), var(--lx-shadow);
-}
-
-.expTile:hover::after {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--exp-accent) 70%, transparent);
-}
-
-/* Image-free tile surface: deep night base + accent glow (same in both themes, like the Pro band) */
-.expSurface {
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--exp-accent) 30%, transparent) 0%, transparent 55%),
-    radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--exp-accent) 14%, transparent) 0%, transparent 60%),
-    linear-gradient(160deg, #0f1220 0%, #0a0c16 60%, #07080f 100%);
-}
-
-.expPattern {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.55;
-  transition: opacity 0.6s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-  mask-image: radial-gradient(ellipse 90% 80% at 70% 35%, #000 20%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 70% 35%, #000 20%, transparent 80%);
-}
-
-.expTile:hover .expPattern {
-  opacity: 0.85;
-  transform: scale(1.04);
-}
-
-/* Film strip sprockets */
-.patternFilm {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 14px, transparent 14px 34px) top / 100% 22px no-repeat,
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 14px, transparent 14px 34px) bottom / 100% 22px no-repeat,
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 100% 64px;
-}
-
-/* Stadium pitch markings */
-.patternPitch {
-  background:
-    radial-gradient(circle at 72% 50%, transparent 58px, color-mix(in srgb, var(--exp-accent) 45%, transparent) 59px, transparent 61px),
-    linear-gradient(90deg, transparent calc(72% - 1px), color-mix(in srgb, var(--exp-accent) 40%, transparent) calc(72% - 1px), transparent calc(72% + 1px)),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 48px, transparent 48px 96px);
-}
-
-/* Railway sleepers */
-.patternRails {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 22px),
-    linear-gradient(transparent 46%, color-mix(in srgb, var(--exp-accent) 35%, transparent) 46%, transparent calc(46% + 1.5px)),
-    linear-gradient(transparent 54%, color-mix(in srgb, var(--exp-accent) 35%, transparent) 54%, transparent calc(54% + 1.5px));
-}
-
-/* Pixel grid */
-.patternPixels {
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--exp-accent) 55%, transparent) 1.2px, transparent 1.6px) 0 0 / 18px 18px;
-}
-
-.expWatermark {
-  position: absolute;
-  right: -6%;
-  bottom: -10%;
-  z-index: 0;
-  width: 58%;
-  height: auto;
-  aspect-ratio: 1;
-  color: #fff;
-  opacity: 0.045;
-  transform: rotate(-12deg);
-  pointer-events: none;
-  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
-}
-
-.expTile:hover .expWatermark {
-  opacity: 0.08;
-  transform: rotate(-4deg) scale(1.06);
-}
-
-/* Movies: fan of real posters */
-.posterFan {
-  position: absolute;
-  top: 16%;
-  right: 8%;
-  z-index: 1;
-  width: 54%;
-  height: 52%;
-}
-
-.posterFanCard {
+/* Now showing: a bare arrow over each end of the row, revealed on hover. */
+.sideArrow {
   position: absolute;
   top: 50%;
-  left: 50%;
-  width: 44%;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  border-radius: 18px;
-  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.14);
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.posterFanCard[data-pos="-1"] {
-  transform: translate(-112%, -46%) rotate(-11deg) scale(0.9);
-}
-
-.posterFanCard[data-pos="0"] {
-  z-index: 2;
-  transform: translate(-50%, -54%);
-}
-
-.posterFanCard[data-pos="1"] {
-  transform: translate(12%, -46%) rotate(11deg) scale(0.9);
-}
-
-.expTile:hover .posterFanCard[data-pos="-1"] {
-  transform: translate(-128%, -44%) rotate(-15deg) scale(0.9);
-}
-
-.expTile:hover .posterFanCard[data-pos="0"] {
-  transform: translate(-50%, -60%) scale(1.04);
-}
-
-.expTile:hover .posterFanCard[data-pos="1"] {
-  transform: translate(28%, -44%) rotate(15deg) scale(0.9);
-}
-
-/* Sports: glass match card */
-.expPreview {
-  position: relative;
-  z-index: 1;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.expTile:hover .expPreview {
-  transform: translateY(-4px);
-}
-
-.crest {
+  z-index: 10;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  font-family: var(--font-lx-display), "Sora", sans-serif;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  width: 48px;
+  height: 96px;
   color: #fff;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--exp-accent) 70%, #0b0d16), #0b0d16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 10px 24px -10px var(--exp-accent);
-}
-
-/* Train: route line with a moving train */
-.routeLine {
-  position: relative;
-  display: block;
-  height: 2px;
-  margin-top: 12px;
-  border-radius: 999px;
-  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--exp-accent) 70%, transparent) 0 8px, transparent 8px 14px);
-}
-
-.routeLine::before,
-.routeLine::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--exp-accent);
+  /* no backing shape, so a shadow keeps the white icon visible on pale posters */
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.6));
+  cursor: pointer;
+  opacity: 0;
   transform: translateY(-50%);
+  transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
-.routeLine::before {
+.sideArrowPrev {
   left: 0;
 }
 
-.routeLine::after {
+/* Coming soon has dates above the posters, so centre on the posters instead. */
+.sideArrowTimeline {
+  top: calc(50% + 32px);
+}
+
+.sideArrowNext {
   right: 0;
 }
 
-.routeTrain {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  color: #06121a;
-  background: var(--exp-accent);
-  box-shadow: 0 0 16px var(--exp-accent);
-  transform: translate(-50%, -50%);
-  animation: routeRun 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+.rowWrap:hover .sideArrow,
+.sideArrow:focus-visible {
+  opacity: 1;
 }
 
-@keyframes routeRun {
-  0% {
-    left: 6%;
-  }
-  50% {
-    left: 94%;
-  }
-  100% {
-    left: 6%;
+.sideArrow:hover {
+  transform: translateY(-50%) scale(1.2);
+}
+
+/* nothing to scroll that way */
+.rowWrap .sideArrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* touch screens cannot hover, so the arrows stay visible */
+@media (hover: none) {
+  .sideArrow {
+    opacity: 1;
   }
 }
 
-.expLiveDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--exp-accent);
-  box-shadow: 0 0 10px var(--exp-accent);
-}
+/* ── Experience gallery (bento) ─────────── */
 
-.expLine {
-  display: inline-block;
-  width: 28px;
-  height: 1.5px;
-  border-radius: 999px;
-  background: var(--exp-accent);
-  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+/* Image-free tile surface: deep night base + accent glow (same in both themes, like the Pro band) */
 
-.expTile:hover .expLine {
-  width: 64px;
-}
+/* Film strip sprockets */
 
-.expArrow {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.35s ease, border-color 0.35s ease;
-}
+/* Stadium pitch markings */
 
-.expTile:hover .expArrow {
-  transform: rotate(45deg);
-  background: var(--exp-accent);
-  border-color: var(--exp-accent);
-}
+/* Railway sleepers */
+
+/* Pixel grid */
+
+/* Movies: fan of real posters */
+
+/* Sports: glass match card */
+
+/* Train: route line with a moving train */
 
 /* Floating AI button: fades away over the footer.
    The animation goes on the button's own fixed wrapper — transforming .aiDock itself would make it
@@ -938,12 +832,78 @@
   position: relative;
   overflow: hidden;
   border-radius: 32px;
+  color: #0f172a;
+  background:
+    radial-gradient(600px 300px at 90% 0%, rgba(245, 158, 11, 0.2), transparent 60%),
+    radial-gradient(500px 300px at 0% 100%, rgba(99, 102, 241, 0.14), transparent 60%),
+    linear-gradient(135deg, #ffffff 0%, #fffaf0 55%, #ffffff 100%);
+  box-shadow: 0 40px 80px -55px rgba(15, 23, 42, 0.45), inset 0 0 0 1px rgba(217, 119, 6, 0.24);
+}
+
+.proPill {
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+}
+
+.proCopy {
+  color: #475569;
+}
+
+.proMuted {
+  color: #64748b;
+}
+
+.proPrice {
+  color: #0f172a;
+}
+
+.proItem {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.75);
+  color: #1e293b;
+}
+
+/* the italic words need a deeper gold to stay readable on a light card */
+.proBand .goldText {
+  background-image: linear-gradient(90deg, #b45309, #d97706);
+}
+
+:global(.theme-dark) .proBand {
   color: #f8fafc;
   background:
     radial-gradient(600px 300px at 90% 0%, rgba(245, 158, 11, 0.22), transparent 60%),
     radial-gradient(500px 300px at 0% 100%, rgba(99, 102, 241, 0.3), transparent 60%),
     linear-gradient(135deg, #0b0d16 0%, #111427 55%, #0b0d16 100%);
   box-shadow: 0 50px 100px -50px rgba(2, 6, 23, 0.9), inset 0 0 0 1px rgba(245, 158, 11, 0.22);
+}
+
+:global(.theme-dark) .proPill {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.1);
+  color: #fcd34d;
+}
+
+:global(.theme-dark) .proCopy {
+  color: #cbd5e1;
+}
+
+:global(.theme-dark) .proMuted {
+  color: #94a3b8;
+}
+
+:global(.theme-dark) .proPrice {
+  color: #fff;
+}
+
+:global(.theme-dark) .proItem {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+}
+
+:global(.theme-dark) .proBand .goldText {
+  background-image: linear-gradient(90deg, #fde68a, #f59e0b);
 }
 
 .proBand::before {
@@ -979,18 +939,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marqueeTrack,
-  .routeTrain,
   .tlDotNext::after,
-  .beam,
-  .railProgressFill {
+  .heroSkeleton,
+  .bbBone {
     animation: none;
   }
 
+  .bbCard,
+  .bbArtImg,
+  .bbIconBtn,
   .movieCard,
   .movieCardImg,
-  .expTile,
-  .posterFanCard,
   .btnPrimary,
   .btnGhost {
     transition: none;

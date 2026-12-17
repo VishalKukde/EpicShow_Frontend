@@ -1,0 +1,199 @@
+/* Indigo accent, readable in both themes. */
+.lux {
+  --lux-accent: #4f46e5;
+  --lux-accent-fill: linear-gradient(#4f46e5, #4f46e5);
+  --lux-text: #0f172a;
+  --lux-muted: #64748b;
+  --lux-line: rgba(15, 23, 42, 0.12);
+  --lux-surface: #ffffff;
+  --lux-raised: #f8fafc;
+  --lux-shadow: 0 24px 50px -36px rgba(15, 23, 42, 0.35);
+  color: var(--lux-text);
+}
+
+:global(.theme-dark) .lux {
+  --lux-accent: #818cf8;
+  --lux-text: #f4f4f5;
+  --lux-muted: #a1a1aa;
+  --lux-line: rgba(161, 161, 170, 0.22);
+  --lux-surface: #18181b;
+  --lux-raised: #27272a;
+  --lux-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.9);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.stepNumber {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--lux-accent);
+  color: var(--lux-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stepTitle {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.muted {
+  color: var(--lux-muted);
+}
+
+.dates {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px 2px 4px;
+}
+
+.date,
+.slot {
+  border: 1px solid var(--lux-line);
+  background: var(--lux-raised);
+  color: var(--lux-text);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.date {
+  display: flex;
+  flex: 1 0 72px;
+  max-width: 100px;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 14px;
+  padding: 6px;
+}
+
+.date:hover,
+.slot:hover:not(:disabled) {
+  border-color: var(--lux-accent);
+  transform: translateY(-2px);
+}
+
+.date:focus-visible,
+.slot:focus-visible {
+  outline: 2px solid var(--lux-accent);
+  outline-offset: 2px;
+}
+
+.selected,
+.selected:hover {
+  border-color: transparent;
+  background: var(--lux-accent-fill);
+  color: #ffffff;
+  box-shadow: 0 16px 30px -18px rgba(79, 70, 229, 0.8);
+}
+
+.cinema {
+  display: grid;
+  gap: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--lux-line);
+  background: var(--lux-surface);
+  box-shadow: var(--lux-shadow);
+  padding: 12px;
+  transition: border-color 0.25s ease;
+}
+
+.cinemaActive {
+  border-color: var(--lux-accent);
+}
+
+.monogram {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid var(--lux-line);
+  background: var(--lux-raised);
+  color: var(--lux-accent);
+  font-weight: 700;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 11px;
+  padding: 4px 8px;
+  line-height: 1.3;
+}
+
+.slot:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.45;
+}
+
+/* Sticky summary once a show is picked */
+.bar {
+  border-top: 1px solid var(--lux-line);
+  background: var(--lux-surface);
+  box-shadow: 0 -20px 40px -30px rgba(0, 0, 0, 0.6);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 10px 26px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--lux-accent-fill);
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+@media (min-width: 768px) {
+  /* Cinema name and its showtimes share one line. */
+  .cinema {
+    grid-template-columns: 210px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 8px 14px;
+  }
+}
+
+@media (min-width: 640px) {
+
+  .slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .date,
+  .slot,
+  .cta {
+    transition: none;
+  }
+}

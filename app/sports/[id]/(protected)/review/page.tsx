@@ -3,7 +3,8 @@
 import { AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Calendar, Clock, MapPin, Sparkles, Ticket } from "lucide-react";
+import { Sparkles } from "lucide-react";
+import MatchTicketBanner, { matchGlow } from "@/app/sports/components/MatchTicketBanner";
 import ReviewLayout from "@/components/checkout/ReviewLayout";
 import CoupenCard from "@/components/CoupenCard";
 import CouponModal from "@/components/CouponModal";
@@ -128,7 +129,6 @@ function SportsReviewPageContent() {
           showDate: date,
           showSlot: slot,
           seatIds,
-          amount: totalPrice,
           coupon: appliedCoupon || null,
           redeemReward,
           userId: user.id,
@@ -178,69 +178,6 @@ function SportsReviewPageContent() {
 
   const leftContent = (
     <div className="space-y-4">
-      <div
-        className={`rounded-3xl border p-6 ${
-          dark ? "border-zinc-800 bg-zinc-900" : "border-slate-200 bg-white"
-        }`}
-      >
-        <div className="flex items-center gap-2">
-          <Ticket className="h-4 w-4 text-indigo-500" />
-          <h3 className={`text-base font-semibold ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-            Match Details
-          </h3>
-        </div>
-        <p className={`mt-3 text-lg font-semibold ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-          {item?.name || "Sport match"}
-        </p>
-        <div className={`mt-3 space-y-2 text-sm ${dark ? "text-zinc-300" : "text-slate-600"}`}>
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
-            <span>{date || "-"}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4" />
-            <span>{slot || "-"}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4" />
-            <span>{venue || "Stadium"}</span>
-          </div>
-        </div>
-      </div>
-
-      <div
-        className={`rounded-3xl border p-6 ${
-          dark ? "border-zinc-800 bg-zinc-900" : "border-slate-200 bg-white"
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <h3 className={`text-base font-semibold ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-            Selected Seats
-          </h3>
-          <span className={`text-sm ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-            {seatIds.length} seat(s)
-          </span>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {seatIds.length === 0 ? (
-            <span className={`text-sm ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-              No seats selected yet.
-            </span>
-          ) : (
-            seatIds.map((seatId) => (
-              <span
-                key={seatId}
-                className={`rounded-full px-3 py-1 text-xs font-medium ${
-                  dark ? "bg-zinc-800 text-zinc-200" : "bg-slate-100 text-slate-700"
-                }`}
-              >
-                {seatId}
-              </span>
-            ))
-          )}
-        </div>
-      </div>
-
       <CoupenCard
         setShowCoupon={(value) => {
           if (redeemReward) {
@@ -351,6 +288,19 @@ function SportsReviewPageContent() {
         onAction={handleProceed}
         error={error}
         leftContent={leftContent}
+        glow={matchGlow(match.teamA, match.teamB)}
+        banner={
+          <MatchTicketBanner
+            teamA={match.teamA}
+            teamB={match.teamB}
+            league={match.league}
+            matchNo={match.matchNo}
+            date={date || match.date}
+            time={slot || match.time}
+            venue={venue || `${match.venue}, ${match.city}`}
+            seats={seatIds}
+          />
+        }
       />
 
       <AnimatePresence>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
+import authStyles from "@/components/auth/authExtras.module.css";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Lock, Mail, User, UserPlus } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -15,8 +16,18 @@ type FieldErrors = {
   confirmPassword?: string;
 };
 
+const noopSubscribe = () => () => {};
+
+/** The invite code from /register?code=..., if any. The server decides if it is valid. */
+const readInviteCode = () =>
+  (new URLSearchParams(window.location.search).get("code") || "")
+    .replace(/[^a-z0-9]/gi, "")
+    .slice(0, 20)
+    .toUpperCase();
+
 export default function RegisterPage() {
   const router = useRouter();
+  const inviteCode = useSyncExternalStore(noopSubscribe, readInviteCode, () => "");
   const { register } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -68,7 +79,7 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await register(name.trim(), email.trim().toLowerCase(), password);
+      await register(name.trim(), email.trim().toLowerCase(), password, inviteCode || undefined);
       router.push("/login");
     } catch (err: unknown) {
       const message =
@@ -105,6 +116,12 @@ export default function RegisterPage() {
       }
     >
       {error && <AuthError message={error} />}
+
+      {inviteCode && (
+        <p className={`${authStyles.notice} ${authStyles.inviteNotice}`}>
+          Signing up with invite code {inviteCode}.
+        </p>
+      )}
 
       <form className="space-y-4" onSubmit={handleRegister} noValidate>
         <AuthField

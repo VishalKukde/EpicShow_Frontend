@@ -1,5 +1,4 @@
 import { Bell } from "lucide-react";
-import { ComingSoonChip } from "./ComingSoonChip";
 import { ToggleRow } from "./ToggleRow";
 
 type NotificationCardProps = {
@@ -32,14 +31,13 @@ export function NotificationCard({
             Control communication and booking alerts.
           </p>
         </div>
-        <ComingSoonChip dark={dark} />
       </div>
 
       <div className="mt-4 space-y-2">
         <ToggleRow
           dark={dark}
-          title="Notification"
-          subtitle="Get reminders before your show starts"
+          title="Show reminders"
+          subtitle="Get a notification and email about 3 hours before your show or train"
           checked={bookingReminders}
           onToggle={onToggleBookingReminders}
           icon={<Bell className="h-4 w-4" />}

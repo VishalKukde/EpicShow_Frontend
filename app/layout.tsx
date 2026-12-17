@@ -83,32 +83,12 @@ export const metadata: Metadata = {
 };
 
 
+// New visitors always start in light. Dark shows only if it was chosen and saved.
 const themeInitScript = `
 (() => {
   try {
-    let mode = "light";
     const raw = localStorage.getItem("user-theme-preferences-v1");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      const storedMode = parsed?.state?.mode;
-
-      if (storedMode === "dark" || storedMode === "light") {
-        mode = storedMode;
-      } else {
-        const userThemes = parsed?.state?.userThemes || {};
-        const lastUserId = parsed?.state?.lastUserId;
-
-        if (lastUserId && userThemes[lastUserId]) {
-          mode = userThemes[lastUserId];
-        } else {
-          mode = userThemes.guest || (prefersDark ? "dark" : "light");
-        }
-      }
-    } else {
-      mode = prefersDark ? "dark" : "light";
-    }
+    const mode = raw && JSON.parse(raw)?.state?.mode === "dark" ? "dark" : "light";
 
     const html = document.documentElement;
     html.classList.remove("theme-light", "theme-dark", "light", "dark");
@@ -140,7 +120,6 @@ export default function RootLayout({
           <GlobalErrorToastBridge />
           <NotificationBridge />
           <PlatformAnnouncement />
-          {/* <BackendWarmup /> */}
           <ThemeBridge />
           <SmoothScroll>
           <Navbar />

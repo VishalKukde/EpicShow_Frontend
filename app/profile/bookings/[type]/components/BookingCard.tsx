@@ -100,7 +100,7 @@ export default function BookingCard({
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <MetaPill dark={dark} label="Seats" value={seatSummary} icon={Ticket} />
+            <MetaPill dark={dark} label={booking.tickets?.length ? "Tickets" : "Seats"} value={booking.tickets?.length ? booking.tickets.map((line) => `${line.quantity} × ${line.name}`).join(", ") : seatSummary} icon={Ticket} />
             <MetaPill dark={dark} label="Date" value={booking.showTime ? formatCreatedAt(booking.showTime) : "Recently"} icon={Calendar} />
             <MetaPill dark={dark} label="Time" value={booking.slot} icon={Clock3} />
           </div>

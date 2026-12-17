@@ -204,9 +204,6 @@ function TrainReviewPageContent() {
                       {passenger.age} years | {passenger.gender}
                     </p>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-sm font-semibold ${dark ? "bg-cyan-500/15 text-cyan-300" : "bg-cyan-50 text-cyan-700"}`}>
-                    {passenger.seatNumber}
-                  </span>
                 </div>
               ))}
             </div>
@@ -230,7 +227,7 @@ function TrainReviewPageContent() {
           <div className="mt-4 space-y-3 text-sm">
             <SummaryRow dark={dark} label="Train" value={train.trainName} />
             <SummaryRow dark={dark} label="Passengers" value={String(bookingData.passengers.length)} />
-            <SummaryRow dark={dark} label="Seats" value={bookingData.seats.join(", ")} />
+            <SummaryRow dark={dark} label="Seats" value="Allotted on payment" />
             <SummaryRow dark={dark} label="Departure" value={train.departureTime} />
           </div>
 

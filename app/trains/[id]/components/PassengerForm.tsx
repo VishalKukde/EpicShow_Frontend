@@ -70,7 +70,7 @@ export default function PassengerForm({
           </span>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">
-              Seat {seatNumber}
+              Berth allotted on payment
             </p>
             <h3 className="text-lg font-black text-slate-950 dark:text-slate-50">
               Passenger {passengerIndex + 1}

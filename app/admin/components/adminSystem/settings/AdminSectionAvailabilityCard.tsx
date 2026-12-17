@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Clapperboard, Gamepad2, Loader2, Trophy, TrainFront, type LucideIcon } from "lucide-react";
+import { CalendarDays, Clapperboard, Gamepad2, Loader2, Trophy, TrainFront, type LucideIcon } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import {
@@ -17,6 +17,7 @@ const ICONS: Record<SectionKey, LucideIcon> = {
   sports: Trophy,
   trains: TrainFront,
   gaming: Gamepad2,
+  events: CalendarDays,
 };
 
 const DESCRIPTIONS: Record<SectionKey, string> = {
@@ -24,6 +25,7 @@ const DESCRIPTIONS: Record<SectionKey, string> = {
   sports: "Stadium stand booking for live matches.",
   trains: "Passenger details, review and train ticket checkout.",
   gaming: "Esports and tournament pass checkout.",
+  events: "Concert, comedy and festival ticket checkout.",
 };
 
 export default function AdminSectionAvailabilityCard() {

@@ -88,92 +88,9 @@ export function matchesRefundSearch(row: RefundRow, term: string) {
         .some((field) => String(field).toLowerCase().includes(needle));
 }
 
-export function ModernRefundKpiCard({
-    accent,
-    icon,
-    label,
-    sublabel,
-    value,
-}: {
-    accent: string;
-    icon: ReactNode;
-    label: string;
-    sublabel: string;
-    value: string;
-}) {
-    return (
-        <div
-            className="admin-kpi-card select-none"
-            style={{
-                background: "var(--admin-surface)",
-                border: "1px solid var(--admin-border)",
-                borderRadius: 16,
-                padding: "14px 16px",
-                minHeight: 104,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: "0 10px 28px rgba(15,13,26,.035)",
-                transition: "all 0.2s ease",
-            }}
-        >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span
-                    style={{
-                        color: "var(--admin-text-muted)",
-                        fontSize: 10.5,
-                        fontWeight: 800,
-                        letterSpacing: ".06em",
-                        textTransform: "uppercase",
-                    }}
-                >
-                    {label}
-                </span>
-                <div
-                    style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 9,
-                        background: `${accent}18`,
-                        color: accent,
-                        display: "grid",
-                        placeItems: "center",
-                    }}
-                >
-                    {icon}
-                </div>
-            </div>
-            <div>
-                <p
-                    style={{
-                        margin: 0,
-                        color: "var(--admin-text)",
-                        fontSize: 21,
-                        fontWeight: 900,
-                        letterSpacing: "-.02em",
-                        lineHeight: 1.1,
-                    }}
-                >
-                    {value}
-                </p>
-                <p
-                    style={{
-                        margin: "3px 0 0",
-                        color: "var(--admin-text-muted)",
-                        fontSize: 10.5,
-                        fontWeight: 600,
-                    }}
-                >
-                    {sublabel}
-                </p>
-            </div>
-        </div>
-    );
-}
-
 export function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
             <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">
                 {title}
             </p>
@@ -199,7 +116,7 @@ export function Metric({
                 : "text-slate-900 dark:text-white";
 
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="admin-modal-metric rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
             <p className="m-0 text-[10px] font-black uppercase tracking-[.06em] text-slate-500 dark:text-slate-400">
                 {label}
             </p>
@@ -212,7 +129,7 @@ export function Metric({
 
 export function SeatPanel({ seats }: { seats: string[] }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
             <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">
                 Seats Allocated
             </p>

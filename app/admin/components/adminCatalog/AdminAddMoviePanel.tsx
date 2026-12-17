@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect,useState } from "react";
+import SlideGroup from "../shared/SlideGroup";
 import { apiFetch } from "@/lib/api";
+import { fetchTmdbDiscover } from "@/lib/tmdbDiscover";
 import { Movie } from "@/types/Movie";
 import {
 Film,
@@ -37,6 +39,8 @@ type TmdbMovie = {
     description: string;
     genre: string[];
     imageUrl: string | null;
+    backdropUrl?: string | null;
+    trailerUrl?: string | null;
     language: string;
     runtimeMinutes: number | null;
     rating: number | null;
@@ -49,6 +53,8 @@ const SAMPLE_JSON = `{
   "description": "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.",
   "genre": ["Sci-Fi", "Adventure"],
   "imageUrl": "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+  "backdropUrl": "https://image.tmdb.org/t/p/w1280/xJHokMbljvjADYdit5fK5VQsXEG.jpg",
+  "trailerUrl": "https://www.youtube.com/watch?v=zSWdZVtXT7E",
   "language": "EN",
   "runtimeMinutes": 169,
   "rating": 8.6,
@@ -146,7 +152,7 @@ export default function AdminAddMoviePanel() {
         setStatus("loading");
         setError(null);
         try {
-            const res = await fetch(`/api/tmdb/discover?lang=${language}&page=${page}&type=released`);
+            const res = await fetchTmdbDiscover(`lang=${language}&page=${page}&type=released`);
             const data = await res.json();
             if (!res.ok) {
                 throw new Error(data?.message || "Failed to fetch TMDB movies");
@@ -166,7 +172,7 @@ export default function AdminAddMoviePanel() {
         setUpcomingStatus("loading");
         setUpcomingError(null);
         try {
-            const res = await fetch(`/api/tmdb/discover?lang=${upcomingLanguage}&page=${upcomingPage}&type=upcoming`);
+            const res = await fetchTmdbDiscover(`lang=${upcomingLanguage}&page=${upcomingPage}&type=upcoming`);
             const data = await res.json();
             if (!res.ok) {
                 throw new Error(data?.message || "Failed to fetch upcoming TMDB movies");
@@ -200,6 +206,8 @@ export default function AdminAddMoviePanel() {
                     description: movie.description,
                     genre: movie.genre?.length ? movie.genre : ["Upcoming"],
                     imageUrl: movie.imageUrl,
+                    backdropUrl: movie.backdropUrl ?? undefined,
+                    trailerUrl: movie.trailerUrl ?? undefined,
                     language: movie.language,
                     runtimeMinutes: runtimeValue,
                     rating: movie.rating ?? undefined,
@@ -312,11 +320,12 @@ export default function AdminAddMoviePanel() {
                 </div>
 
                 {/* Tab Switchers */}
-                <div
+                <SlideGroup
                     style={{ background: "var(--admin-soft)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
                     className="p-1 flex flex-wrap items-center gap-1"
                 >
                     <button
+                        data-active={activeTab === "database"}
                         onClick={() => setActiveTab("database")}
                         className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "database"
                             ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
@@ -328,6 +337,7 @@ export default function AdminAddMoviePanel() {
                     </button>
 
                     <button
+                        data-active={activeTab === "tmdb"}
                         onClick={() => {
                             setActiveTab("tmdb");
                             if (movies.length === 0 && status === "idle") {
@@ -344,6 +354,7 @@ export default function AdminAddMoviePanel() {
                     </button>
 
                     <button
+                        data-active={activeTab === "upcoming"}
                         onClick={() => {
                             setActiveTab("upcoming");
                             if (upcomingMovies.length === 0 && upcomingStatus === "idle") {
@@ -360,6 +371,7 @@ export default function AdminAddMoviePanel() {
                     </button>
 
                     <button
+                        data-active={activeTab === "json"}
                         onClick={() => setActiveTab("json")}
                         className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "json"
                             ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
@@ -369,12 +381,12 @@ export default function AdminAddMoviePanel() {
                         <FileCode size={15} />
                         <span>Manual JSON Import</span>
                     </button>
-                </div>
+                </SlideGroup>
             </div>
 
             {/* TAB 1: Database Movies (Manage & Delete Movies) */}
             {activeTab === "database" && (
-                <div className="space-y-6">
+                <div className="admin-tab-in space-y-6">
                     {/* Banners */}
                     {deleteSuccessMsg && (
                         <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-4 text-xs font-black text-emerald-500 flex items-center justify-between">
@@ -546,7 +558,7 @@ export default function AdminAddMoviePanel() {
                                 No Movies Found in Database
                             </h3>
                             <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-semibold m-0 max-w-md mx-auto">
-                                Switch to the "TMDB Trending" or "Upcoming Releases" tabs above to fetch and add movies to your website catalog.
+                                Switch to the &quot;TMDB Trending&quot; or &quot;Upcoming Releases&quot; tabs above to fetch and add movies to your website catalog.
                             </p>
                         </div>
                     )}
@@ -555,7 +567,7 @@ export default function AdminAddMoviePanel() {
 
             {/* TAB 2: TMDB Trending Movies Explorer */}
             {activeTab === "tmdb" && (
-                <div className="space-y-6">
+                <div className="admin-tab-in space-y-6">
                     {/* Controls Bar */}
                     <div
                         style={{
@@ -780,7 +792,7 @@ export default function AdminAddMoviePanel() {
                                     Ready to Load TMDB Catalog
                                 </h3>
                                 <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-semibold m-0 max-w-md mx-auto">
-                                    Select your preferred language filter and click "Load Trending Movies" to browse titles.
+                                    Select your preferred language filter and click &quot;Load Trending Movies&quot; to browse titles.
                                 </p>
                             </div>
                         )
@@ -790,7 +802,7 @@ export default function AdminAddMoviePanel() {
 
             {/* TAB 3: TMDB Upcoming Movies Explorer */}
             {activeTab === "upcoming" && (
-                <div className="space-y-6">
+                <div className="admin-tab-in space-y-6">
                     {/* Controls Bar for Upcoming Movies */}
                     <div
                         style={{
@@ -1018,7 +1030,7 @@ export default function AdminAddMoviePanel() {
                                     Ready to Fetch Upcoming Movies
                                 </h3>
                                 <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-semibold m-0 max-w-md mx-auto">
-                                    Select Hollywood (EN) or Bollywood (HI) and click "Fetch Upcoming Movies" to browse unreleased upcoming releases.
+                                    Select Hollywood (EN) or Bollywood (HI) and click &quot;Fetch Upcoming Movies&quot; to browse unreleased upcoming releases.
                                 </p>
                             </div>
                         )
@@ -1034,7 +1046,7 @@ export default function AdminAddMoviePanel() {
                         border: "1px solid var(--admin-border)",
                         borderRadius: 20,
                     }}
-                    className="p-6 shadow-lg space-y-5"
+                    className="admin-tab-in p-6 shadow-lg space-y-5"
                 >
                     <div className="flex items-center gap-3">
                         <UploadCloud className="text-indigo-500 dark:text-indigo-400" size={24} />
@@ -1044,6 +1056,7 @@ export default function AdminAddMoviePanel() {
                             </h3>
                             <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-semibold m-0">
                                 Paste a custom movie JSON object or array of movie objects to push directly into database.
+                                &quot;trailerUrl&quot; is optional and must be a YouTube video link.
                             </p>
                         </div>
                     </div>

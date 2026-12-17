@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 type FilterOption = {
   label: string;
@@ -30,15 +31,19 @@ type AdminFilterModalProps = {
 };
 
 export default function AdminFilterModal({ title, subtitle, sections, search, onClear, onClose }: AdminFilterModalProps) {
+  useEscapeKey(true, onClose);
   const activeCount = sections.filter((section) => section.value).length + (search?.value.trim() ? 1 : 0);
 
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-slate-900/50 p-4 backdrop-blur-md" onClick={onClose}>
+    <div className="admin-modal-backdrop fixed inset-0 z-[70] grid place-items-center bg-slate-900/50 p-4 backdrop-blur-md" onClick={onClose}>
       <div
-        className="flex max-h-[min(82vh,680px)] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_28px_80px_rgba(15,23,42,.24)]"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="admin-modal flex max-h-[min(82vh,680px)] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_28px_80px_rgba(15,23,42,.24)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="admin-modal-header flex items-start justify-between gap-4 px-5 py-4 text-white">
+        <div className="admin-modal-head flex items-start justify-between gap-4 px-5 py-4 text-white">
           <div>
             <p className="m-0 text-[17px] font-black leading-tight text-white">{title}</p>
             <p className="mt-1 max-w-[420px] text-xs font-semibold leading-relaxed text-slate-300">{subtitle}</p>
@@ -93,7 +98,7 @@ export default function AdminFilterModal({ title, subtitle, sections, search, on
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 admin-modal-foot border-t border-slate-100 px-5 py-4">
           <span className="text-[11px] font-extrabold text-slate-500">
             {activeCount ? `${activeCount} active filter${activeCount > 1 ? "s" : ""}` : "Showing all records"}
           </span>
@@ -106,7 +111,7 @@ export default function AdminFilterModal({ title, subtitle, sections, search, on
             </button>
             <button
               onClick={onClose}
-              className="rounded-xl bg-slate-950 px-3.5 py-2 text-[11px] font-black text-white shadow-sm transition hover:bg-slate-800"
+              className="rounded-xl bg-indigo-600 px-3.5 py-2 text-[11px] font-black text-white shadow-sm transition hover:bg-indigo-700"
             >
               Done
             </button>

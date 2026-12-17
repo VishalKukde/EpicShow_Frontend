@@ -10,7 +10,7 @@ type ThemeState = {
   activeUserId: string | null;
   lastUserId: string | null;
   userThemes: Record<string, ThemeMode>;
-  initializeForUser: (userId: string | null) => void;
+  initializeForUser: (userId: string | null, fallback?: ThemeMode) => void;
   setTheme: (mode: ThemeMode) => void;
   setThemeForUser: (userId: string | null, mode: ThemeMode) => void;
   toggleTheme: () => void;
@@ -18,49 +18,23 @@ type ThemeState = {
 
 const guestKey = "guest";
 
-const getInitialThemeMode = (): ThemeMode => {
-  if (typeof window === "undefined") return "light";
-  try {
-    const raw = localStorage.getItem("user-theme-preferences-v1");
-    if (!raw) return "light";
-    const parsed = JSON.parse(raw) as {
-      state?: {
-        userThemes?: Record<string, ThemeMode>;
-        mode?: ThemeMode;
-        lastUserId?: string | null;
-      };
-    };
-
-    const storedMode = parsed?.state?.mode;
-    if (storedMode === "dark" || storedMode === "light") {
-      return storedMode;
-    }
-    const userThemes = parsed?.state?.userThemes || {};
-    const lastUserId = parsed?.state?.lastUserId;
-    if (lastUserId && userThemes[lastUserId]) {
-      return userThemes[lastUserId];
-    }
-    return userThemes[guestKey] || "light";
-  } catch {
-    return "light";
-  }
-};
-
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set, get) => ({
-      mode: getInitialThemeMode(),
+      // Always light at first. React hydrates with this initial state, matching
+      // the server, then re-renders with the saved choice restored by persist.
+      mode: "light",
       activeUserId: null,
       lastUserId: null,
       userThemes: {},
 
-      initializeForUser: (userId) => {
-        const key = userId || guestKey;
-        const saved = get().userThemes[key];
+      // Guests are always light. A signed-in user gets the choice saved in this
+      // browser, or `fallback` (their account preference) if there is none.
+      initializeForUser: (userId, fallback = "light") => {
         set({
           activeUserId: userId,
           lastUserId: userId ?? get().lastUserId,
-          mode: saved || get().mode,
+          mode: userId ? get().userThemes[userId] || fallback : "light",
         });
       },
 

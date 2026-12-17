@@ -11,13 +11,11 @@ import { usePaymentStore } from "@/store/paymentStore";
 import { useSportBookingStore } from "@/store/sportBookingStore";
 import { useThemeStore } from "@/store/themeStore";
 
-import { isAccountSuspendedOrDeactivated } from "@/lib/userStatusStore";
-
 interface AuthContextType {
   user: User | null;
   accessToken: string | null;
   loading: boolean;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, referralCode?: string) => Promise<void>;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   adminLogin: (email: string, password: string, token: string) => Promise<string>;
   logout: () => Promise<void>;
@@ -75,11 +73,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const setSession = (nextUser: User, token: string) => {
       if (cancelled) return;
 
-      if (
-        nextUser.status === "Suspended" ||
-        nextUser.status === "Deactivated" ||
-        isAccountSuspendedOrDeactivated(nextUser.email || "")
-      ) {
+      if (nextUser.status === "Suspended" || nextUser.status === "Deactivated") {
         clearSession();
         return;
       }
@@ -167,28 +161,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  async function register(name: string, email: string, password: string) {
+  async function register(name: string, email: string, password: string, referralCode?: string) {
     await apiFetch("/auth/register", {
       method: "POST",
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, referralCode }),
     });
   }
 
   async function login(email: string, password: string, rememberMe = false) {
-    if (isAccountSuspendedOrDeactivated(email)) {
-      throw new Error("Your account is suspended");
-    }
-
     const data: AuthResponse = await apiFetch("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password, rememberMe }),
     });
 
-    if (
-      data.user?.status === "Suspended" ||
-      data.user?.status === "Deactivated" ||
-      isAccountSuspendedOrDeactivated(data.user?.email || email)
-    ) {
+    if (data.user?.status === "Suspended" || data.user?.status === "Deactivated") {
       throw new Error("Your account is suspended");
     }
 
@@ -223,7 +209,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // If network/API fails, still clear local session to avoid stale state bugs.
     } finally {
-      const currentMode = useThemeStore.getState().mode;
       markGuest();
       setUser(null);
       setAccessToken(null);
@@ -235,7 +220,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       useSportBookingStore.getState().resetBooking();
       usePaymentStore.getState().resetPayment();
       useThemeStore.getState().initializeForUser(null);
-      useThemeStore.getState().setTheme(currentMode);
     }
   }
 

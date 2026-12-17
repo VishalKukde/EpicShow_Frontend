@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback,useEffect,useMemo,useState } from "react";
-import { X,Search,Filter,RefreshCw,DollarSign,Clock,AlertCircle,RotateCcw } from "lucide-react";
+import { X, Search, Filter, AlertCircle, RotateCcw } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import AdminFilterModal from "../../shared/AdminFilterModal";
+import StatStrip from "../../shared/StatStrip";
 import {
     Detail,
     Metric,
-    ModernRefundKpiCard,
     SeatPanel,
     Section,
     cellStyle,
@@ -98,39 +98,13 @@ export default function AdminRefundsTable() {
     };
 
     return (
-        <section style={{ display: "grid", gap: 16, paddingBottom: 32 }} className="select-none">
-            {/* Top Summary Badge */}
-            <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-black text-amber-600 dark:text-amber-400 backdrop-blur-md">
-                    <Clock size={13} strokeWidth={2.5} />
-                    <span>Pending Refund Queue: {formatInteger(stats?.totalOrders || filteredRows.length || 0)}</span>
-                </div>
-            </div>
-
-            {/* KPI Cards Grid */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-                <ModernRefundKpiCard
-                    label="Refundable Bookings"
-                    value={formatInteger(stats?.totalOrders || 0)}
-                    sublabel="Cancelled bookings awaiting refund"
-                    accent="#6366F1"
-                    icon={<RefreshCw size={16} />}
-                />
-                <ModernRefundKpiCard
-                    label="Refundable Amount"
-                    value={formatDecimalCurrency(stats?.totalRevenue || 0)}
-                    sublabel="Total capital pending disbursement"
-                    accent="#EF4444"
-                    icon={<DollarSign size={16} />}
-                />
-                <ModernRefundKpiCard
-                    label="Pending Queue Items"
-                    value={formatInteger(stats?.refundInitiatedOrders || stats?.totalOrders || 0)}
-                    sublabel="High priority action items"
-                    accent="#F59E0B"
-                    icon={<Clock size={16} />}
-                />
-            </div>
+        <section style={{ display: "grid", gap: 12, paddingBottom: 16 }} className="select-none">
+            <StatStrip
+                items={[
+                    { label: "Waiting for approval", value: formatInteger(stats?.totalOrders || 0), color: "#F59E0B" },
+                    { label: "Amount to refund", value: formatDecimalCurrency(stats?.totalRevenue || 0), color: "#EF4444" },
+                ]}
+            />
 
             {/* Refunds Table Container */}
             <div
@@ -147,23 +121,16 @@ export default function AdminRefundsTable() {
                 {/* Table Controls Header */}
                 <div
                     style={{
-                        padding: "16px 20px",
+                        padding: "12px 16px",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-between",
+                        justifyContent: "flex-end",
                         gap: 12,
                         borderBottom: "1px solid var(--admin-border)",
                         background: "var(--admin-soft)",
                         flexWrap: "wrap",
                     }}
                 >
-                    <div>
-                        <p style={{ margin: 0, color: "var(--admin-text)", fontSize: 15, fontWeight: 800 }}>Refund Execution Queue</p>
-                        <p style={{ margin: "3px 0 0", color: "var(--admin-text-secondary)", fontSize: 12, fontWeight: 500 }}>
-                            Review cancelled bookings eligible for instant refund settlement.
-                        </p>
-                    </div>
-
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         {/* Search Input */}
                         <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
@@ -192,7 +159,7 @@ export default function AdminRefundsTable() {
                             onClick={() => setFiltersOpen(true)}
                             style={{
                                 border: "none",
-                                background: "#6366F1",
+                                background: "var(--admin-button)",
                                 color: "#FFFFFF",
                                 borderRadius: 10,
                                 padding: "8px 16px",
@@ -215,7 +182,7 @@ export default function AdminRefundsTable() {
                 {error && <div style={{ padding: "12px 18px", color: "#EF4444", background: "rgba(239, 68, 68, 0.12)", borderBottom: "1px solid rgba(239, 68, 68, 0.25)", fontSize: 13, fontWeight: 800 }}>{error}</div>}
 
                 {/* Scrollable Table Content Body */}
-                <div style={{ maxHeight: 400, overflowY: "auto", position: "relative" }}>
+                <div style={{ maxHeight: "max(280px, calc(100vh - 350px))", overflowY: "auto", position: "relative" }}>
                     <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, tableLayout: "auto" }}>
                         <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
                             <tr style={{ background: "var(--admin-surface)", backdropFilter: "blur(8px)" }}>
@@ -286,7 +253,7 @@ export default function AdminRefundsTable() {
                                                 onClick={() => setSelectedRow(row)}
                                                 style={{
                                                     border: "none",
-                                                    background: "#6366F1",
+                                                    background: "var(--admin-button)",
                                                     color: "#FFFFFF",
                                                     borderRadius: 8,
                                                     padding: "7px 14px",
@@ -319,14 +286,14 @@ export default function AdminRefundsTable() {
 
             {/* Refund Inspection & Execution Modal */}
             {selectedRow && (
-                <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none" onClick={() => setSelectedRow(null)}>
+                <div className="admin-modal-backdrop fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none" onClick={() => setSelectedRow(null)}>
                     <div
-                        className="flex max-h-[min(85vh,700px)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none"
+                        className="admin-modal flex max-h-[min(85vh,700px)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none"
                         onClick={(event) => event.stopPropagation()}
                     >
                         {/* Header */}
                         <div
-                            className="shrink-0 flex items-start justify-between gap-4 px-6 py-4 text-white border-b border-slate-700/40 bg-slate-900"
+                            className="admin-modal-head shrink-0 flex items-start justify-between gap-4 px-6 py-4 text-white border-b border-slate-700/40 bg-slate-900"
                         >
                             <div>
                                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-200 backdrop-blur-md">
@@ -385,7 +352,7 @@ export default function AdminRefundsTable() {
                         </div>
 
                         {/* Footer Execution Action Bar */}
-                        <div className="shrink-0 flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+                        <div className="admin-modal-foot shrink-0 flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
                             <span className="text-[11px] font-bold text-slate-400">
                                 Action will immediately update wallet balance & refund status.
                             </span>

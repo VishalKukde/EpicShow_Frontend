@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect,useState } from "react";
+import SlideGroup from "../shared/SlideGroup";
 import { apiFetch } from "@/lib/api";
 import {
 Train,
@@ -192,7 +193,7 @@ export default function AdminAddTrainPanel() {
                 className="flex flex-wrap items-center justify-between gap-4 p-5 shadow-xs"
             >
                 <div className="flex items-center gap-3">
-                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-sky-600 text-white shadow-lg shadow-sky-600/30">
+                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
                         <Train size={26} />
                     </div>
                     <div>
@@ -200,7 +201,7 @@ export default function AdminAddTrainPanel() {
                             <h2 style={{ color: "var(--admin-text)" }} className="text-lg font-black m-0">
                                 Transit & Train Routes Catalog
                             </h2>
-                            <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-black text-sky-400 uppercase tracking-wider">
+                            <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-black text-indigo-400 uppercase tracking-wider">
                                 Live Database
                             </span>
                         </div>
@@ -211,14 +212,15 @@ export default function AdminAddTrainPanel() {
                 </div>
 
                 {/* Tab Switcher */}
-                <div
+                <SlideGroup
                     style={{ background: "var(--admin-soft)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
                     className="p-1 flex items-center gap-1"
                 >
                     <button
+                        data-active={activeTab === "database"}
                         onClick={() => setActiveTab("database")}
                         className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "database"
-                            ? "bg-sky-600 text-white shadow-md shadow-sky-600/30"
+                            ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                             : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
                             }`}
                     >
@@ -227,16 +229,17 @@ export default function AdminAddTrainPanel() {
                     </button>
 
                     <button
+                        data-active={activeTab === "create"}
                         onClick={() => setActiveTab("create")}
                         className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "create"
-                            ? "bg-sky-600 text-white shadow-md shadow-sky-600/30"
+                            ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                             : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
                             }`}
                     >
                         <PlusCircle size={15} />
                         <span>Add Train Route</span>
                     </button>
-                </div>
+                </SlideGroup>
             </div>
 
             {/* Success and Error Banners */}
@@ -265,6 +268,7 @@ export default function AdminAddTrainPanel() {
             )}
 
             {activeTab === "database" && (
+                <div className="admin-tab-in">
                 <div className="space-y-6">
                     {/* Status Bar */}
                     <div
@@ -282,7 +286,7 @@ export default function AdminAddTrainPanel() {
                             type="button"
                             onClick={loadTrains}
                             disabled={status === "loading"}
-                            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-sky-400 transition hover:bg-sky-500/10"
+                            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-indigo-400 transition hover:bg-indigo-500/10"
                         >
                             {status === "loading" ? <Loader2 size={14} className="animate-spin" /> : <Database size={14} />}
                             <span>Refresh Catalog</span>
@@ -295,7 +299,7 @@ export default function AdminAddTrainPanel() {
                             style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                             className="p-12 text-center"
                         >
-                            <Loader2 className="mx-auto text-sky-500 animate-spin dark:text-sky-400" size={32} />
+                            <Loader2 className="mx-auto text-indigo-500 animate-spin dark:text-indigo-400" size={32} />
                             <p style={{ color: "var(--admin-text-secondary)" }} className="mt-3 text-xs font-bold">
                                 Fetching train routes from database...
                             </p>
@@ -314,12 +318,12 @@ export default function AdminAddTrainPanel() {
                                             border: "1px solid var(--admin-border)",
                                             borderRadius: 20,
                                         }}
-                                        className="p-5 shadow-lg flex flex-col justify-between space-y-4 hover:border-sky-500/40 transition"
+                                        className="p-5 shadow-lg flex flex-col justify-between space-y-4 hover:border-indigo-500/40 transition"
                                     >
                                         <div className="space-y-3">
                                             {/* Badge */}
                                             <div className="flex items-center justify-between">
-                                                <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2.5 py-0.5 text-[10px] font-black text-sky-600 dark:text-sky-400 uppercase">
+                                                <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase">
                                                     #{item.trainNumber}
                                                 </span>
                                                 <span style={{ color: "var(--admin-text-muted)" }} className="text-[11px] font-mono font-bold">
@@ -342,11 +346,11 @@ export default function AdminAddTrainPanel() {
                                             >
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span>From: {item.fromStation}</span>
-                                                    <span className="font-bold text-sky-600 dark:text-sky-400">{item.departureTime}</span>
+                                                    <span className="font-bold text-indigo-600 dark:text-indigo-400">{item.departureTime}</span>
                                                 </div>
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span>To: {item.toStation}</span>
-                                                    <span className="font-bold text-sky-600 dark:text-sky-400">{item.arrivalTime}</span>
+                                                    <span className="font-bold text-indigo-600 dark:text-indigo-400">{item.arrivalTime}</span>
                                                 </div>
                                             </div>
 
@@ -373,19 +377,21 @@ export default function AdminAddTrainPanel() {
                             style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
                             className="p-12 text-center space-y-3"
                         >
-                            <Train className="mx-auto text-sky-500 dark:text-sky-400" size={32} />
+                            <Train className="mx-auto text-indigo-500 dark:text-indigo-400" size={32} />
                             <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                 No Train Routes in Database
                             </h3>
                             <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-semibold m-0">
-                                Click "Add Train Route" above to insert routes into MongoDB.
+                                Click &quot;Add Train Route&quot; above to insert routes into MongoDB.
                             </p>
                         </div>
                     )}
                 </div>
+                </div>
             )}
 
             {activeTab === "create" && (
+                <div className="admin-tab-in">
                 <div className="space-y-5">
                     {/* Creation Mode Selector */}
                     <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -393,7 +399,7 @@ export default function AdminAddTrainPanel() {
                             type="button"
                             onClick={() => setCreateMode("form")}
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${createMode === "form"
-                                ? "bg-sky-600 text-white shadow-md shadow-sky-600/30"
+                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                                 : "text-slate-400 hover:text-slate-200"
                                 }`}
                         >
@@ -403,7 +409,7 @@ export default function AdminAddTrainPanel() {
                             type="button"
                             onClick={() => setCreateMode("json")}
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${createMode === "json"
-                                ? "bg-sky-600 text-white shadow-md shadow-sky-600/30"
+                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                                 : "text-slate-400 hover:text-slate-200"
                                 }`}
                         >
@@ -421,7 +427,7 @@ export default function AdminAddTrainPanel() {
                             className="p-6 shadow-lg space-y-5"
                         >
                             <div className="flex items-center gap-3">
-                                <Sparkles className="text-sky-500 dark:text-sky-400" size={24} />
+                                <Sparkles className="text-indigo-500 dark:text-indigo-400" size={24} />
                                 <div>
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         Create New Train Route (UI Form)
@@ -449,7 +455,7 @@ export default function AdminAddTrainPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-sky-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -468,7 +474,7 @@ export default function AdminAddTrainPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-sky-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -487,7 +493,7 @@ export default function AdminAddTrainPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-sky-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -506,7 +512,7 @@ export default function AdminAddTrainPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-sky-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -525,7 +531,7 @@ export default function AdminAddTrainPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-sky-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -544,7 +550,7 @@ export default function AdminAddTrainPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-sky-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -563,7 +569,7 @@ export default function AdminAddTrainPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-sky-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -587,7 +593,7 @@ export default function AdminAddTrainPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-sky-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
                                 </div>
@@ -603,7 +609,7 @@ export default function AdminAddTrainPanel() {
                                     <button
                                         type="submit"
                                         disabled={createStatus === "saving"}
-                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-sky-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-sky-600/30 transition hover:bg-sky-700 active:scale-95 disabled:opacity-50"
+                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 disabled:opacity-50"
                                     >
                                         {createStatus === "saving" ? (
                                             <Loader2 size={16} className="animate-spin" />
@@ -625,7 +631,7 @@ export default function AdminAddTrainPanel() {
                             className="p-6 shadow-lg space-y-5"
                         >
                             <div className="flex items-center gap-3">
-                                <UploadCloud className="text-sky-500 dark:text-sky-400" size={24} />
+                                <UploadCloud className="text-indigo-500 dark:text-indigo-400" size={24} />
                                 <div>
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         Insert Train Route JSON Payload
@@ -650,7 +656,7 @@ export default function AdminAddTrainPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-2xl p-4 text-xs font-mono outline-none focus:border-sky-500 leading-relaxed resize-none"
+                                        className="w-full rounded-2xl p-4 text-xs font-mono outline-none focus:border-indigo-500 leading-relaxed resize-none"
                                     />
                                 </div>
 
@@ -676,7 +682,7 @@ export default function AdminAddTrainPanel() {
                                     <button
                                         type="submit"
                                         disabled={jsonStatus === "saving"}
-                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-sky-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-sky-600/30 transition hover:bg-sky-700 active:scale-95 disabled:opacity-50"
+                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 disabled:opacity-50"
                                     >
                                         <UploadCloud size={16} />
                                         <span>{jsonStatus === "saving" ? "Inserting Route..." : "Insert Route to Database"}</span>
@@ -685,6 +691,7 @@ export default function AdminAddTrainPanel() {
                             </form>
                         </div>
                     )}
+                </div>
                 </div>
             )}
 

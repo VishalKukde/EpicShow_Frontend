@@ -24,6 +24,7 @@ import { BOOKING_STATUS, SHOW_TYPE } from "@/constants/Constants";
 import type { Booking } from "@/types/Booking";
 import type { Payment } from "@/types/Payment";
 import CloseButton from "../CloseButton";
+import TicketQr from "@/components/TicketQr";
 import TicketFooter from "./TicketFooter";
 import styles from "./ticketModal.module.css";
 
@@ -141,6 +142,7 @@ export default function TicketModalView({
       : booking.cinemaId || "—";
   const venueLabel = isTrain ? "Route" : isMovie ? "Cinema" : "Venue";
   const timeLabel = isTrain ? "Departure" : isMovie ? "Show time" : "Start time";
+  const seatLabel = booking.tickets?.length ? "Ticket codes" : "Seats";
   const kicker = KICKER[type ?? ""] ?? (isTrain ? "Train ticket" : isMovie ? "Movie ticket" : "Ticket");
 
   const seats = booking.seatIds ?? [];
@@ -155,7 +157,7 @@ export default function TicketModalView({
         {/* ── Stub ─────────────────────────────── */}
         <aside className={styles.stub}>
           {show.imageUrl && (
-            <Image src={show.imageUrl} alt="" fill sizes="320px" className={styles.stubImg} priority />
+            <Image src={show.imageUrl} alt="" fill sizes="320px" unoptimized={/^https?:/i.test(show.imageUrl)} className={styles.stubImg} priority />
           )}
           <span className={styles.stubShade} />
 
@@ -163,6 +165,10 @@ export default function TicketModalView({
             <Chip tone={STATUS_TONE[status.toLowerCase()] ?? "tone-expired"}>{statusLabel}</Chip>
             <span className={styles.stubKicker}>{kicker}</span>
           </div>
+
+          {!["pending", "failed", "cancelled", "refunded"].includes(status) && !refundActive && (
+            <TicketQr bookingId={id} className={styles.stubQr} />
+          )}
 
           <div className={styles.stubBottom}>
             <h2 className={styles.stubTitle}>{show.name}</h2>
@@ -227,7 +233,10 @@ export default function TicketModalView({
                   <Row icon={CalendarDays} label="Date" value={formatDate(booking.date) ?? booking.date} />
                   <Row icon={Clock3} label={timeLabel} value={booking.slot} />
                   <Row icon={MapPin} label={venueLabel} value={venue} />
-                  <Row icon={Armchair} label="Seats" value={seats.length ? seats.join(", ") : "—"} />
+                  {booking.tickets?.length ? (
+                    <Row icon={Ticket} label="Tickets" value={booking.tickets.map((line) => `${line.quantity} × ${line.name}`).join(", ")} />
+                  ) : null}
+                  <Row icon={Armchair} label={seatLabel} value={seats.length ? seats.join(", ") : "—"} />
                   <Row icon={CalendarDays} label="Booked on" value={formatDate(booking.createdAt) ?? "—"} />
                   <Row icon={BadgeCheck} label="Status" value={<Chip tone={STATUS_TONE[status.toLowerCase()] ?? "tone-expired"}>{statusLabel}</Chip>} />
                 </>
@@ -297,6 +306,18 @@ export default function TicketModalView({
               seatIds={booking.seatIds}
               amount={booking.amount}
               posterUrl={show.imageUrl}
+              pdfRows={[
+                [isTrain ? "Train" : "Show", show.name],
+                ["PNR", isTrain ? booking.pnr : undefined],
+                [venueLabel, venue],
+                ["Date", formatDate(booking.date) ?? booking.date],
+                [timeLabel, booking.slot],
+                ["Seats", seats.join(", ")],
+                ["Status", statusLabel],
+                ["Amount", typeof booking.amount === "number" ? `Rs ${booking.amount.toFixed(2)}` : undefined],
+                ["Booking ID", id],
+                ["Payment ID", payment?.paymentId],
+              ]}
             />
           </div>
         </div>

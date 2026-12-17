@@ -22,6 +22,7 @@ export interface User {
   preferences: {
     darkMode: boolean;
     notifications: boolean;
+    bookingReminders?: boolean;
 
     seat?: {
       movieSeat: MovieSeatPreference;
@@ -52,3 +53,5 @@ export interface AuthResponse {
   accessToken: string;
   user: User;
 }
+
+export type UserAccountStatus = "Active" | "Suspended" | "Deactivated";

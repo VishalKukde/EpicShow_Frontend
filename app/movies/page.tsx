@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import PageTransition from "../components/PageTransition";
-import CategoryHero from "../components/CategoryHero";
+import MoviesHero, { isMoviesHeroStyle } from "./components/MoviesHero";
+import { useSectionStore } from "@/store/sectionStore";
 import TicketGrid from "../components/TicketGrid";
 import { Clock, Film, Filter, Sparkles } from "lucide-react";
 import { Movie } from "@/types/Movie";
@@ -89,20 +90,35 @@ export default function MoviesPage() {
 
     const activeFilterCount = selectedGenres.length;
 
+    const sectionsLoaded = useSectionStore((st) => st.loaded);
+    const heroSetting = useSectionStore((st) => st.sections.movies.heroStyle);
+    const heroStyle = isMoviesHeroStyle(heroSetting) ? heroSetting : "classic";
+    const heroStats = useMemo(() => {
+        const nowTime = Date.now();
+        const upcoming = movies.filter((m) => m.releaseDate && new Date(m.releaseDate).getTime() > nowTime).length;
+        return [
+            { label: "Now showing", value: movies.length - upcoming },
+            { label: "Coming soon", value: upcoming },
+            { label: "Genres", value: availableGenres.length },
+        ];
+    }, [movies, availableGenres]);
+
     const toggleGenre = (genre: string) => {
         setSelectedGenres((prev) =>
             prev.includes(genre) ? prev.filter((g) => g !== genre) : [...prev, genre]
         );
     };
 
+    // Wait for the admin-chosen hero so the page does not jump when it arrives.
+    if (!sectionsLoaded) {
+        return <div className="bg-background min-h-screen" aria-busy="true" />;
+    }
+
     return (
         <PageTransition>
             <div className="bg-background min-h-screen select-none pb-12">
                 {/* 🎬 HERO */}
-                <CategoryHero
-                    title="Movies"
-                    subtitle="Now showing & upcoming releases in theatres near you"
-                />
+                <MoviesHero style={heroStyle} stats={heroStats} loading={loading} />
 
                 {!sectionBooking.enabled && (
                     <div className="max-w-7xl mx-auto px-5 mb-6">

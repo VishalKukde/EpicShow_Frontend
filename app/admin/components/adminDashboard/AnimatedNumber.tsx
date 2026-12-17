@@ -27,11 +27,6 @@ export default function AnimatedNumber({
         const startValue = prevValueRef.current;
         const targetValue = value;
 
-        if (startValue === targetValue) {
-            setDisplayValue(targetValue);
-            return;
-        }
-
         const startTime = performance.now();
 
         const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);

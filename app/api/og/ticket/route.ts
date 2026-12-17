@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { ImageResponse } from "next/og";
 import OgTicketPoster from "./OgTicketPoster";
+import { sanitizeImageUrl } from "@/lib/ogImage";
 
 export const runtime = "edge";
 export const preferredRegion = "auto";
@@ -25,22 +26,6 @@ function sanitizeText(
   }
 
   return `${selected.slice(0, maxLength - 1).trim()}...`;
-}
-
-function sanitizeImageUrl(value: string | null, origin: string) {
-  if (!value) {
-    return null;
-  }
-
-  try {
-    const url = new URL(value, origin);
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
-      return null;
-    }
-    return url.toString();
-  } catch {
-    return null;
-  }
 }
 
 async function fetchMovieById(id: string): Promise<MoviePayload | null> {

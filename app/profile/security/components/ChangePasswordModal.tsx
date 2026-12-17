@@ -89,6 +89,9 @@ export default function ChangePasswordModal({
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Change password"
         className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >

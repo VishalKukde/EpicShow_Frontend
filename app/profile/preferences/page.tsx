@@ -85,7 +85,8 @@ export default function PreferencesPage() {
   };
 
   const [language, setLanguage] = useState<Language>("english");
-  const [bookingReminders, setBookingReminders] = useState(true);
+  // On unless the user has turned it off.
+  const bookingReminders = user?.preferences?.bookingReminders ?? true;
   const [emailUpdates, setEmailUpdates] = useState(true);
   const [offerAlerts, setOfferAlerts] = useState(false);
   const [seatPreferences, setSeatPreferences] = useState<SeatPreferences>(() => ({
@@ -97,6 +98,26 @@ export default function PreferencesPage() {
   const [defaultTicketCount, setDefaultTicketCount] = useState(2);
   const [autoSelectSeats, setAutoSelectSeats] = useState(true);
   const [instantConfirmOnly, setInstantConfirmOnly] = useState(false);
+  const handleToggleBookingReminders = async () => {
+    if (!user) return;
+    const previous = user.preferences;
+    updateUser({ preferences: { ...previous, bookingReminders: !bookingReminders } });
+
+    try {
+      const res = await apiFetch("/profile/update-profile", {
+        method: "PUT",
+        body: JSON.stringify({ preferences: { bookingReminders: !bookingReminders } }),
+      });
+      if (res?.user?.preferences) {
+        updateUser({ preferences: res.user.preferences });
+      }
+      toast.success(bookingReminders ? "Show reminders turned off." : "Show reminders turned on.");
+    } catch (err) {
+      updateUser({ preferences: previous });
+      toast.error(err instanceof Error ? err.message : "Failed to update reminders");
+    }
+  };
+
   const [preferredPaymentMethod, setPreferredPaymentMethod] = useState<PaymentMethod>(() =>
     resolvePreferredPaymentMethod(user, 0)
   );
@@ -223,7 +244,7 @@ export default function PreferencesPage() {
             bookingReminders={bookingReminders}
             emailUpdates={emailUpdates}
             offerAlerts={offerAlerts}
-            onToggleBookingReminders={() => setBookingReminders((v) => !v)}
+            onToggleBookingReminders={handleToggleBookingReminders}
             onToggleEmailUpdates={() => setEmailUpdates((v) => !v)}
             onToggleOfferAlerts={() => setOfferAlerts((v) => !v)}
           />

@@ -207,15 +207,29 @@ function SubscriptionPaymentContent() {
           setIsProcessing(true);
           setProcessingMessage("Verifying your Pro subscription...");
 
-          await apiFetch("/subscription/checkout/verify", {
-            method: "POST",
-            body: JSON.stringify({
-              checkoutId: orderData.checkoutId,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            }),
-          });
+          try {
+            await apiFetch("/subscription/checkout/verify", {
+              method: "POST",
+              body: JSON.stringify({
+                checkoutId: orderData.checkoutId,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+          } catch (verifyError) {
+            setIsProcessing(false);
+            setError(verifyError instanceof Error ? verifyError.message : "Unable to verify payment");
+            // The amount may have been returned to the wallet instead.
+            try {
+              const profile = await apiFetch("/profile/me", { notifyOnError: false });
+              updateUser({ walletBalance: profile.user.walletBalance });
+              await fetch("/api/wallet/transactions/revalidate", { method: "POST" });
+            } catch (refreshErr) {
+              console.error("Failed to refresh wallet balance", refreshErr);
+            }
+            return;
+          }
 
           updateUser({ membership: "pro" });
           await markLastUsedPaymentMethod();

@@ -1,0 +1,16 @@
+.input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--explore-input-bg);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.input:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}

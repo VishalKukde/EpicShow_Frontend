@@ -5,8 +5,15 @@ import { useThemeStore } from "@/store/themeStore";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function ReviewSeatTimer() {
-  const expireAt = useBookingStore(state => state.expireAt);
+type ReviewSeatTimerProps = {
+  // Pass both for a booking held in another store; defaults to the movie booking.
+  expireAt?: string | null;
+  onExpire?: () => void;
+};
+
+export default function ReviewSeatTimer({ expireAt: bookingExpireAt, onExpire }: ReviewSeatTimerProps) {
+  const movieExpireAt = useBookingStore(state => state.expireAt);
+  const expireAt = bookingExpireAt === undefined ? movieExpireAt : bookingExpireAt;
   const [timeLeft, setTimeLeft] = useState(0);
   const router = useRouter();
   const mode = useThemeStore((s) => s.mode);
@@ -20,8 +27,12 @@ export default function ReviewSeatTimer() {
 
       if (diff <= 0 && !expiredRef.current) {
         expiredRef.current = true;
-        useBookingStore.getState().resetBooking();
-        router.push("/movies");
+        if (onExpire) {
+          onExpire();
+        } else {
+          useBookingStore.getState().resetBooking();
+          router.push("/movies");
+        }
         return;
       }
 
@@ -31,7 +42,7 @@ export default function ReviewSeatTimer() {
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
-  }, [expireAt, router]);
+  }, [expireAt, onExpire, router]);
 
   if (!expireAt) return null;
 

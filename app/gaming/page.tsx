@@ -9,6 +9,8 @@ import { CalendarClock, CheckCircle2, Filter, MapPin, Sparkles } from "lucide-re
 import { apiFetch } from "@/lib/api";
 import type { Gaming } from "@/types/Gaming";
 import GamingGrid from "./components/GamingGrid";
+import DateFilterSection from "../components/category/DateFilterSection";
+import { toLocalDateString } from "@/lib/localDate";
 import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 import { isEventCompleted } from "./data";
 import {
@@ -32,6 +34,7 @@ export default function GamingPage() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("UPCOMING");
   const [selectedCities, setSelectedCities] = useState<string[]>([]);
+  const [selectedDate, setSelectedDate] = useState("");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const router = useRouter();
 
@@ -68,11 +71,18 @@ export default function GamingPage() {
 
       if (selectedCities.length > 0 && !selectedCities.includes(item.city)) return false;
 
+      if (selectedDate) {
+        // A show that runs over several days matches each of them.
+        const start = toLocalDateString(new Date(item.startDateTime));
+        const end = item.endDateTime ? toLocalDateString(new Date(item.endDateTime)) : start;
+        if (selectedDate < start || selectedDate > end) return false;
+      }
+
       return true;
     });
-  }, [items, statusFilter, selectedCities]);
+  }, [items, statusFilter, selectedCities, selectedDate]);
 
-  const activeFilterCount = selectedCities.length;
+  const activeFilterCount = selectedCities.length + (selectedDate ? 1 : 0);
 
   const toggleCity = (city: string) => {
     setSelectedCities((prev) =>
@@ -122,7 +132,7 @@ export default function GamingPage() {
           </CategoryActionGroup>
 
           <CategoryFilterButton
-            label="City Filter"
+            label="Filters"
             count={activeFilterCount}
             icon={<Filter size={16} />}
             onClick={() => setIsFilterModalOpen(true)}
@@ -150,10 +160,13 @@ export default function GamingPage() {
         <CategoryFilterModal
           open={isFilterModalOpen}
           onClose={() => setIsFilterModalOpen(false)}
-          title="Filter by City"
+          title="Filter Events"
           icon={<MapPin className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />}
-          onReset={() => setSelectedCities([])}
-          resetLabel="Reset City"
+          onReset={() => {
+            setSelectedCities([]);
+            setSelectedDate("");
+          }}
+          resetLabel="Reset Filters"
           applyLabel={`Apply Filters (${filteredItems.length})`}
         >
           {availableCities.length > 0 ? (
@@ -181,6 +194,8 @@ export default function GamingPage() {
           ) : (
             <p className="text-xs text-gray-400 text-center py-4">No cities available to filter.</p>
           )}
+
+          <DateFilterSection value={selectedDate} onChange={setSelectedDate} />
         </CategoryFilterModal>
       </div>
     </PageTransition>

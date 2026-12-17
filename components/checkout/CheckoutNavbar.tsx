@@ -28,7 +28,7 @@ export default function CheckoutNavbar({
   return (
     <>
       <div
-        className={`fixed top-0 z-50 w-full border-b backdrop-blur-xl ${
+        className={`fixed inset-x-0 top-0 z-50 w-full border-b backdrop-blur-xl ${
           mode === "dark"
             ? "border-zinc-700/70 bg-zinc-950/70"
             : "border-white/40 bg-white/70"

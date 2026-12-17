@@ -25,7 +25,7 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardProps) {
     const today = useMemo(() => new Date(), []);
 
-    const [mode, setMode] = useState<CalendarFilterMode>("date");
+    const [mode, setMode] = useState<CalendarFilterMode>("month");
     const [selectedDate, setSelectedDate] = useState<Date>(today);
     const [currentMonthView, setCurrentMonthView] = useState<number>(today.getMonth());
     const [currentYearView, setCurrentYearView] = useState<number>(today.getFullYear());
@@ -269,7 +269,7 @@ export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardP
                                             height: 24,
                                             borderRadius: 6,
                                             border: "none",
-                                            background: isSelected ? "#6366F1" : isToday ? "rgba(99, 102, 241, 0.12)" : "transparent",
+                                            background: isSelected ? "var(--admin-button)" : isToday ? "rgba(99, 102, 241, 0.12)" : "transparent",
                                             color: isSelected ? "#FFF" : isToday ? "#6366F1" : "var(--admin-text)",
                                             fontSize: 10.5,
                                             fontWeight: isSelected || isToday ? 700 : 500,
@@ -303,7 +303,7 @@ export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardP
                                         padding: "8px 4px",
                                         borderRadius: 8,
                                         border: "none",
-                                        background: isSelected ? "#6366F1" : "var(--admin-soft)",
+                                        background: isSelected ? "var(--admin-button)" : "var(--admin-soft)",
                                         color: isSelected ? "#FFF" : "var(--admin-text)",
                                         fontSize: 11,
                                         fontWeight: isSelected ? 700 : 600,
@@ -334,7 +334,7 @@ export default function AdminCalendarCard({ onFilterChange }: AdminCalendarCardP
                                         padding: "12px 8px",
                                         borderRadius: 10,
                                         border: "none",
-                                        background: isSelected ? "#6366F1" : "var(--admin-soft)",
+                                        background: isSelected ? "var(--admin-button)" : "var(--admin-soft)",
                                         color: isSelected ? "#FFF" : "var(--admin-text)",
                                         fontSize: 12,
                                         fontWeight: isSelected ? 700 : 600,

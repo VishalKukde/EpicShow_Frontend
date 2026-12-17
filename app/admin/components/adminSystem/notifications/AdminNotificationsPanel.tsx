@@ -2,20 +2,18 @@
 
 import { useState, useEffect, useCallback } from "react";
 import {
-    Bell,
     Send,
-    Users,
     Smartphone,
-    Sparkles,
     CheckCircle2,
     Clock,
     Search,
     Radio,
-    AlertOctagon,
     Loader2,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
+import StatStrip from "../../shared/StatStrip";
+import UnderlineTabs from "../../shared/UnderlineTabs";
 
 export type BroadcastCampaign = {
     id: string;
@@ -65,6 +63,11 @@ function formatDispatchedDate(dateStr?: string): string {
     }
 }
 
+const TABS = [
+    { key: "compose", label: "New broadcast" },
+    { key: "history", label: "History" },
+] as const;
+
 export default function AdminNotificationsPanel() {
     const [campaigns, setCampaigns] = useState<BroadcastCampaign[]>([]);
     const [stats, setStats] = useState<BroadcastStats | null>(null);
@@ -72,18 +75,15 @@ export default function AdminNotificationsPanel() {
 
     const [search, setSearch] = useState("");
     const [channelFilter, setChannelFilter] = useState("all");
+    const [tab, setTab] = useState<"compose" | "history">("compose");
 
     // Broadcast Composer Form State
-    const [title, setTitle] = useState("🎉 Weekend Special Offer!");
-    const [body, setBody] = useState("Book any movie or train ticket today and get 15% instant discount using code EPIC15.");
+    const [title, setTitle] = useState("");
+    const [body, setBody] = useState("");
     const [targetSegment, setTargetSegment] = useState<AudienceSegment>("All Registered Users");
 
     const [dispatching, setDispatching] = useState(false);
     const [dispatchSuccess, setDispatchSuccess] = useState("");
-
-    // Site-wide Emergency Announcement Banner Switch
-    const [emergencyActive, setEmergencyActive] = useState(false);
-    const [emergencyText, setEmergencyText] = useState("⚠️ System Alert: Scheduled server maintenance tonight between 2:00 AM - 3:00 AM IST.");
 
     const loadCampaignsAndStats = useCallback(async () => {
         try {
@@ -183,117 +183,24 @@ export default function AdminNotificationsPanel() {
     };
 
     return (
-        <div className="space-y-6 pb-16 select-none">
-            {/* Top Banner */}
-            <div
-                style={{
-                    background: "var(--admin-surface)",
-                    border: "1px solid var(--admin-border)",
-                    borderRadius: 20,
-                }}
-                className="flex flex-wrap items-center justify-between gap-4 p-5 shadow-sm"
-            >
-                <div className="flex items-center gap-3">
-                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
-                        <Bell size={26} />
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h2 style={{ color: "var(--admin-text)" }} className="text-lg font-black m-0">
-                                Push Broadcast & Customer Alerts
-                            </h2>
-                            <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black text-emerald-500 uppercase tracking-wider">
-                                {loading
-                                    ? "Loading..."
-                                    : totalSubscribersCount >= 1000000
-                                    ? `${(totalSubscribersCount / 1000000).toFixed(2)}M Subscribers`
-                                    : `${totalSubscribersCount.toLocaleString("en-IN")} Subscribers`}
-                            </span>
-                        </div>
-                        <p style={{ color: "var(--admin-text-secondary)" }} className="mt-0.5 text-xs font-semibold m-0">
-                            Compose real-time mobile push notifications, segment audiences, and trigger emergency banners.
-                        </p>
-                    </div>
-                </div>
-            </div>
+        <div className="grid gap-3 pb-4 select-none">
+            <UnderlineTabs tabs={TABS} value={tab} onChange={setTab} />
 
-            {/* KPI Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div
-                    style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
-                    className="rounded-2xl p-4 shadow-sm"
-                >
-                    <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-xs font-bold uppercase tracking-wider">Total Subscribers</span>
-                        <Users size={18} className="text-indigo-500 dark:text-indigo-400" />
-                    </div>
-                    <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
-                        {loading
-                            ? "..."
-                            : totalSubscribersCount >= 1000000
-                            ? `${(totalSubscribersCount / 1000000).toFixed(2)}M`
-                            : totalSubscribersCount.toLocaleString("en-IN")}
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-emerald-500 m-0">Active registered users</p>
-                </div>
+            <StatStrip
+                items={[
+                    { label: "Subscribers", value: loading ? "–" : totalSubscribersCount.toLocaleString("en-IN") },
+                    { label: "Campaigns sent", value: loading ? "–" : String(stats?.totalCampaigns ?? campaigns.length), color: "#10B981" },
+                    { label: "Messages delivered", value: loading ? "–" : totalSent.toLocaleString("en-IN"), color: "#38BDF8" },
+                    { label: "Average open rate", value: loading ? "–" : (stats?.averageOpenRate ?? "0.0%"), color: "#F59E0B" },
+                ]}
+            />
 
-                <div
-                    style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
-                    className="rounded-2xl p-4 shadow-sm"
-                >
-                    <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-xs font-bold uppercase tracking-wider">Campaigns Sent</span>
-                        <Send size={18} className="text-emerald-500" />
-                    </div>
-                    <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
-                        {loading ? "..." : (stats?.totalCampaigns ?? campaigns.length)}
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-emerald-500 m-0">
-                        {totalSent.toLocaleString("en-IN")} messages delivered
-                    </p>
-                </div>
-
-                <div
-                    style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
-                    className="rounded-2xl p-4 shadow-sm"
-                >
-                    <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-xs font-bold uppercase tracking-wider">Average Open Rate</span>
-                        <Sparkles size={18} className="text-amber-500 dark:text-amber-400" />
-                    </div>
-                    <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
-                        {loading ? "..." : (stats?.averageOpenRate ?? "0.0%")}
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-amber-500 m-0 dark:text-amber-400">
-                        Across broadcast messages
-                    </p>
-                </div>
-
-                <div
-                    style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
-                    className="rounded-2xl p-4 shadow-sm"
-                >
-                    <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-xs font-bold uppercase tracking-wider">Site Banner Status</span>
-                        <AlertOctagon size={18} className={emergencyActive ? "text-rose-500 animate-pulse" : "text-slate-400"} />
-                    </div>
-                    <p style={{ color: "var(--admin-text)" }} className="mt-2 text-xl font-black m-0">
-                        {emergencyActive ? "Active Broadcast" : "Inactive"}
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-slate-400 m-0">Global alert header</p>
-                </div>
-            </div>
-
-            {/* Main Grid: Composer & Mobile Lockscreen Preview */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {tab === "compose" && (
+            <div className="admin-tab-in grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Campaign Composer */}
                 <div
-                    style={{
-                        background: "var(--admin-surface)",
-                        border: "1px solid var(--admin-border)",
-                        borderRadius: 20,
-                    }}
-                    className="lg:col-span-7 p-6 shadow-lg space-y-4"
+                    style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
+                    className="admin-lux-card lg:col-span-7 p-6 space-y-4"
                 >
                     <div className="flex items-center gap-2">
                         <Radio className="text-indigo-500 animate-pulse dark:text-indigo-400" size={20} />
@@ -398,7 +305,7 @@ export default function AdminNotificationsPanel() {
                         border: "1px solid var(--admin-border)",
                         borderRadius: 20,
                     }}
-                    className="lg:col-span-5 p-6 shadow-lg flex flex-col justify-between"
+                    className="admin-lux-card lg:col-span-5 p-6 flex flex-col justify-between"
                 >
                     <div>
                         <div className="flex items-center gap-2 mb-4">
@@ -446,56 +353,12 @@ export default function AdminNotificationsPanel() {
                 </div>
             </div>
 
-            {/* Emergency Announcement Banner Toggle */}
+            )}
+
+            {tab === "history" && (
             <div
-                style={{
-                    background: "var(--admin-surface)",
-                    border: "1px solid var(--admin-border)",
-                    borderRadius: 20,
-                }}
-                className="p-5 shadow-lg space-y-3"
-            >
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <AlertOctagon className={emergencyActive ? "text-rose-500" : "text-slate-400"} size={18} />
-                        <h3 style={{ color: "var(--admin-text)" }} className="text-base font-extrabold m-0">
-                            Site-Wide Emergency Announcement Banner
-                        </h3>
-                    </div>
-
-                    <label className="relative inline-flex items-center cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={emergencyActive}
-                            onChange={(e) => setEmergencyActive(e.target.checked)}
-                            className="sr-only peer"
-                        />
-                        <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
-                    </label>
-                </div>
-
-                <input
-                    type="text"
-                    value={emergencyText}
-                    onChange={(e) => setEmergencyText(e.target.value)}
-                    disabled={!emergencyActive}
-                    style={{
-                        background: "var(--admin-surface)",
-                        border: "1px solid var(--admin-border)",
-                        color: "var(--admin-text)",
-                    }}
-                    className="w-full rounded-xl px-3 py-2 text-xs font-semibold outline-none disabled:opacity-40"
-                />
-            </div>
-
-            {/* Broadcast Campaign History Table */}
-            <div
-                style={{
-                    background: "var(--admin-surface)",
-                    border: "1px solid var(--admin-border)",
-                    borderRadius: 20,
-                }}
-                className="shadow-lg overflow-hidden"
+                style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
+                className="admin-tab-in admin-table-shell overflow-hidden"
             >
                 <div
                     style={{ borderBottom: "1px solid var(--admin-border)", background: "var(--admin-soft)" }}
@@ -655,6 +518,7 @@ export default function AdminNotificationsPanel() {
                     </table>
                 </div>
             </div>
+            )}
         </div>
     );
 }

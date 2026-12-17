@@ -9,7 +9,6 @@ import { useBookingStore } from "@/store/bookingStore";
 import { usePaymentStore } from "@/store/paymentStore";
 import { unlockAllSeatsForCurrentShow } from "@/hooks/useSeatActions";
 // import { useSeatSession } from "@/hooks/useSeatSession";
-import { useSeatLayout } from "@/hooks/useSeatLayout";
 import { motion } from "framer-motion";
 import { Home, Search } from "lucide-react";
 import SeatTimer from "@/app/components/SeatTimer";
@@ -66,21 +65,19 @@ export default function Navbar() {
     };
   }, [pathname]);
 
-  const booking = useBookingStore();
   // const sessionId = useSeatSession();
-  const { setSeats } = useSeatLayout(booking);
 
   const handleHome = () => {
-    if(setSeats.length > 0) {
-      unlockAllSeatsForCurrentShow(setSeats, user?.id);
-    }
+    // Releases the held seats from the booking store. The navbar shows no seat
+    // layout, so there is no local seat state to update.
+    unlockAllSeatsForCurrentShow(() => {}, user?.id);
     useBookingStore.getState().resetBooking();
     usePaymentStore.getState().resetPayment();
     router.replace("/");
   };
 
   const hiddenRoutes = ["/profile", "/my-coupons", "/payment", "/review", "/admin"];
-  const isAuthEntryPage = pathname === "/login" || pathname === "/register";
+  const isAuthEntryPage = ["/login", "/register", "/forgot-password", "/reset-password"].includes(pathname);
   const hideNavbar = hiddenRoutes.some((route) => pathname.includes(route));
   const showSeatTimer = pathname.includes("/seat-layout");
 
@@ -122,7 +119,7 @@ export default function Navbar() {
           damping: 26,
           mass: 0.9,
         }}
-        className={`fixed left-1/2 -translate-x-1/2 z-50 transform-gpu will-change-transform
+        className={`site-nav fixed left-1/2 -translate-x-1/2 z-50 transform-gpu will-change-transform
     ${pathname === "/explore" ? "hidden sm:block" : ""}
     ${isNavbarVisible ? "pointer-events-auto" : "pointer-events-none"}
     ${scrolled ? "top-2" : "top-3"}
@@ -137,7 +134,7 @@ export default function Navbar() {
           {/* Logo */}
           <div
             onClick={handleHome}
-            className="text-xl sm:text-2xl font-bold tracking-tight lg:pl-1 text-gray-900 cursor-pointer transition-transform duration-300 hover:scale-110 hover:-rotate-1"
+            className="site-nav-logo text-xl sm:text-2xl font-bold tracking-tight lg:pl-1 text-gray-900 cursor-pointer transition-transform duration-300 hover:scale-110 hover:-rotate-1"
           >
             EpicShow
           </div>
@@ -213,13 +210,13 @@ export default function Navbar() {
             ) : (
               <>
                 <Link href="/login">
-                  <button className="cursor-pointer rounded-lg px-2 py-1 text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition">
+                  <button className="site-nav-link cursor-pointer rounded-lg px-2 py-1 text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition">
                     Sign in
                   </button>
                 </Link>
 
                 <Link href="/register">
-                  <button className="cursor-pointer px-3 sm:px-4 py-2 rounded-xl bg-gray-900 text-white text-xs sm:text-sm font-medium shadow-[0_6px_20px_rgba(0,0,0,0.12)] hover:scale-[1.03] active:scale-[0.97] transition">
+                  <button className="site-nav-cta cursor-pointer px-3 sm:px-4 py-2 rounded-xl bg-gray-900 text-white text-xs sm:text-sm font-medium shadow-[0_6px_20px_rgba(0,0,0,0.12)] hover:scale-[1.03] active:scale-[0.97] transition">
                     Get started
                   </button>
                 </Link>

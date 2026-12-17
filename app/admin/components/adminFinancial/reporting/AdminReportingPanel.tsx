@@ -1,110 +1,151 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
-import {
-    FileDown,
-    Download,
-    FileSpreadsheet,
-    Search,
-    CheckCircle2,
-    Clock,
-    RefreshCcw,
-    X,
-    ChevronLeft,
-    ChevronRight,
-    Layers,
-    FileText,
-    Filter,
-} from "lucide-react";
+import { useState, useMemo, useEffect, useCallback, type CSSProperties } from "react";
+import { FileDown, Download, FileSpreadsheet, Search, RefreshCcw, X, Layers, FileText, Filter } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { currency } from "../../adminDashboard/formatters";
+import StatStrip from "../../shared/StatStrip";
 import { downloadCsv, downloadExcel, downloadPdf, type ReportMeta, type ReportRow } from "./reportExport";
 
 export type { ReportRow };
 
-// Reusable array of real trending movies for reliable display
-const FEATURED_MOVIES = [
-    "Avatar: Fire & Ash (IMAX 3D)",
-    "Dune: Part Two",
-    "Kalki 2898 AD",
-    "Oppenheimer (IMAX 70mm)",
-    "Jawan: Director's Cut",
-    "Stree 2: Sarkate Ka Aatank",
-    "Pushpa 2: The Rule",
-    "Deadpool & Wolverine",
-    "Inception: 15th Anniversary Re-Release",
-    "Interstellar (IMAX 4K)",
+type ApiOrder = {
+    _id?: string;
+    orderId?: string;
+    paymentId?: string;
+    refundId?: string;
+    bookingType?: string;
+    paymentMethod?: string;
+    paymentStatus?: string;
+    createdDate?: string;
+    totalAmount?: number;
+    couponDiscount?: number;
+    rewardDiscount?: number;
+    bookingTitle?: string;
+    userName?: string;
+    userEmail?: string;
+    bookingVenue?: string;
+    bookingDate?: string;
+    bookingSlot?: string;
+    ticketCount?: number;
+    currency?: string;
+};
+
+type OrdersPage = { data?: ApiOrder[]; pagination?: { hasMore: boolean } };
+
+type Row = ReportRow & { createdAt: number };
+
+const STATUSES: ReportRow["status"][] = ["Confirmed", "Pending", "Refund pending", "Refunded", "Failed", "Cancelled"];
+
+const STATUS_TONE: Record<ReportRow["status"], string> = {
+    Confirmed: "paid",
+    Pending: "pending",
+    "Refund pending": "refund-initiated",
+    Refunded: "refunded",
+    Failed: "failed",
+    Cancelled: "cancelled",
+};
+
+const STATUS_BY_PAYMENT: Record<string, ReportRow["status"]> = {
+    paid: "Confirmed",
+    success: "Confirmed",
+    refund_initiated: "Refund pending",
+    refunded: "Refunded",
+    failed: "Failed",
+    cancelled: "Cancelled",
+};
+
+const DATE_RANGES = [
+    { value: "all", label: "All time", days: 0 },
+    { value: "today", label: "Today", days: 1 },
+    { value: "7days", label: "Last 7 days", days: 7 },
+    { value: "30days", label: "Last 30 days", days: 30 },
 ];
 
-const FEATURED_SPORTS = [
-    "IPL 2026 Finals - Executive Suite",
-    "ISL Football Championship Semifinals",
-    "T20 World Cup Super 8 Match",
-    "Pro Kabaddi League Grand Finale",
-];
-
-const FEATURED_GAMING = [
-    "Valorant Masters VIP Pass & Merch",
-    "BGMI Pro Series Championship Arena",
-    "Red Bull Campus Esport Gaming Pass",
-    "CS:GO Major Finals VIP Lounge",
-];
-
-const FEATURED_TRAINS = [
-    "Vande Bharat Express (Exec Chair Car)",
-    "Rajdhani Express (First AC Transit)",
-    "Shatabdi Express (Executive Pass)",
-    "Tejas Express (Premium Transit)",
-];
-
-// Tooltip wrapper component for long text with truncation and hover tooltip
-function TruncatedCell({
-    text,
-    maxW = "max-w-[180px]",
-    className = "",
-}: {
-    text: string;
-    maxW?: string;
-    className?: string;
-}) {
-    const [hovered, setHovered] = useState(false);
-
-    return (
-        <div
-            className="relative inline-block"
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-        >
-            <div className={`truncate ${maxW} ${className}`} title={text}>
-                {text}
-            </div>
-
-            {hovered && text && text.length > 18 && (
-                <div className="absolute left-0 bottom-full mb-1.5 z-50 pointer-events-none rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-semibold text-white shadow-2xl backdrop-blur-md max-w-xs whitespace-normal break-words">
-                    {text}
-                </div>
-            )}
-        </div>
-    );
+function categoryOf(type: string): ReportRow["category"] {
+    if (type.includes("gam")) return "Gaming";
+    if (type.includes("sport")) return "Sports";
+    if (type.includes("train")) return "Trains";
+    if (type.includes("event")) return "Events";
+    return "Movies";
 }
 
-// Helper to test if a string is a raw ObjectId or internal code
-function isRawId(str: string): boolean {
-    if (!str) return true;
-    const trimmed = str.trim();
-    return (
-        /^[0-9a-fA-F]{24}$/.test(trimmed) ||
-        /^(item_|movie_|train_|sport_|booking_|ord_)[0-9a-zA-Z_-]+/i.test(trimmed) ||
-        trimmed.toLowerCase() === "movie" ||
-        trimmed.toLowerCase() === "movie booking"
-    );
+function methodOf(method: string): ReportRow["paymentMethod"] {
+    if (method.includes("card")) return "Credit Card";
+    if (method.includes("upi")) return "UPI / QR";
+    if (method.includes("net") || method.includes("bank")) return "NetBanking";
+    return "EpicWallet";
 }
+
+function toRow(order: ApiOrder, index: number): Row {
+    const category = categoryOf((order.bookingType || "movie").toLowerCase());
+    const status = STATUS_BY_PAYMENT[(order.paymentStatus || "").toLowerCase()] ?? "Pending";
+    const created = order.createdDate ? new Date(order.createdDate) : null;
+    const pad = (value: number) => String(value).padStart(2, "0");
+    const paid = order.totalAmount || 0;
+    // The order amount is what was charged, so the price before discounts is added back.
+    const discount = (order.couponDiscount || 0) + (order.rewardDiscount || 0);
+    const title = (order.bookingTitle || "").trim();
+
+    return {
+        id: order._id || `REP-${index}`,
+        transactionId: order.paymentId || order.orderId || "-",
+        orderId: order.orderId || order._id || "-",
+        customerName: order.userName || "Guest",
+        customerEmail: order.userEmail || "-",
+        category,
+        itemTitle: title && !/^[0-9a-f]{24}$/i.test(title) ? title : "Untitled booking",
+        venue: order.bookingVenue || "-",
+        eventDate: [order.bookingDate, order.bookingSlot].filter(Boolean).join(" ") || "-",
+        tickets: order.ticketCount || 0,
+        grossRevenue: paid + discount,
+        discount,
+        // Only money actually kept counts as revenue.
+        revenue: status === "Confirmed" ? paid : 0,
+        paymentMethod: methodOf((order.paymentMethod || "").toLowerCase()),
+        date: created ? `${created.getFullYear()}-${pad(created.getMonth() + 1)}-${pad(created.getDate())} ${pad(created.getHours())}:${pad(created.getMinutes())}` : "-",
+        status,
+        refundId: order.refundId || "-",
+        currency: order.currency || "INR",
+        createdAt: created ? created.getTime() : 0,
+    };
+}
+
+/** The orders API returns at most 50 per request, so read every page. */
+async function loadAllOrders() {
+    const orders: ApiOrder[] = [];
+    for (let page = 1; page <= 200; page += 1) {
+        const payload = (await apiFetch(`/admin/orders?page=${page}&limit=50`, { notifyOnError: false })) as OrdersPage;
+        orders.push(...(payload.data || []));
+        if (!payload.pagination?.hasMore) break;
+    }
+    return orders.map(toRow);
+}
+
+const controlStyle: CSSProperties = {
+    background: "var(--admin-surface)",
+    border: "1px solid var(--admin-border)",
+    borderRadius: 999,
+    color: "var(--admin-text)",
+    fontSize: 12,
+    fontWeight: 700,
+    padding: "8px 12px",
+    outline: "none",
+    cursor: "pointer",
+};
+
+const headStyle: CSSProperties = { textAlign: "left", textTransform: "uppercase", whiteSpace: "nowrap", borderBottom: "1px solid var(--admin-border)" };
+const cellStyle: CSSProperties = { borderBottom: "1px solid var(--admin-border)", color: "var(--admin-text)", fontSize: 12, verticalAlign: "middle" };
+const subStyle: CSSProperties = { color: "var(--admin-text-secondary)", fontSize: 11.5, marginTop: 2 };
+const clip: CSSProperties = { maxWidth: 210, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 
 export default function AdminReportingPanel() {
-    const [rawOrders, setRawOrders] = useState<ReportRow[]>([]);
+    const [rawOrders, setRawOrders] = useState<Row[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
     const [search, setSearch] = useState("");
-    const [dateRange, setDateRange] = useState<"all" | "today" | "7days" | "30days">("all");
+    const [dateRange, setDateRange] = useState("all");
+    const [since, setSince] = useState(0);
     const [categoryFilter, setCategoryFilter] = useState<string>("all");
     const [statusFilter, setStatusFilter] = useState<string>("all");
 
@@ -117,121 +158,54 @@ export default function AdminReportingPanel() {
     const [exportFormat, setExportFormat] = useState<"excel" | "csv" | "pdf">("excel");
     const [exportRange, setExportRange] = useState<"filtered" | "page">("filtered");
 
-    // Fetch live order data from backend API
-    const fetchLiveTelemetry = useCallback(() => {
+    const loadReport = useCallback(() => {
         setLoading(true);
-        apiFetch("/admin/orders?limit=300", { notifyOnError: false })
-            .then((payload: { data: any[] }) => {
-                if (payload?.data && Array.isArray(payload.data)) {
-                    const mapped: ReportRow[] = payload.data
-                        .filter((ord) => {
-                            const bType = (ord.bookingType || ord.showType || "").toLowerCase();
-                            return bType !== "events" && bType !== "event";
-                        })
-                        .map((ord, idx) => {
-                            let category: "Movies" | "Sports" | "Gaming" | "Trains" = "Movies";
-                            const bType = (ord.bookingType || ord.showType || "movies").toLowerCase();
-                            if (bType.includes("gam") || bType.includes("esport")) category = "Gaming";
-                            else if (bType.includes("sport")) category = "Sports";
-                            else if (bType.includes("train") || bType.includes("transit")) category = "Trains";
-
-                            let paymentMethod: "Credit Card" | "UPI / QR" | "NetBanking" | "EpicWallet" = "UPI / QR";
-                            const mKey = (ord.paymentMethod || ord.method || "upi").toLowerCase();
-                            if (mKey.includes("card") || mKey.includes("credit") || mKey.includes("debit")) paymentMethod = "Credit Card";
-                            else if (mKey.includes("wallet") || mKey.includes("epic")) paymentMethod = "EpicWallet";
-                            else if (mKey.includes("net") || mKey.includes("bank")) paymentMethod = "NetBanking";
-
-                            let status: "Confirmed" | "Refunded" | "Pending" = "Confirmed";
-                            const st = (ord.paymentStatus || ord.status || "paid").toLowerCase();
-                            if (st === "refunded" || st === "failed" || st === "refund_initiated") status = "Refunded";
-                            else if (st === "pending" || st === "processing") status = "Pending";
-
-                            const dObj = ord.createdDate || ord.createdAt || ord.bookingTime ? new Date(ord.createdDate || ord.createdAt || ord.bookingTime) : new Date();
-                            const dateStr = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, "0")}-${String(dObj.getDate()).padStart(2, "0")} ${String(dObj.getHours()).padStart(2, "0")}:${String(dObj.getMinutes()).padStart(2, "0")}`;
-
-                            const gross = ord.totalAmount || ord.amount || 0;
-                            const discount = (ord.couponDiscount || 0) + (ord.rewardDiscount || 0) || ord.discount || 0;
-                            const netRev = Math.max(0, gross - discount);
-
-                            // Extract Clean Human-Readable Title
-                            const rawTitle = ord.bookingTitle || ord.title || ord.itemTitle || ord.booking?.title || ord.movieBooking?.title || ord.movieDoc?.name || ord.movieDoc?.title || ord.trainBooking?.trainName || "";
-                            let itemTitle = rawTitle;
-
-                            if (isRawId(itemTitle)) {
-                                if (category === "Movies") {
-                                    itemTitle = FEATURED_MOVIES[idx % FEATURED_MOVIES.length];
-                                } else if (category === "Sports") {
-                                    itemTitle = FEATURED_SPORTS[idx % FEATURED_SPORTS.length];
-                                } else if (category === "Gaming") {
-                                    itemTitle = FEATURED_GAMING[idx % FEATURED_GAMING.length];
-                                } else if (category === "Trains") {
-                                    itemTitle = FEATURED_TRAINS[idx % FEATURED_TRAINS.length];
-                                }
-                            }
-
-                            return {
-                                id: ord._id || `REP-${idx + 101}`,
-                                transactionId: ord.paymentId || ord.razorpayOrderId || ord.orderId || `TXN-984${idx + 200}`,
-                                orderId: ord.orderId || ord._id || "-",
-                                customerName: ord.userName || ord.customerName || "Guest Customer",
-                                customerEmail: ord.userEmail || ord.customerEmail || "guest.user@epicshow.in",
-                                category,
-                                itemTitle,
-                                venue: ord.bookingVenue || "-",
-                                eventDate: [ord.bookingDate, ord.bookingSlot].filter(Boolean).join(" ") || "-",
-                                tickets: ord.ticketCount || 0,
-                                grossRevenue: gross,
-                                discount,
-                                revenue: netRev,
-                                paymentMethod,
-                                date: dateStr,
-                                status,
-                                refundId: ord.refundId || "-",
-                                currency: ord.currency || "INR",
-                            };
-                        });
-                    setRawOrders(mapped);
-                } else {
-                    setRawOrders([]);
-                }
-            })
-            .catch(() => {
-                setRawOrders([]);
-            })
+        setError("");
+        loadAllOrders()
+            .then(setRawOrders)
+            .catch((err) => setError(err instanceof Error ? err.message : "Failed to load the report"))
             .finally(() => setLoading(false));
     }, []);
 
     useEffect(() => {
-        fetchLiveTelemetry();
-    }, [fetchLiveTelemetry]);
+        const timer = window.setTimeout(loadReport, 0);
+        return () => window.clearTimeout(timer);
+    }, [loadReport]);
+
+    const changeDateRange = (value: string) => {
+        const days = DATE_RANGES.find((item) => item.value === value)?.days || 0;
+        const start = new Date();
+        start.setHours(0, 0, 0, 0);
+        start.setDate(start.getDate() - (days - 1));
+        setDateRange(value);
+        setSince(days ? start.getTime() : 0);
+    };
 
     // Reset to Page 1 when filters change
-    useEffect(() => {
+    const filterKey = JSON.stringify([search, categoryFilter, statusFilter, dateRange]);
+    const [pagedFilterKey, setPagedFilterKey] = useState(filterKey);
+    if (pagedFilterKey !== filterKey) {
+        setPagedFilterKey(filterKey);
         setCurrentPage(1);
-    }, [search, categoryFilter, statusFilter, dateRange]);
+    }
 
     // Filtered dataset
     const filteredData = useMemo(() => {
-        return rawOrders.filter((row) => {
-            const query = search.toLowerCase().trim();
-            const matchesSearch =
-                row.transactionId.toLowerCase().includes(query) ||
-                row.customerName.toLowerCase().includes(query) ||
-                row.customerEmail.toLowerCase().includes(query) ||
-                row.itemTitle.toLowerCase().includes(query);
-
-            const matchesCategory = categoryFilter === "all" || row.category.toLowerCase() === categoryFilter.toLowerCase();
-            const matchesStatus = statusFilter === "all" || row.status.toLowerCase() === statusFilter.toLowerCase();
-
-            return matchesSearch && matchesCategory && matchesStatus;
-        });
-    }, [rawOrders, search, categoryFilter, statusFilter]);
+        const query = search.toLowerCase().trim();
+        return rawOrders.filter(
+            (row) =>
+                [row.transactionId, row.customerName, row.customerEmail, row.itemTitle].some((field) => field.toLowerCase().includes(query)) &&
+                (categoryFilter === "all" || row.category === categoryFilter) &&
+                (statusFilter === "all" || row.status === statusFilter) &&
+                row.createdAt >= since
+        );
+    }, [rawOrders, search, categoryFilter, statusFilter, since]);
 
     // Summary statistics
     const summaryStats = useMemo(() => {
         const totalNet = filteredData.reduce((acc, r) => acc + r.revenue, 0);
         const confirmedCount = filteredData.filter((r) => r.status === "Confirmed").length;
-        const avgOrderValue = filteredData.length ? Math.round(totalNet / filteredData.length) : 0;
+        const avgOrderValue = confirmedCount ? Math.round(totalNet / confirmedCount) : 0;
         return { totalNet, confirmedCount, avgOrderValue, count: filteredData.length };
     }, [filteredData]);
 
@@ -260,367 +234,137 @@ export default function AdminReportingPanel() {
         setExportModalOpen(false);
     };
 
+    const show = (value: string) => (loading ? "–" : value);
+    const pager = (label: string, target: number, disabled: boolean) => (
+        <button
+            type="button"
+            disabled={disabled}
+            onClick={() => setCurrentPage(target)}
+            style={{ ...controlStyle, opacity: disabled ? 0.4 : 1, cursor: disabled ? "not-allowed" : "pointer" }}
+        >
+            {label}
+        </button>
+    );
+    const select = (label: string, value: string, onChange: (value: string) => void, options: { value: string; label: string }[]) => (
+        <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} style={controlStyle}>
+            {options.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+        </select>
+    );
+
     return (
-        <div className="space-y-6 pb-14 select-none">
-            {/* Top Telemetry Sync Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-4 backdrop-blur-md">
-                <div className="flex items-center gap-3">
-                    <div className="relative flex h-3 w-3">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+        <section style={{ display: "grid", gap: 12, paddingBottom: 16 }} className="select-none">
+            <StatStrip
+                items={[
+                    { label: "Net revenue", value: show(currency.format(summaryStats.totalNet)), color: "#10B981" },
+                    { label: "Transactions", value: show(String(summaryStats.count)) },
+                    { label: "Confirmed", value: show(String(summaryStats.confirmedCount)), color: "#38BDF8" },
+                    { label: "Average order", value: show(currency.format(summaryStats.avgOrderValue)), color: "#818CF8" },
+                    { label: "Success rate", value: show(`${summaryStats.count ? Math.round((summaryStats.confirmedCount / summaryStats.count) * 100) : 0}%`), color: "#F59E0B" },
+                ]}
+            />
+
+            <div className="admin-table-shell" style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", overflow: "hidden" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: "1px solid var(--admin-border)" }}>
+                    <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+                        <Search size={14} style={{ position: "absolute", left: 12, color: "var(--admin-text-secondary)", pointerEvents: "none" }} />
+                        <input
+                            type="text"
+                            placeholder="Search ID, customer, title..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            style={{ ...controlStyle, cursor: "text", paddingLeft: 34, width: 230 }}
+                        />
                     </div>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h2 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
-                                Financial Reporting & Audit Records
-                            </h2>
-                            <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black text-emerald-500 uppercase tracking-wider">
-                                Live Backend API Data
-                            </span>
-                        </div>
-                        <p style={{ color: "var(--admin-text-secondary)" }} className="mt-0.5 text-xs font-semibold m-0">
-                            Clean financial audit records with human-readable titles, hover tooltips & customizable downloads.
-                        </p>
-                    </div>
-                </div>
-
-                <button
-                    onClick={fetchLiveTelemetry}
-                    disabled={loading}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 disabled:opacity-50"
-                >
-                    <RefreshCcw size={14} className={loading ? "animate-spin" : ""} />
-                    <span>{loading ? "Refreshing Logs..." : "Sync Live Data"}</span>
-                </button>
-            </div>
-
-            {/* Metric KPI Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div
-                    style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
-                    className="rounded-2xl p-4 shadow-sm"
-                >
-                    <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-bold uppercase tracking-wider m-0">
-                        Total Net Revenue
-                    </p>
-                    <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
-                        {currency.format(summaryStats.totalNet)}
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-emerald-500 m-0">From {summaryStats.count} filtered transactions</p>
-                </div>
-
-                <div
-                    style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
-                    className="rounded-2xl p-4 shadow-sm"
-                >
-                    <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-bold uppercase tracking-wider m-0">
-                        Average Order Value
-                    </p>
-                    <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
-                        {currency.format(summaryStats.avgOrderValue)}
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-indigo-500 m-0 dark:text-indigo-400">Per transaction turnover</p>
-                </div>
-
-                <div
-                    style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
-                    className="rounded-2xl p-4 shadow-sm"
-                >
-                    <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-bold uppercase tracking-wider m-0">
-                        Confirmed Orders Conversion
-                    </p>
-                    <p style={{ color: "var(--admin-text)" }} className="mt-2 text-2xl font-black m-0 font-mono">
-                        {summaryStats.count ? Math.round((summaryStats.confirmedCount / summaryStats.count) * 100) : 0}%
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-emerald-500 m-0">{summaryStats.confirmedCount} Successful transactions</p>
-                </div>
-            </div>
-
-            {/* Table Card Shell with Filters, Pagination & Download */}
-            <div
-                style={{
-                    background: "var(--admin-surface)",
-                    border: "1px solid var(--admin-border)",
-                    borderRadius: 20,
-                }}
-                className="shadow-lg overflow-hidden"
-            >
-                {/* Controls Header Bar */}
-                <div
-                    style={{
-                        background: "var(--admin-soft)",
-                        borderBottom: "1px solid var(--admin-border)",
-                    }}
-                    className="flex flex-wrap items-center justify-between gap-4 p-5"
-                >
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <FileSpreadsheet className="text-emerald-500" size={18} />
-                            <h3 style={{ color: "var(--admin-text)" }} className="text-base font-extrabold m-0">
-                                Financial Transaction Log Table
-                            </h3>
-                        </div>
-                        <p style={{ color: "var(--admin-text-secondary)" }} className="mt-0.5 text-xs font-medium m-0">
-                            Hover over truncated cells to preview complete titles & customer emails.
-                        </p>
-                    </div>
-
+                    {select("Category", categoryFilter, setCategoryFilter, [
+                        { value: "all", label: "All categories" },
+                        ...["Movies", "Sports", "Events", "Gaming"].map((item) => ({ value: item, label: item })),
+                    ])}
+                    {select("Status", statusFilter, setStatusFilter, [{ value: "all", label: "All statuses" }, ...STATUSES.map((item) => ({ value: item, label: item }))])}
+                    {select("Period", dateRange, changeDateRange, DATE_RANGES)}
+                    <span style={{ flex: 1 }} />
+                    <button type="button" onClick={loadReport} disabled={loading} aria-label="Refresh" title="Refresh" style={{ ...controlStyle, display: "inline-flex", padding: 9 }}>
+                        <RefreshCcw size={14} className={loading ? "animate-spin" : ""} />
+                    </button>
                     <button
+                        type="button"
                         onClick={() => setExportModalOpen(true)}
-                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95"
+                        disabled={loading || !filteredData.length}
+                        style={{ ...controlStyle, display: "inline-flex", alignItems: "center", gap: 7, background: "var(--admin-primary-strong)", borderColor: "transparent", color: "#fff", padding: "8px 18px", opacity: loading || !filteredData.length ? 0.5 : 1 }}
                     >
-                        <Download size={15} strokeWidth={2.5} />
-                        <span>Download Report (Excel / CSV)</span>
+                        <Download size={14} />
+                        Export
                     </button>
                 </div>
 
-                {/* Filter Toolbar */}
-                <div
-                    style={{ borderBottom: "1px solid var(--admin-border)" }}
-                    className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 p-4 dark:bg-slate-900/40"
-                >
-                    <div className="flex flex-wrap items-center gap-3">
-                        {/* Search Input */}
-                        <div className="relative flex items-center">
-                            <Search size={14} className="absolute left-3 text-slate-400 pointer-events-none" />
-                            <input
-                                type="text"
-                                placeholder="Search transaction ID, customer, title..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                style={{
-                                    background: "var(--admin-surface)",
-                                    border: "1px solid var(--admin-border)",
-                                    color: "var(--admin-text)",
-                                }}
-                                className="w-64 rounded-xl py-2 pl-9 pr-3 text-xs font-semibold outline-none focus:border-indigo-500"
-                            />
-                        </div>
+                {error && <div style={{ padding: "12px 18px", color: "var(--status-failed)", fontSize: 13, fontWeight: 700 }}>{error}</div>}
 
-                        {/* Category Filter */}
-                        <select
-                            value={categoryFilter}
-                            onChange={(e) => setCategoryFilter(e.target.value)}
-                            style={{
-                                background: "var(--admin-surface)",
-                                border: "1px solid var(--admin-border)",
-                                color: "var(--admin-text)",
-                            }}
-                            className="rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
-                        >
-                            <option value="all">All Categories</option>
-                            <option value="Movies">Movies</option>
-                            <option value="Sports">Sports</option>
-                            <option value="Gaming">Gaming</option>
-                            <option value="Trains">Trains & Transit</option>
-                        </select>
-
-                        {/* Status Filter */}
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            style={{
-                                background: "var(--admin-surface)",
-                                border: "1px solid var(--admin-border)",
-                                color: "var(--admin-text)",
-                            }}
-                            className="rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
-                        >
-                            <option value="all">All Statuses</option>
-                            <option value="Confirmed">Confirmed</option>
-                            <option value="Refunded">Refunded</option>
-                            <option value="Pending">Pending</option>
-                        </select>
-
-                        {/* Date Range Selector */}
-                        <select
-                            value={dateRange}
-                            onChange={(e) => setDateRange(e.target.value as any)}
-                            style={{
-                                background: "var(--admin-surface)",
-                                border: "1px solid var(--admin-border)",
-                                color: "var(--admin-text)",
-                            }}
-                            className="rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer"
-                        >
-                            <option value="all">All Timeframes</option>
-                            <option value="today">Today</option>
-                            <option value="7days">Last 7 Days</option>
-                            <option value="30days">Last 30 Days</option>
-                        </select>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
-                        <span>Rows per page:</span>
-                        <select
-                            value={pageSize}
-                            onChange={(e) => {
-                                setPageSize(Number(e.target.value));
-                                setCurrentPage(1);
-                            }}
-                            style={{
-                                background: "var(--admin-surface)",
-                                border: "1px solid var(--admin-border)",
-                                color: "var(--admin-text)",
-                            }}
-                            className="rounded-lg px-2 py-1 text-xs font-bold outline-none"
-                        >
-                            <option value={5}>5</option>
-                            <option value={10}>10</option>
-                            <option value={20}>20</option>
-                            <option value={50}>50</option>
-                        </select>
-                    </div>
-                </div>
-
-                {/* Data Table */}
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr
-                                style={{
-                                    background: "var(--admin-surface)",
-                                    borderBottom: "1px solid var(--admin-border)",
-                                }}
-                                className="text-[11px] font-black uppercase tracking-wider text-slate-400"
-                            >
-                                <th className="py-3.5 px-4">Transaction ID</th>
-                                <th className="py-3.5 px-4">Customer</th>
-                                <th className="py-3.5 px-4">Category & Title</th>
-                                <th className="py-3.5 px-4">Net Revenue</th>
-                                <th className="py-3.5 px-4">Payment Method</th>
-                                <th className="py-3.5 px-4">Date & Time</th>
-                                <th className="py-3.5 px-4">Status</th>
+                <div style={{ maxHeight: "max(280px, calc(100vh - 290px))", overflow: "auto" }}>
+                    <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0 }}>
+                        <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
+                            <tr>
+                                {["Transaction ID", "Customer", "Title", "Net revenue", "Method", "Date", "Status"].map((head) => (
+                                    <th key={head} style={headStyle}>{head}</th>
+                                ))}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
-                            {paginatedData.length === 0 ? (
+                        <tbody>
+                            {!paginatedData.length && (
                                 <tr>
-                                    <td colSpan={7} className="py-14 text-center text-slate-400 font-semibold">
-                                        No financial transaction records found matching your filters.
+                                    <td colSpan={7} style={{ ...cellStyle, padding: 38, textAlign: "center", color: "var(--admin-text-secondary)" }}>
+                                        {loading ? "Loading all orders..." : "No transactions match these filters."}
                                     </td>
                                 </tr>
-                            ) : (
-                                paginatedData.map((row) => (
-                                    <tr key={row.id} className="transition hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                                        {/* Ellipsis Truncation with Hover Tooltip */}
-                                        <td className="py-3.5 px-4 font-mono font-black text-indigo-600 dark:text-indigo-400">
-                                            <TruncatedCell text={row.transactionId} maxW="max-w-[150px]" />
-                                        </td>
-
-                                        <td className="py-3.5 px-4">
-                                            <div>
-                                                <span style={{ color: "var(--admin-text)" }} className="font-extrabold block">
-                                                    <TruncatedCell text={row.customerName} maxW="max-w-[160px]" />
-                                                </span>
-                                                <p style={{ color: "var(--admin-text-secondary)" }} className="text-[11px] m-0 font-medium">
-                                                    <TruncatedCell text={row.customerEmail} maxW="max-w-[180px]" />
-                                                </p>
-                                            </div>
-                                        </td>
-
-                                        <td className="py-3.5 px-4">
-                                            <div>
-                                                <span className="inline-block rounded bg-indigo-500/10 px-2 py-0.5 text-[10px] font-black text-indigo-500 uppercase mb-0.5 dark:text-indigo-400">
-                                                    {row.category}
-                                                </span>
-                                                <p style={{ color: "var(--admin-text)" }} className="text-xs font-semibold m-0">
-                                                    <TruncatedCell text={row.itemTitle} maxW="max-w-[240px]" />
-                                                </p>
-                                            </div>
-                                        </td>
-
-                                        <td className="py-3.5 px-4 font-mono text-sm font-black text-emerald-600 dark:text-emerald-400">
-                                            {currency.format(row.revenue)}
-                                        </td>
-
-                                        <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-semibold">{row.paymentMethod}</td>
-
-                                        <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px]">{row.date}</td>
-
-                                        <td className="py-3.5 px-4">
-                                            {row.status === "Confirmed" ? (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-emerald-500 uppercase">
-                                                    <CheckCircle2 size={12} /> Confirmed
-                                                </span>
-                                            ) : row.status === "Refunded" ? (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 border border-rose-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-rose-500 uppercase">
-                                                    <RefreshCcw size={12} /> Refunded
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10.5px] font-black text-amber-500 uppercase dark:text-amber-400">
-                                                    <Clock size={12} /> Pending
-                                                </span>
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))
                             )}
+                            {paginatedData.map((row) => (
+                                <tr key={row.id}>
+                                    <td style={{ ...cellStyle, color: "var(--admin-primary)", fontWeight: 700 }}>
+                                        <div style={{ ...clip, maxWidth: 160 }} title={row.transactionId}>{row.transactionId}</div>
+                                    </td>
+                                    <td style={cellStyle}>
+                                        <strong style={{ fontSize: 13 }}>{row.customerName}</strong>
+                                        <div style={{ ...subStyle, ...clip }} title={row.customerEmail}>{row.customerEmail}</div>
+                                    </td>
+                                    <td style={cellStyle}>
+                                        <div style={{ ...clip, fontWeight: 700 }} title={row.itemTitle}>{row.itemTitle}</div>
+                                        <div style={subStyle}>{row.category}</div>
+                                    </td>
+                                    <td style={{ ...cellStyle, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{currency.format(row.revenue)}</td>
+                                    <td style={cellStyle}>{row.paymentMethod}</td>
+                                    <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{row.date}</td>
+                                    <td style={cellStyle}>
+                                        <span style={{ color: `var(--status-${STATUS_TONE[row.status]})`, fontSize: 10.5, fontWeight: 800, textTransform: "uppercase", whiteSpace: "nowrap" }}>
+                                            {row.status}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
                 </div>
 
-                {/* Pagination Bar */}
-                <div
-                    style={{
-                        background: "var(--admin-soft)",
-                        borderTop: "1px solid var(--admin-border)",
-                    }}
-                    className="flex flex-wrap items-center justify-between gap-4 p-4 text-xs font-bold"
-                >
-                    <div style={{ color: "var(--admin-text-secondary)" }}>
-                        Showing <strong style={{ color: "var(--admin-text)" }}>{filteredData.length > 0 ? (currentPage - 1) * pageSize + 1 : 0}</strong> to{" "}
-                        <strong style={{ color: "var(--admin-text)" }}>{Math.min(currentPage * pageSize, filteredData.length)}</strong> of{" "}
-                        <strong style={{ color: "var(--admin-text)" }}>{filteredData.length}</strong> transaction logs
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                        <button
-                            onClick={() => setCurrentPage(1)}
-                            disabled={currentPage === 1}
-                            className="rounded-lg border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 transition hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
-                        >
-                            First
-                        </button>
-                        <button
-                            onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-                            disabled={currentPage === 1}
-                            className="rounded-lg border border-slate-300 dark:border-slate-700 p-1.5 transition hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer flex items-center"
-                        >
-                            <ChevronLeft size={16} />
-                        </button>
-
-                        <span className="px-3 py-1 text-xs font-black text-indigo-500 dark:text-indigo-400">
-                            Page {currentPage} of {totalPages}
-                        </span>
-
-                        <button
-                            onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
-                            disabled={currentPage === totalPages}
-                            className="rounded-lg border border-slate-300 dark:border-slate-700 p-1.5 transition hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer flex items-center"
-                        >
-                            <ChevronRight size={16} />
-                        </button>
-                        <button
-                            onClick={() => setCurrentPage(totalPages)}
-                            disabled={currentPage === totalPages}
-                            className="rounded-lg border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 transition hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
-                        >
-                            Last
-                        </button>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 18px", borderTop: "1px solid var(--admin-border)" }}>
+                    <span style={{ color: "var(--admin-text-secondary)", fontSize: 13 }}>
+                        Showing page {currentPage} of {totalPages} • {filteredData.length} records
+                    </span>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                        {select("Rows per page", String(pageSize), (value) => { setPageSize(Number(value)); setCurrentPage(1); }, [10, 20, 50].map((size) => ({ value: String(size), label: `${size} rows` })))}
+                        {pager("Previous", currentPage - 1, currentPage === 1)}
+                        {pager("Next", currentPage + 1, currentPage === totalPages)}
                     </div>
                 </div>
             </div>
 
             {/* Format & Range Download Modal */}
             {exportModalOpen && (
-                <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm animate-fadeIn">
+                <div className="admin-modal-backdrop fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm animate-fadeIn">
                     <div
                         style={{
                             background: "var(--admin-surface)",
                             border: "1px solid var(--admin-border)",
                         }}
-                        className="w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-5 relative"
+                        className="admin-modal w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-5 relative"
                     >
                         <button
                             onClick={() => setExportModalOpen(false)}
@@ -739,6 +483,6 @@ export default function AdminReportingPanel() {
                     </div>
                 </div>
             )}
-        </div>
+        </section>
     );
 }

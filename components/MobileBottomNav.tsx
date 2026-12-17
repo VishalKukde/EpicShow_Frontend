@@ -27,9 +27,13 @@ export default function MobileBottomNav() {
   const shouldHide =
     pathname === "/login" ||
     pathname === "/register" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
     (isProfileRoute && !pathname.startsWith("/profile/menu")) ||
     pathname.startsWith("/my-coupons") ||
     pathname.includes("/seat-layout") ||
+    // Event ticket selection has its own bottom bar.
+    /^\/events\/[^/]+\/tickets/.test(pathname) ||
     (!isProfileRoute && (pathname.includes("/payment") || pathname.includes("/review")));
 
   if (loading || shouldHide) {

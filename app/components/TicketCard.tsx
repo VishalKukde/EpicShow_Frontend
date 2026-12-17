@@ -10,10 +10,10 @@ interface TicketCardProps {
   priority?: boolean;
 }
 
+const isFutureDate = (value: string) => new Date(value).getTime() > Date.now();
+
 export default function TicketCard({ movie, priority = false }: TicketCardProps) {
-  const isUpcoming = movie.releaseDate
-    ? new Date(movie.releaseDate).getTime() > Date.now()
-    : false;
+  const isUpcoming = movie.releaseDate ? isFutureDate(movie.releaseDate) : false;
 
   return (
     <Link href={`/movies/${movie._id}`} className="group block">

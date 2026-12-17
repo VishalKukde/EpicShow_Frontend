@@ -1,20 +1,18 @@
+/** Curved screen with its light falling towards the front row. */
+const ScreenIndicator = () => (
+  <div className="mx-auto mb-3 w-full max-w-2xl px-6 text-center">
+    <svg viewBox="0 0 600 52" className="block w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="screen-beam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8b9cff" stopOpacity="0.32" />
+          <stop offset="1" stopColor="#8b9cff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M20 22 Q300 -6 580 22 L600 52 L0 52 Z" fill="url(#screen-beam)" />
+      <path d="M20 22 Q300 -6 580 22" fill="none" stroke="#a5b4fc" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+    <p className="-mt-2 text-[10px] font-semibold uppercase tracking-[0.3em] opacity-55">All eyes this way</p>
+  </div>
+);
 
-const ScreenIndicator = () => {
-    return (
-        <div className="max-w-4xl mx-auto mb-6 sm:mb-8 text-center relative pt-2">
-            <div className="mx-auto w-3/4 sm:w-4/5 h-2 sm:h-3 overflow-hidden">
-                <div
-                    className="relative h-6 w-full rounded-[100%] border-t border-white/80 bg-gradient-to-b from-zinc-50 via-zinc-200 to-zinc-500 shadow-[0_10px_26px_rgba(99,102,241,0.20)] dark:border-white/20 dark:from-zinc-600 dark:via-zinc-800 dark:to-zinc-950 dark:shadow-[0_10px_26px_rgba(129,140,248,0.18)] sm:h-8"
-                    style={{ transform: "translateY(-40%)" }}
-                >
-                    <div className="absolute inset-x-[8%] top-1 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-indigo-200/50" />
-                </div>
-            </div>
-            <p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.3em] text-gray-400 dark:text-zinc-500 sm:text-[10px]">
-                Screen this way
-            </p>
-        </div>
-    )
-}
-
-export default ScreenIndicator
+export default ScreenIndicator;

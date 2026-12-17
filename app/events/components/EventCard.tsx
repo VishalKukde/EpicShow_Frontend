@@ -1,63 +1,62 @@
 "use client";
 
 import type { Event } from "@/types/Event";
-import Image from "next/image";
-import Link from "next/link";
+import {
+  CategoryPosterBadge,
+  CategoryPosterCard,
+} from "@/app/components/category/CategoryCard";
+import {
+  EVENT_CATEGORY_LABELS,
+  eventImage,
+  formatEventDate,
+  formatEventTime,
+  isPastEvent,
+  isRemoteImage,
+} from "../data";
 
-const formatDate = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-  }).format(date);
-};
-
-const formatTime = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
-
-export default function EventCard({ event }: { event: Event }) {
-  const rawImageUrl = event.imageUrl?.trim() || "";
-  const normalizedImageUrl = rawImageUrl.startsWith("/public/")
-    ? rawImageUrl.replace("/public", "")
-    : rawImageUrl;
-  const imageSrc = normalizedImageUrl || "/assets/category/Event.png";
+export default function EventCard({ event, priority = false }: { event: Event; priority?: boolean }) {
+  const image = eventImage(event);
+  const past = isPastEvent(event);
+  const soldOut = !past && event.availableSeats === 0;
 
   return (
-    <Link href={`/events/${event._id}`} className="group cursor-pointer">
-      <div className="relative h-[240px] overflow-hidden rounded-2xl bg-gray-200 transition-all duration-300 ease-out lg:group-hover:scale-[1.03] lg:group-hover:shadow-lg">
-        <Image
-          src={imageSrc}
-          alt={event.title}
-          fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
-        <div className="absolute bottom-3 left-3 right-3 text-white">
-          <p className="text-sm font-semibold line-clamp-2">{event.title}</p>
-          <p className="mt-1 text-xs text-white/80">
-            {formatDate(event.startDateTime)}
-            {event.startDateTime ? ` • ${formatTime(event.startDateTime)}` : ""}
+    <CategoryPosterCard
+      href={`/events/${event._id}`}
+      imageUrl={image}
+      unoptimized={isRemoteImage(image)}
+      alt={event.title}
+      priority={priority}
+      disabled={past}
+      disabledTitle="This event is over"
+      topLeft={
+        past ? (
+          <CategoryPosterBadge>Booking closed</CategoryPosterBadge>
+        ) : (
+          <CategoryPosterBadge tone={event.isFeatured ? "amber" : "neutral"}>
+            {event.isFeatured ? "Featured" : (EVENT_CATEGORY_LABELS[event.category] ?? "Event")}
+          </CategoryPosterBadge>
+        )
+      }
+      topRight={
+        past ? undefined : (
+          <CategoryPosterBadge tone="amber">
+            {soldOut ? "Sold out" : `₹${event.price.toLocaleString("en-IN")}`}
+          </CategoryPosterBadge>
+        )
+      }
+      caption={
+        <>
+          <p className="text-sm font-semibold line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
+            {event.title}
           </p>
-        </div>
-      </div>
-
-      <div className="mt-3 space-y-1">
-        <p className="text-sm font-medium text-gray-900 line-clamp-1">
-          {event.venue}
-        </p>
-        <p className="text-xs text-gray-500 line-clamp-1">
-          {event.city} • {event.organizer}
-        </p>
-      </div>
-    </Link>
+          <p className="mt-1 text-[11px] font-medium text-white/85 line-clamp-1">
+            {formatEventDate(event.startDateTime)} • {formatEventTime(event.startDateTime)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-white/70 line-clamp-1">
+            {event.venue} • {event.city}
+          </p>
+        </>
+      }
+    />
   );
 }

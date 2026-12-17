@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowRight, Check, X } from "lucide-react";
-import PageTransition from "@/app/components/PageTransition";
+import { ArrowLeft, Check } from "lucide-react";
+import { useThemeStore } from "@/store/themeStore";
+import StadiumView, { type StadiumStand } from "@/app/sports/components/StadiumView";
 import { Seat, SeatRow } from "@/types/Seat";
 import { toast } from "@/lib/toast";
 import { useSportBookingStore } from "@/store/sportBookingStore";
@@ -15,10 +16,10 @@ import {
   type SportMatch,
 } from "@/app/sports/data";
 import { fetchSportById } from "@/lib/sportsApi";
+import { apiFetch } from "@/lib/api";
 import { getTicketLimit } from "@/lib/proPerks";
 import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
-import { CATEGORY_PANEL } from "@/app/components/category/CategoryCard";
-import { CategoryBackButton } from "@/app/components/category/CategoryControls";
+import NotifyMeButton from "@/components/alerts/NotifyMeButton";
 
 const DEFAULT_PRICES = {
   standard: 320,
@@ -54,497 +55,46 @@ const STANDS: Stand[] = [
   { id: "stand-h", label: "Stand H", shortLabel: "H", tier: "standard", code: "H", rows: STAND_ROWS, seatsPerRow: STAND_SEATS, angle: 315 },
 ];
 
-const TIERS: { tier: StandTier; label: string; swatch: string; text: string }[] = [
-  { tier: "vip", label: "VIP", swatch: "bg-amber-400", text: "text-amber-600 dark:text-amber-400" },
-  { tier: "premium", label: "Premium", swatch: "bg-indigo-500", text: "text-indigo-600 dark:text-indigo-400" },
-  { tier: "standard", label: "Standard", swatch: "bg-slate-400", text: "text-gray-500 dark:text-zinc-400" },
+const TIERS: { tier: StandTier; label: string; color: string }[] = [
+  { tier: "vip", label: "VIP", color: "#fbbf24" },
+  { tier: "premium", label: "Premium", color: "#818cf8" },
+  { tier: "standard", label: "Standard", color: "#cbd5e1" },
 ];
 
-/** Stand band fills, keyed by tier. Tailwind classes so both themes are handled in CSS. */
-const TIER_BAND: Record<StandTier, string> = {
-  vip: "stroke-amber-300 dark:stroke-amber-500/70",
-  premium: "stroke-indigo-300 dark:stroke-indigo-500/70",
-  standard: "stroke-slate-300 dark:stroke-zinc-600",
-};
+type TakenSeats = { sold: Set<string>; locked: Set<string> };
 
-/** Deterministic base layout — which seats are already gone. */
-const buildStandLayout = (stand: Stand, prices: typeof DEFAULT_PRICES): SeatRow[] => {
+const NO_TAKEN_SEATS: TakenSeats = { sold: new Set(), locked: new Set() };
+
+/** Sold and held seats come from the server. */
+const buildStandLayout = (
+  stand: Stand,
+  prices: typeof DEFAULT_PRICES,
+  taken: TakenSeats
+): SeatRow[] => {
   const rows = Array.from({ length: stand.rows }, (_, index) => String.fromCharCode(65 + index));
 
-  return rows.map((row, rowIndex) => {
+  return rows.map((row) => {
     const seats: Seat[] = Array.from({ length: stand.seatsPerRow }, (_, seatIndex) => {
       const number = seatIndex + 1;
-      const seed = stand.code.charCodeAt(0) * 17 + rowIndex * 11 + seatIndex * 7;
-      let status: Seat["status"] = "available";
+      const id = `${stand.code}${row}${number}`;
+      const status: Seat["status"] = taken.sold.has(id)
+        ? "sold"
+        : taken.locked.has(id)
+          ? "locked"
+          : "available";
 
-      if (seed % 9 === 0) status = "sold";
-      else if (seed % 13 === 0) status = "locked";
-
-      return { id: `${stand.code}${row}${number}`, number, price: prices[stand.tier], status };
+      return { id, number, price: prices[stand.tier], status };
     });
 
     return { row, seats };
   });
 };
 
-const buildStandLayouts = (prices: typeof DEFAULT_PRICES) =>
+const buildStandLayouts = (prices: typeof DEFAULT_PRICES, taken: TakenSeats) =>
   STANDS.reduce<Record<string, SeatRow[]>>((acc, stand) => {
-    acc[stand.id] = buildStandLayout(stand, prices);
+    acc[stand.id] = buildStandLayout(stand, prices, taken);
     return acc;
   }, {});
-
-/* ───────────────────────── geometry ───────────────────────── */
-
-const ellipsePoint = (cx: number, cy: number, rx: number, ry: number, angleDeg: number) => {
-  const rad = ((angleDeg - 90) * Math.PI) / 180;
-  return { x: cx + rx * Math.cos(rad), y: cy + ry * Math.sin(rad) };
-};
-
-const describeEllipticalArc = (
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  startAngle: number,
-  endAngle: number
-) => {
-  const start = ellipsePoint(cx, cy, rx, ry, startAngle);
-  const end = ellipsePoint(cx, cy, rx, ry, endAngle);
-  const largeArc = Math.abs(endAngle - startAngle) > 180 ? 1 : 0;
-  return `M ${start.x} ${start.y} A ${rx} ${ry} 0 ${largeArc} 1 ${end.x} ${end.y}`;
-};
-
-/* ───────────────────────── stadium bowl ───────────────────────── */
-
-const BOWL = { cx: 500, cy: 390, rx: 430, ry: 330 };
-const SEGMENT = 360 / STANDS.length;
-const BAND_GAP = 2.5;
-
-function StadiumMap({
-  occupancyByStand,
-  activeStandId,
-  onSelectStand,
-}: {
-  occupancyByStand: Record<string, { available: number; total: number }>;
-  activeStandId: string | null;
-  onSelectStand: (standId: string) => void;
-}) {
-  const { cx, cy, rx, ry } = BOWL;
-
-  return (
-    <svg
-      viewBox="0 0 1000 780"
-      className="mx-auto w-full max-w-[340px] sm:max-w-[420px]"
-      role="img"
-      aria-label="Stadium map"
-    >
-      <defs>
-        <radialGradient id="turf" cx="42%" cy="34%" r="78%">
-          <stop offset="0%" stopColor="#4a9e52" />
-          <stop offset="100%" stopColor="#2c6b34" />
-        </radialGradient>
-        <clipPath id="outfield-clip">
-          <ellipse cx={cx} cy={cy} rx={rx - 130} ry={ry - 100} />
-        </clipPath>
-      </defs>
-
-      {/* Concourse, so the bowl reads as one structure */}
-      <ellipse
-        cx={cx}
-        cy={cy}
-        rx={rx * 1.02}
-        ry={ry * 1.02}
-        className="fill-gray-100 dark:fill-zinc-800/60"
-      />
-
-      {/* ── Stands ── */}
-      {STANDS.map((stand) => {
-        const start = stand.angle - SEGMENT / 2 + BAND_GAP / 2;
-        const end = stand.angle + SEGMENT / 2 - BAND_GAP / 2;
-        const isActive = activeStandId === stand.id;
-        const occupancy = occupancyByStand[stand.id];
-        const soldOut = occupancy && occupancy.available === 0;
-
-        // Three concentric bands read as upper / middle / lower tiers.
-        const bands = [
-          { r: 1, width: 26, opacity: 0.55 },
-          { r: 0.93, width: 26, opacity: 0.75 },
-          { r: 0.86, width: 26, opacity: 1 },
-        ];
-
-        const labelPoint = ellipsePoint(cx, cy, rx * 1.08, ry * 1.08, stand.angle);
-
-        return (
-          <g
-            key={stand.id}
-            onClick={() => !soldOut && onSelectStand(stand.id)}
-            className={soldOut ? "cursor-not-allowed" : "cursor-pointer"}
-            style={{ opacity: soldOut ? 0.4 : isActive ? 1 : 0.92 }}
-          >
-            {bands.map((band, index) => (
-              <path
-                key={index}
-                d={describeEllipticalArc(cx, cy, rx * band.r, ry * band.r, start, end)}
-                fill="none"
-                strokeWidth={band.width}
-                strokeOpacity={band.opacity}
-                className={TIER_BAND[stand.tier]}
-              />
-            ))}
-
-            {/* Seat texture across the middle band. */}
-            <path
-              d={describeEllipticalArc(cx, cy, rx * 0.93, ry * 0.93, start + 1, end - 1)}
-              fill="none"
-              strokeWidth={18}
-              strokeDasharray="3 6"
-              className="stroke-white/50 dark:stroke-white/15"
-              pointerEvents="none"
-            />
-
-            {/* Highlight ring on the open stand. */}
-            {isActive && (
-              <path
-                d={describeEllipticalArc(cx, cy, rx * 1.04, ry * 1.04, start, end)}
-                fill="none"
-                strokeWidth={4}
-                className="stroke-indigo-500"
-                pointerEvents="none"
-              />
-            )}
-
-            <text
-              x={labelPoint.x}
-              y={labelPoint.y}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              className="fill-gray-500 text-[26px] font-black dark:fill-zinc-400"
-              pointerEvents="none"
-            >
-              {stand.shortLabel}
-            </text>
-          </g>
-        );
-      })}
-
-      {/* ── Playing surface ── */}
-      <ellipse cx={cx} cy={cy} rx={rx - 130} ry={ry - 100} fill="url(#turf)" />
-
-      {/* Mown stripes */}
-      <g clipPath="url(#outfield-clip)" pointerEvents="none">
-        {Array.from({ length: 12 }).map((_, index) => (
-          <rect
-            key={index}
-            x={cx - rx}
-            y={cy - ry + index * 44}
-            width={rx * 2}
-            height={22}
-            fill="#ffffff"
-            opacity={0.05}
-          />
-        ))}
-      </g>
-
-      {/* Boundary rope and 30-yard circle */}
-      <ellipse
-        cx={cx}
-        cy={cy}
-        rx={rx - 136}
-        ry={ry - 106}
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity={0.75}
-        strokeWidth={3}
-        pointerEvents="none"
-      />
-      <ellipse
-        cx={cx}
-        cy={cy}
-        rx={(rx - 130) * 0.56}
-        ry={(ry - 100) * 0.56}
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity={0.45}
-        strokeWidth={2}
-        strokeDasharray="10 10"
-        pointerEvents="none"
-      />
-
-      {/* Pitch strip with creases and stumps */}
-      <g pointerEvents="none">
-        <rect x={cx - 26} y={cy - 96} width={52} height={192} rx={3} fill="#cbb387" />
-        <rect x={cx - 26} y={cy - 96} width={52} height={192} rx={3} fill="#ffffff" opacity={0.06} />
-        {[cy - 70, cy + 70].map((y) => (
-          <line
-            key={y}
-            x1={cx - 22}
-            x2={cx + 22}
-            y1={y}
-            y2={y}
-            stroke="#ffffff"
-            strokeOpacity={0.85}
-            strokeWidth={2}
-          />
-        ))}
-        {[cy - 82, cy + 82].map((y) =>
-          [-6, 0, 6].map((dx) => (
-            <line
-              key={`${y}-${dx}`}
-              x1={cx + dx}
-              x2={cx + dx}
-              y1={y - 7}
-              y2={y + 7}
-              stroke="#ffffff"
-              strokeOpacity={0.9}
-              strokeWidth={2}
-            />
-          ))
-        )}
-      </g>
-    </svg>
-  );
-}
-
-/* ───────────────────────── stand seat map ───────────────────────── */
-
-/** Seats fan along an arc so a stand reads the way it is shaped in the bowl. */
-const FAN = { cx: 450, cy: 1520, baseRadius: 1430, rowGap: 58, spread: 32 };
-
-function seatTransform(rowIndex: number, seatIndex: number, seatCount: number) {
-  const radius = FAN.baseRadius - rowIndex * FAN.rowGap;
-  const step = seatCount > 1 ? FAN.spread / (seatCount - 1) : 0;
-  const angle = -FAN.spread / 2 + seatIndex * step;
-  return { radius, angle };
-}
-
-function StandSeatModal({
-  stand,
-  layout,
-  price,
-  selectedCount,
-  ticketLimit,
-  totalPrice,
-  onClose,
-  onToggle,
-  onProceed,
-}: {
-  stand: Stand;
-  layout: SeatRow[];
-  price: number;
-  selectedCount: number;
-  ticketLimit: number;
-  totalPrice: number;
-  onClose: () => void;
-  onToggle: (rowIndex: number, seatIndex: number) => void;
-  onProceed: () => void;
-}) {
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [onClose]);
-
-  const tier = TIERS.find((t) => t.tier === stand.tier);
-  const seatWidth = 34;
-  const seatHeight = 30;
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-      onClick={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-gray-200 bg-white shadow-2xl sm:rounded-3xl dark:border-zinc-800 dark:bg-zinc-900">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-5 py-4 dark:border-zinc-800">
-          <div className="min-w-0">
-            <span className={`text-[10px] font-bold uppercase tracking-[0.22em] ${tier?.text}`}>
-              {tier?.label} · ₹{price.toLocaleString()} per seat
-            </span>
-            <h3 className="mt-1 text-base font-black text-gray-900 dark:text-gray-50">
-              {stand.label}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-zinc-800 dark:hover:text-gray-200"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Curved seat map */}
-        <div className="flex-1 overflow-y-auto px-4 py-5">
-          <svg viewBox="0 0 900 360" className="w-full min-w-[520px]">
-            {/* Sight line towards the pitch */}
-            <text
-              x={450}
-              y={22}
-              textAnchor="middle"
-              className="fill-gray-400 text-[13px] font-bold uppercase tracking-[0.3em] dark:fill-zinc-500"
-            >
-              Pitch
-            </text>
-            <path
-              d="M 300 36 Q 450 8 600 36"
-              fill="none"
-              strokeWidth={2}
-              strokeDasharray="6 8"
-              className="stroke-gray-300 dark:stroke-zinc-700"
-            />
-
-            {layout.map((row, rowIndex) => {
-              const { radius } = seatTransform(rowIndex, 0, row.seats.length);
-              const halfSpread = (FAN.spread / 2) * (Math.PI / 180);
-              const endX = radius * Math.sin(halfSpread);
-              const endY = FAN.cy - radius * Math.cos(halfSpread);
-
-              return (
-                <g key={row.row}>
-                  {/* Row letter level with each row's end seats */}
-                  {[FAN.cx - endX - 24, FAN.cx + endX + 24].map((x, index) => (
-                    <text
-                      key={index}
-                      x={x}
-                      y={endY + 5}
-                      textAnchor="middle"
-                      className="fill-gray-400 text-[15px] font-bold dark:fill-zinc-500"
-                    >
-                      {row.row}
-                    </text>
-                  ))}
-
-                  {row.seats.map((seat, seatIndex) => {
-                    const { angle } = seatTransform(rowIndex, seatIndex, row.seats.length);
-                    const unavailable = seat.status === "sold" || seat.status === "locked";
-
-                    const seatClass =
-                      seat.status === "selected"
-                        ? "fill-indigo-600 stroke-indigo-600"
-                        : seat.status === "sold"
-                          ? "fill-gray-200 stroke-gray-300 dark:fill-zinc-800 dark:stroke-zinc-700"
-                          : seat.status === "locked"
-                            ? "fill-amber-100 stroke-amber-300 dark:fill-amber-950/50 dark:stroke-amber-900"
-                            : "fill-white stroke-gray-300 hover:fill-indigo-50 hover:stroke-indigo-400 dark:fill-zinc-800 dark:stroke-zinc-600 dark:hover:fill-zinc-700";
-
-                    const labelClass =
-                      seat.status === "selected"
-                        ? "fill-white"
-                        : unavailable
-                          ? "fill-gray-400 dark:fill-zinc-600"
-                          : "fill-gray-500 dark:fill-zinc-300";
-
-                    return (
-                      <g
-                        key={seat.id}
-                        transform={`rotate(${angle} ${FAN.cx} ${FAN.cy})`}
-                        onClick={() => !unavailable && onToggle(rowIndex, seatIndex)}
-                        className={unavailable ? "cursor-not-allowed" : "cursor-pointer"}
-                        role="button"
-                        aria-label={`Seat ${seat.id}, ${seat.status}`}
-                      >
-                        {/* Backrest, then the seat pad — reads as a stadium seat. */}
-                        <rect
-                          x={FAN.cx - seatWidth / 2}
-                          y={FAN.cy - radius - seatHeight / 2}
-                          width={seatWidth}
-                          height={6}
-                          rx={3}
-                          className={seatClass}
-                          strokeWidth={1.5}
-                        />
-                        <rect
-                          x={FAN.cx - seatWidth / 2}
-                          y={FAN.cy - radius - seatHeight / 2 + 7}
-                          width={seatWidth}
-                          height={seatHeight - 7}
-                          rx={5}
-                          className={seatClass}
-                          strokeWidth={1.5}
-                        />
-                        <text
-                          x={FAN.cx}
-                          y={FAN.cy - radius + 5}
-                          textAnchor="middle"
-                          className={`pointer-events-none text-[13px] font-bold ${labelClass}`}
-                        >
-                          {seat.status === "sold" ? "×" : seat.number}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-
-        {/* Footer */}
-        <div className="border-t border-gray-100 px-5 py-4 dark:border-zinc-800">
-          <SeatLegend />
-
-          <div className="mt-3 flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400 dark:text-zinc-500">
-                {selectedCount} of {ticketLimit} seats
-              </p>
-              <p className="text-lg font-black text-gray-900 dark:text-gray-50">
-                ₹{totalPrice.toLocaleString()}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={onProceed}
-              disabled={selectedCount === 0}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-6 py-2.5 text-xs font-bold transition-all ${
-                selectedCount > 0
-                  ? "cursor-pointer bg-indigo-600 text-white shadow-md hover:bg-indigo-700"
-                  : "cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-zinc-800 dark:text-zinc-500"
-              }`}
-            >
-              Review booking
-              <ArrowRight size={14} />
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SeatLegend() {
-  const items = [
-    { label: "Available", className: "border-gray-300 bg-white dark:border-zinc-600 dark:bg-zinc-800" },
-    { label: "Selected", className: "border-indigo-600 bg-indigo-600" },
-    { label: "Blocked", className: "border-amber-300 bg-amber-100 dark:border-amber-900 dark:bg-amber-950/50" },
-    { label: "Sold", className: "border-gray-300 bg-gray-200 dark:border-zinc-700 dark:bg-zinc-800" },
-  ];
-
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {items.map((item) => (
-        <span
-          key={item.label}
-          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-zinc-400"
-        >
-          <span className={`h-3 w-3 rounded-[3px] border ${item.className}`} />
-          {item.label}
-        </span>
-      ))}
-    </div>
-  );
-}
 
 /* ───────────────────────── page ───────────────────────── */
 
@@ -566,6 +116,7 @@ function SportSeatLayoutContent() {
   const [matchLoading, setMatchLoading] = useState(true);
   const { user, loading } = useAuth();
 
+  const dark = useThemeStore((st) => st.mode) === "dark";
   const booking = useSportBookingStore();
   const setItem = useSportBookingStore((s) => s.setItem);
   const setShow = useSportBookingStore((s) => s.setShow);
@@ -573,6 +124,32 @@ function SportSeatLayoutContent() {
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [activeStandId, setActiveStandId] = useState<string | null>(null);
+  const [takenSeats, setTakenSeats] = useState<TakenSeats | null>(null);
+
+  useEffect(() => {
+    if (!match?._id || loading) return;
+    let active = true;
+    const query = user?.id ? `?userId=${encodeURIComponent(user.id)}` : "";
+
+    apiFetch<{ soldSeatIds: string[]; lockedSeatIds: string[] }>(
+      `/sports/seats/${match._id}${query}`,
+      { publicRequest: true }
+    )
+      .then((data) => {
+        if (!active) return;
+        const taken = { sold: new Set(data.soldSeatIds), locked: new Set(data.lockedSeatIds) };
+        setTakenSeats(taken);
+        setSelectedIds((prev) =>
+          prev.filter((seatId) => !taken.sold.has(seatId) && !taken.locked.has(seatId))
+        );
+      })
+      // apiFetch reports the error; seats stay unselectable without real availability.
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, [match?._id, user?.id, loading]);
 
   useEffect(() => {
     let active = true;
@@ -628,6 +205,13 @@ function SportSeatLayoutContent() {
 
   useEffect(() => {
     const root = document.documentElement;
+    if (dark) root.setAttribute("data-over-hero", "");
+    else root.removeAttribute("data-over-hero");
+    return () => root.removeAttribute("data-over-hero");
+  }, [dark]);
+
+  useEffect(() => {
+    const root = document.documentElement;
     const update = () => {
       if (window.matchMedia("(max-width: 639px)").matches) {
         root.style.setProperty("--app-toast-top", "1rem");
@@ -648,9 +232,8 @@ function SportSeatLayoutContent() {
     };
   }, []);
 
-  // Base availability is deterministic; selection is the only mutable state.
   const standLayouts = useMemo(() => {
-    const base = buildStandLayouts(match?.prices ?? DEFAULT_PRICES);
+    const base = buildStandLayouts(match?.prices ?? DEFAULT_PRICES, takenSeats ?? NO_TAKEN_SEATS);
     const selected = new Set(selectedIds);
 
     return Object.fromEntries(
@@ -664,7 +247,7 @@ function SportSeatLayoutContent() {
         })),
       ])
     );
-  }, [match, selectedIds]);
+  }, [match, selectedIds, takenSeats]);
 
   const selectedSeats = useMemo(
     () =>
@@ -676,16 +259,10 @@ function SportSeatLayoutContent() {
 
   const occupancyByStand = useMemo(() => {
     return Object.fromEntries(
-      Object.entries(standLayouts).map(([standId, rows]) => {
-        const seats = rows.flatMap((row) => row.seats);
-        return [
-          standId,
-          {
-            total: seats.length,
-            available: seats.filter((seat) => seat.status === "available").length,
-          },
-        ];
-      })
+      Object.entries(standLayouts).map(([standId, rows]) => [
+        standId,
+        { available: rows.flatMap((row) => row.seats).filter((seat) => seat.status === "available").length },
+      ])
     );
   }, [standLayouts]);
 
@@ -700,6 +277,11 @@ function SportSeatLayoutContent() {
     if (loading) return;
     if (!user) {
       toast.warning("Login required to select seats.");
+      return;
+    }
+
+    if (!takenSeats) {
+      toast.warning("Seat availability is still loading.");
       return;
     }
 
@@ -741,142 +323,161 @@ function SportSeatLayoutContent() {
     );
   }
 
-  const activeStand = STANDS.find((stand) => stand.id === activeStandId) ?? null;
-  const activeLayout = activeStand ? standLayouts[activeStand.id] : null;
+  const stadiumStands: StadiumStand[] = STANDS.map((stand) => {
+    const tier = TIERS.find((t) => t.tier === stand.tier)!;
+    return {
+      id: stand.id,
+      label: stand.label,
+      shortLabel: stand.shortLabel,
+      angle: stand.angle,
+      tierLabel: tier.label,
+      color: !dark && stand.tier === "standard" ? "#64748b" : tier.color,
+      price: match.prices[stand.tier],
+    };
+  });
+
+  const soldOutAll =
+    takenSeats !== null && takenSeats.sold.size >= STANDS.length * STAND_ROWS * STAND_SEATS;
+
+  const subText = dark ? "text-white/65" : "text-slate-600";
 
   return (
-    <PageTransition>
-      <div className="bg-background min-h-screen select-none pb-32 pt-24">
-        <div className="mx-auto max-w-4xl space-y-4 px-5">
-          <CategoryBackButton onClick={() => router.push(`/sports/${match._id}`)} />
-
-          {/* Header */}
-          <div className="text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-indigo-600 dark:text-indigo-400">
-              Stadium Map
-            </p>
-            <h1 className="mt-1.5 text-xl font-black text-gray-900 sm:text-2xl dark:text-gray-50">
-              {match.teamA} <span className="font-medium text-gray-400 dark:text-zinc-500">vs</span>{" "}
-              {match.teamB}
-            </h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-zinc-400">
-              {match.venue}, {match.city} · Select a stand to choose seats
-            </p>
-          </div>
-
-          {/* Bowl */}
-          <section className={`${CATEGORY_PANEL} p-3 sm:p-5`}>
-            <StadiumMap
-              occupancyByStand={occupancyByStand}
-              activeStandId={activeStandId}
-              onSelectStand={setActiveStandId}
-            />
-
-            {/* Tier key with prices */}
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-gray-100 pt-4 dark:border-zinc-800">
-              {TIERS.map((tier) => (
-                <span key={tier.tier} className="inline-flex items-center gap-1.5">
-                  <span className={`h-2.5 w-2.5 rounded-full ${tier.swatch}`} />
-                  <span className="text-[11px] font-bold text-gray-700 dark:text-zinc-300">
-                    {tier.label}
-                  </span>
-                  <span className="text-[11px] text-gray-500 dark:text-zinc-400">
-                    ₹{match.prices[tier.tier].toLocaleString()}
-                  </span>
-                </span>
-              ))}
-            </div>
-          </section>
-
-          {/* Stand list — a tappable alternative to the map */}
-          <section className={`${CATEGORY_PANEL} p-4`}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400 dark:text-zinc-500">
-              Stands
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {STANDS.map((stand) => {
-                const occupancy = occupancyByStand[stand.id];
-                const soldOut = occupancy?.available === 0;
-                const tier = TIERS.find((t) => t.tier === stand.tier);
-                const picked = selectedSeats.filter((seat) => seat.id.startsWith(stand.code)).length;
-
-                return (
-                  <button
-                    key={stand.id}
-                    type="button"
-                    disabled={soldOut}
-                    onClick={() => setActiveStandId(stand.id)}
-                    className={`rounded-xl border px-3 py-2.5 text-left transition-all ${
-                      soldOut
-                        ? "cursor-not-allowed border-gray-100 bg-gray-50 opacity-60 dark:border-zinc-800 dark:bg-zinc-800/50"
-                        : "cursor-pointer border-gray-200 bg-white hover:border-indigo-400 hover:shadow-sm dark:border-zinc-700 dark:bg-zinc-800/50 dark:hover:border-indigo-500"
-                    }`}
-                  >
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-black text-gray-900 dark:text-gray-50">
-                        {stand.label}
-                      </span>
-                      {picked > 0 && (
-                        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[9px] font-bold text-white">
-                          {picked}
-                        </span>
-                      )}
-                    </span>
-                    <span className={`mt-0.5 block text-[10px] font-bold uppercase tracking-wider ${tier?.text}`}>
-                      {tier?.label} · ₹{match.prices[stand.tier].toLocaleString()}
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-gray-500 dark:text-zinc-400">
-                      {soldOut ? "Sold out" : `${occupancy?.available ?? 0} seats left`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-
-        {/* Sticky summary — lets you proceed after closing a stand */}
-        {selectedSeats.length > 0 && (
-          <div className="fixed inset-x-0 bottom-16 z-30 border-t border-gray-100 bg-white/95 px-5 py-3 backdrop-blur sm:bottom-0 dark:border-zinc-800 dark:bg-zinc-950/95">
-            <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="truncate text-[11px] font-medium text-gray-500 dark:text-zinc-400">
-                  {selectedSeats.map((seat) => seat.id).join(", ")}
-                </p>
-                <p className="text-base font-black text-gray-900 dark:text-gray-50">
-                  ₹{totalPrice.toLocaleString()}
-                  <span className="ml-1.5 text-[11px] font-medium text-gray-500 dark:text-zinc-400">
-                    {selectedSeats.length} of {ticketLimit} seats
-                  </span>
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={goToReviewBooking}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-700"
-              >
-                <Check size={14} />
-                Review booking
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeStand && activeLayout && (
-          <StandSeatModal
-            stand={activeStand}
-            layout={activeLayout}
-            price={match.prices[activeStand.tier]}
-            selectedCount={selectedSeats.length}
-            ticketLimit={ticketLimit}
-            totalPrice={totalPrice}
-            onClose={() => setActiveStandId(null)}
-            onToggle={(rowIndex, seatIndex) => toggleSeat(activeStand.id, rowIndex, seatIndex)}
-            onProceed={goToReviewBooking}
-          />
-        )}
+    <div
+      className="fixed inset-0 z-0 select-none overflow-hidden"
+      style={{ background: dark ? "#060914" : "#e9eef9" }}
+    >
+      {/* The stadium fills the whole screen */}
+      <div className="absolute inset-x-0 bottom-[9.5rem] top-[8.25rem] sm:bottom-[8.25rem]">
+        <StadiumView
+          dark={dark}
+          stands={stadiumStands}
+          layouts={standLayouts}
+          activeStandId={activeStandId}
+          onSelectStand={setActiveStandId}
+          onToggle={toggleSeat}
+        />
       </div>
-    </PageTransition>
+
+      {/* Header: back button and match, top-left under the navbar */}
+      <div className="absolute inset-x-0 top-[4.75rem] z-10 px-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.push(`/sports/${match._id}`)}
+            aria-label="Back to match"
+            className={`grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border transition ${
+              dark
+                ? "border-white/15 bg-white/10 text-white hover:bg-white/20"
+                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+            }`}
+          >
+            <ArrowLeft size={17} />
+          </button>
+          <div className="min-w-0 leading-tight">
+            <p className={`truncate text-base font-black sm:text-lg ${dark ? "text-white" : "text-slate-900"}`}>
+              {match.teamA} <span className={`font-medium ${subText}`}>vs</span> {match.teamB}
+            </p>
+            <p className={`truncate text-xs font-semibold ${subText}`}>
+              {match.venue}, {match.city}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {soldOutAll && (
+        <div className="absolute inset-x-0 top-[8.5rem] z-10 flex justify-center px-4">
+          <NotifyMeButton type="soldout" category="sport" itemId={match._id} />
+        </div>
+      )}
+
+      {/* Bottom dock: stands + summary */}
+      <div
+        className={`absolute inset-x-0 bottom-0 z-20 border-t backdrop-blur-xl ${
+          dark ? "border-white/10 bg-[#070b18]/85" : "border-slate-200 bg-white/90"
+        }`}
+      >
+        <div className="mx-auto max-w-5xl px-4 pb-3 pt-2.5">
+          <div className="flex gap-2 overflow-x-auto px-1 pb-2 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {STANDS.map((stand) => {
+              const occupancy = occupancyByStand[stand.id];
+              const soldOut = occupancy?.available === 0;
+              const tier = TIERS.find((t) => t.tier === stand.tier)!;
+              const picked = selectedSeats.filter((seat) => seat.id.startsWith(stand.code)).length;
+              const active = activeStandId === stand.id;
+              const tierColor = !dark && stand.tier === "standard" ? "#64748b" : tier.color;
+
+              return (
+                <button
+                  key={stand.id}
+                  type="button"
+                  disabled={soldOut}
+                  onClick={() => setActiveStandId(stand.id)}
+                  className={`relative flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+                    active
+                      ? "border-indigo-500 bg-indigo-500/15 shadow-[0_0_0_1px_rgba(99,102,241,0.5)]"
+                      : dark
+                        ? "border-white/10 bg-white/5 hover:border-white/25"
+                        : "border-slate-200 bg-white hover:border-indigo-300"
+                  }`}
+                >
+                  <span className="h-6 w-1 rounded-full" style={{ background: tierColor }} />
+                  <span className="leading-tight">
+                    <span className={`block text-[12px] font-black ${dark ? "text-white" : "text-slate-900"}`}>
+                      {stand.label}
+                    </span>
+                    <span className={`block text-[10px] font-semibold ${subText}`}>
+                      {soldOut ? "Sold out" : `${tier.label} · ₹${match.prices[stand.tier].toLocaleString()}`}
+                    </span>
+                  </span>
+                  {picked > 0 && (
+                    <span className="absolute -right-1 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-indigo-600 px-1 text-[9px] font-bold text-white">
+                      {picked}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              {selectedSeats.length > 0 ? (
+                <>
+                  <div className="flex max-w-full flex-wrap gap-1.5">
+                    {selectedSeats.map((seat) => (
+                      <span
+                        key={seat.id}
+                        className="rounded-md bg-indigo-600 px-2 py-0.5 text-[11px] font-black tracking-wide text-white"
+                      >
+                        {seat.id}
+                      </span>
+                    ))}
+                  </div>
+                  <p className={`mt-1 text-base font-black ${dark ? "text-white" : "text-slate-900"}`}>
+                    ₹{totalPrice.toLocaleString()}
+                    <span className={`ml-1.5 text-[11px] font-medium ${subText}`}>
+                      {selectedSeats.length} of {ticketLimit} seats
+                    </span>
+                  </p>
+                </>
+              ) : (
+                <p className={`text-[12px] font-semibold ${subText}`}>
+                  Tap a stand, then pick your seats (up to {ticketLimit}).
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={goToReviewBooking}
+              disabled={selectedSeats.length === 0}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Check size={14} />
+              Review booking
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

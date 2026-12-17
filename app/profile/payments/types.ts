@@ -17,7 +17,6 @@ export type PaymentTransaction = {
 export type SavedMethod = {
   method: PaymentMethod;
   label: string;
-  detail: string;
 };
 
 export type PaymentStat = {

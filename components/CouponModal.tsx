@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BadgePercent, Sparkles } from "lucide-react";
 import { useThemeStore } from "@/store/themeStore";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import { formatOfferDate, toAppliedCoupon } from "@/lib/offers";
@@ -35,6 +36,7 @@ const CouponModal = ({
   const [coupons, setCoupons] = useState<UserCoupon[]>([]);
   const [loading, setLoading] = useState(Boolean(user));
   const [error, setError] = useState<string | null>(null);
+  useEscapeKey(true, onClose);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,6 +98,9 @@ const CouponModal = ({
       }`}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Coupons"
         initial={{ y: 60 }}
         animate={{ y: 0 }}
         exit={{ y: 60 }}

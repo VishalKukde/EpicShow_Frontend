@@ -14,8 +14,13 @@ import AssistantChat from "@/app/profile/chat/components/AssistantChat";
  */
 export default function AdminChatPanel() {
     return (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <AssistantChat />
+        <div className="flex min-h-0 flex-1 flex-col p-4">
+            <div
+                className="admin-lux-card flex min-h-0 flex-1 flex-col overflow-hidden"
+                style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
+            >
+                <AssistantChat />
+            </div>
         </div>
     );
 }

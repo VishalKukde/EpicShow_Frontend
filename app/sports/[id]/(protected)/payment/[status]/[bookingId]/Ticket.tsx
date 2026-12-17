@@ -6,6 +6,8 @@ import DownloadTicketButton from "@/app/movies/[id]/(protected)/payment/componen
 import ResetSportStores from "@/app/sports/[id]/(protected)/payment/components/ResetSportStores";
 import { serverFetch } from "@/lib/serverFetch";
 import type { Payment } from "@/types/Payment";
+import TicketQr from "@/components/TicketQr";
+import qrStyles from "@/components/TicketQr.module.css";
 
 interface Props {
   id: string;
@@ -56,6 +58,12 @@ export default async function Ticket({ id, status, bookingId }: Props) {
       text: "text-rose-600",
       title: "Payment Failed",
       message: "Your payment was not successful",
+    },
+    refunded: {
+      bg: "bg-rose-100",
+      text: "text-rose-600",
+      title: "Booking Cancelled",
+      message: "The amount has been added to your wallet",
     },
   } as const;
 
@@ -121,11 +129,14 @@ export default async function Ticket({ id, status, bookingId }: Props) {
 
           <div className="p-6 border-b border-dashed">
             <div className="flex items-center gap-4">
-              <AnimatedCheck status={resolvedStatus} />
+              <AnimatedCheck status={resolvedStatus === "success" ? "success" : "failed"} />
               <div>
                 <h1 className="text-xl font-bold">{theme.title}</h1>
                 <p className="text-gray-500 text-sm">{theme.message}</p>
               </div>
+              {resolvedStatus === "success" && (
+                <TicketQr bookingId={booking._id} className={qrStyles.corner} />
+              )}
             </div>
           </div>
 
@@ -183,7 +194,16 @@ export default async function Ticket({ id, status, bookingId }: Props) {
 
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3 sm:gap-4">
           <DownloadTicketButton
-            booking={{ _id: bookingId }}
+            booking={{
+              _id: bookingId,
+              status: booking.status,
+              date: booking.schedule?.date,
+              slot: booking.schedule?.time,
+              seatIds: booking.seatIds,
+              amount: booking.amount,
+            }}
+            title={matchTitle}
+            venue={venueLabel}
             payment={{ paymentId: payment?.paymentId || booking.paymentId || undefined }}
           />
           <Link

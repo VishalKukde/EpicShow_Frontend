@@ -1,4 +1,4 @@
-export type BookingType = "movies" | "sports" | "gaming" | "trains";
+export type BookingType = "movies" | "sports" | "gaming" | "trains" | "events";
 
 export type ActivePage =
   | "dashboard"
@@ -11,6 +11,8 @@ export type ActivePage =
   | "add-movie"
   | "add-sport"
   | "add-gaming"
+  | "events"
+  | "add-event"
   | "add-train"
   // Operations Hub
   | "orders"
@@ -84,6 +86,7 @@ export type MonthlyCategoryBreakdown = {
   sports?: { count?: number; sales?: number };
   gaming?: { count?: number; sales?: number };
   trains?: { count?: number; sales?: number };
+  events?: { count?: number; sales?: number };
 };
 
 export type MonthlyRevenueItem = {

@@ -35,14 +35,14 @@ const corePillars = [
   {
     title: "Rail & Travel Engine",
     description:
-      "Integrated train booking module supporting PNR status tracking, passenger management, departure expiry tags, and automated refund processing.",
+      "Integrated train booking module supporting PNR status tracking, passenger management, departure expiry tags, and wallet refunds.",
     icon: Train,
     accent: "text-cyan-500 bg-cyan-500/10 border-cyan-500/20",
   },
   {
     title: "Financial Ledger & Wallet",
     description:
-      "Secure wallet infrastructure with top-up options, instant refund credits for cancelled tickets, discount coupon tracking, and statement downloads.",
+      "Secure wallet infrastructure with top-up options, wallet refunds for cancelled tickets, discount coupon tracking, and statement downloads.",
     icon: WalletCards,
     accent: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
   },

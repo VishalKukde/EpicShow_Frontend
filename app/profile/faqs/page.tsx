@@ -9,7 +9,7 @@ const faqItems = [
     category: "Bookings",
     question: "How do I cancel a ticket booking?",
     answer:
-      "Navigate to Profile > My Activity, select your booking card, and click 'Cancel Booking'. If the event or show is eligible, your refund will automatically enter the refund queue.",
+      "Navigate to Profile > My Activity, select your booking card, and click 'Cancel Booking'. If the event or show is eligible, your refund will automatically enter the refund queue. Once approved, it is credited to your EpicShow wallet.",
   },
   {
     category: "Bookings",
@@ -21,7 +21,7 @@ const faqItems = [
     category: "Payments",
     question: "Money was debited, but my booking failed. What should I do?",
     answer:
-      "Our system reconciles pending transactions every 10–15 minutes. If your booking is not created, the full amount will automatically refund to your wallet or original payment source.",
+      "Our system reconciles pending transactions every 10–15 minutes. If your booking is not created, contact support. Refunds are credited to your EpicShow wallet once approved; they are not sent back to a bank account or card.",
   },
   {
     category: "Payments",
@@ -33,7 +33,7 @@ const faqItems = [
     category: "Refunds",
     question: "How long does it take for refunds to reflect?",
     answer:
-      "Wallet refunds are processed instantly. Razorpay card/bank refunds typically take 3–5 business days to reflect in your bank account statement.",
+      "All refunds are credited to your EpicShow wallet, instantly once our team approves them. There are no bank or card refunds, whichever method you paid with.",
   },
   {
     category: "Account",

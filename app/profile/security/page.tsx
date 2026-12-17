@@ -1,5 +1,6 @@
 "use client";
 
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { setToken } from "@/lib/tokenStore";
@@ -54,6 +55,8 @@ export default function SecurityPage() {
     }
   };
 
+  useEscapeKey(showLoginAgainPrompt, () => setShowLoginAgainPrompt(false));
+
   return (
     <div className="space-y-5 px-3 py-2 pb-6 select-none sm:px-4 lg:px-0">
       {/* Admin-Style Top Toolbar */}
@@ -104,6 +107,9 @@ export default function SecurityPage() {
               <button
                 type="button"
                 onClick={() => setShowLoginAgainPrompt(false)}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Password updated"
                 className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
               >
                 Later

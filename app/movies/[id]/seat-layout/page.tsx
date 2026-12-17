@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import SeatsQuickAction from "./components/SeatsQuickAction";
 import ScreenIndicator from "./components/ScreenIndicator";
 import Seats from "./components/Seats";
+import seatStyles from "./components/seats.module.css";
+import NotifyMeButton from "@/components/alerts/NotifyMeButton";
 import { Seat } from "@/types/Seat";
 import PageTransition from "@/app/components/PageTransition";
 import { useRouter, useParams } from "next/navigation";
@@ -30,6 +32,7 @@ export default function SeatLayout() {
 
 function SeatLayoutContent() {
   const router = useRouter();
+  const routeId = String(useParams()?.id ?? "");
   const mode = useThemeStore((s) => s.mode);
   // ✅ FIXED TYPE
   const [scale] = useState(1.9);
@@ -93,7 +96,40 @@ function SeatLayoutContent() {
   return (
     <PageTransition>
 
-      <div className="relative bg-background sm:px-28 pt-18 pb-20 select-none">
+      <div className={`${seatStyles.hall} relative min-h-screen bg-background pb-24 pt-18 select-none`}>
+        {/* What is being booked */}
+        {seats.length > 0 && booking.item && (
+          <div className="mb-2 px-4 text-center">
+            <h1 className="truncate text-base font-semibold">{booking.item.name}</h1>
+            <p className="truncate text-xs opacity-65">
+              {[
+                booking.venue,
+                booking.date &&
+                  new Date(`${booking.date}T00:00:00`).toLocaleDateString("en-IN", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                  }),
+                booking.slot,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+        )}
+
+        {seats.length > 0 && seats.every((row) => row.seats.every((seat) => seat.status === "sold")) && (
+          <div className="mb-3 px-4">
+            <NotifyMeButton
+              type="soldout"
+              category="movie"
+              itemId={String(booking.item?._id ?? routeId)}
+              cinemaId={booking.venueId}
+              date={booking.date}
+              slot={booking.slot}
+            />
+          </div>
+        )}
 
         {/* 🎬 Screen */}
         <ScreenIndicator />

@@ -20,6 +20,8 @@ import { toast } from "@/lib/toast";
 import type { Booking } from "@/types/Booking";
 import type { Payment } from "@/types/Payment";
 import TrainLoader from "../../../../components/TrainLoader";
+import TicketQr from "@/components/TicketQr";
+import qrStyles from "@/components/TicketQr.module.css";
 
 type TicketData = {
   booking: Booking & {
@@ -135,6 +137,8 @@ export default function TrainPaymentStatusPage() {
                   <p className="mt-1 break-all font-semibold">{bookingId}</p>
                 </div>
               )}
+
+              {success && <TicketQr bookingId={bookingId} className={qrStyles.block} />}
             </div>
 
             <div className="flex-1 p-5 sm:p-6 lg:p-8">

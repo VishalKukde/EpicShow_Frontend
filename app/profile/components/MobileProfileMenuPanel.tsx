@@ -29,6 +29,7 @@ UserRoundCheck,
 Wallet,
 Heart
 } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useNotificationStore } from "@/store/notificationStore";
@@ -63,7 +64,7 @@ const menuSections: MenuSection[] = [
       { href: "/profile/bookings/sports", icon: Trophy, label: "Sports" },
       { href: "/profile/bookings/trains", icon: TrainFront, label: "Trains" },
       { href: "/profile/bookings/gaming", icon: Gamepad2, label: "Gaming" },
-      // { href: "/profile/bookings/events", icon: Ticket, label: "Events" },
+      { href: "/profile/bookings/events", icon: CalendarDays, label: "Events" },
       // { href: "/profile/bookings/concerts", icon: Music2, label: "Concerts" },
       // { href: "/profile/bookings/flights", icon: Plane, label: "Flights" },
       // { href: "/profile/bookings/hotels", icon: Hotel, label: "Hotels" },

@@ -84,6 +84,21 @@
   padding-right: 42px; /* clear of the close button */
 }
 
+/* Entry QR in the stub; smaller while the stub is stacked above the details. */
+.stubQr {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin: 10px 0;
+}
+
+@media (max-width: 899px) {
+  .stubQr img {
+    width: 96px;
+    height: 96px;
+  }
+}
+
 @media (min-width: 900px) {
   .stubTop {
     padding-right: 0;

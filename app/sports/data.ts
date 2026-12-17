@@ -48,5 +48,25 @@ export const isMatchCompleted = (date: string) => {
   return matchTime < startOfToday;
 };
 
+/** "07:30 PM" / "19:30" -> hours and minutes, or null. */
+const parseClock = (time?: string) => {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec((time || "").trim());
+  if (!m) return null;
+  let hours = Number(m[1]) % 12;
+  if (/pm/i.test(m[3] || "")) hours += 12;
+  if (!m[3]) hours = Number(m[1]);
+  return { hours, minutes: Number(m[2]) };
+};
+
+/** True once the kick-off time (not just the date) has passed. Used to hide played matches from the public list. */
+export const hasMatchStarted = (date: string, time?: string) => {
+  const start = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(start.getTime())) return false;
+  const clock = parseClock(time);
+  if (clock) start.setHours(clock.hours, clock.minutes, 0, 0);
+  else start.setHours(23, 59, 59, 999); // no usable time: treat as ending at the end of the day
+  return start.getTime() <= Date.now();
+};
+
 export const MATCH_COMPLETED_MESSAGE =
   "This match has already been played. Booking is closed.";

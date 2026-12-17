@@ -10,6 +10,7 @@ export interface Movie {
   avg_rating?: number;
   total_reviews?: number;
   releaseDate?: string; // ✅ add this
+  trailerUrl?: string;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -22,6 +22,7 @@ import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
 
 const PaymentPage = () => {
   const router = useRouter();
+  const { id } = useParams();
   const { user, updateUser } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingMessage, setProcessingMessage] = useState("Confirming your payment...");
@@ -38,6 +39,14 @@ const PaymentPage = () => {
   const walletInsufficient = method === "wallet" && walletBalance < payableAmount;
   const ticketCount = seats.length > 0 ? seats.length : 1;
   const disabledMethods = getDisabledPaymentMethods(user);
+
+  // Nothing to pay for (reload or direct link): go back instead of waiting forever.
+  useEffect(() => {
+    if (isProcessing || loading) return;
+    const hasBooking = Boolean(useGamingBookingStore.getState().item);
+    if (hasBooking && usePaymentStore.getState().verifiedAmount != null) return;
+    router.replace(hasBooking ? `/gaming/${id}/review` : `/gaming/${id}`);
+  }, [isProcessing, loading, verifiedAmount, id, router]);
 
   useEffect(() => {
     setMethod(resolvePreferredPaymentMethod(user, payableAmount));
@@ -276,7 +285,7 @@ const PaymentPage = () => {
     );
   }
 
-  if (!verifiedAmount && !loading) {
+  if (verifiedAmount == null && !loading) {
     return (
       <div
         className={`min-h-screen flex items-center justify-center ${

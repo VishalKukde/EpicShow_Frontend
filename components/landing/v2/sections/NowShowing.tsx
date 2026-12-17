@@ -1,9 +1,10 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Star, Ticket } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Star, Ticket } from "lucide-react";
 import { formatRuntime, type LandingMovie } from "../../shared/useLandingMovies";
 import SectionHeading from "./SectionHeading";
 import styles from "../landingV2.module.css";
@@ -14,7 +15,30 @@ type NowShowingProps = {
 };
 
 export default function NowShowing({ movies, loading }: NowShowingProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  // Grey out an arrow once the list can't scroll further that way.
+  const updateEdges = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const start = el.scrollLeft <= 4;
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    setEdges((current) => (current.start === start && current.end === end ? current : { start, end }));
+  }, []);
+
+  useEffect(() => {
+    updateEdges();
+    window.addEventListener("resize", updateEdges);
+    return () => window.removeEventListener("resize", updateEdges);
+  }, [movies.length, updateEdges]);
+
   if (!loading && movies.length === 0) return null;
+
+  const scrollByPage = (direction: 1 | -1) => {
+    const el = trackRef.current;
+    el?.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
+  };
 
   return (
     <section>
@@ -26,17 +50,45 @@ export default function NowShowing({ movies, loading }: NowShowingProps) {
           </>
         }
         subtitle="The latest releases on the big screen — pick a title, choose your seat and walk in with an instant e-ticket."
-        action={{ label: "View all movies", href: "/movies" }}
+        aside={
+          <Link href="/movies" className={`${styles.btnGhost} self-start sm:self-auto`}>
+            View all movies
+            <ArrowUpRight size={16} />
+          </Link>
+        }
       />
 
+      {/* Arrows sit on the two ends of the row and show on hover. */}
+      <div className={`${styles.rowWrap} relative`}>
+        <button
+          type="button"
+          aria-label="Scroll left"
+          disabled={edges.start}
+          onClick={() => scrollByPage(-1)}
+          className={`${styles.sideArrow} ${styles.sideArrowPrev}`}
+        >
+          <ChevronLeft size={36} strokeWidth={2.5} />
+        </button>
+        <button
+          type="button"
+          aria-label="Scroll right"
+          disabled={edges.end}
+          onClick={() => scrollByPage(1)}
+          className={`${styles.sideArrow} ${styles.sideArrowNext}`}
+        >
+          <ChevronRight size={36} strokeWidth={2.5} />
+        </button>
+
       <div
-        className={`${styles.noScrollbar} -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto overflow-y-hidden px-5 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible lg:px-0`}
+        ref={trackRef}
+        onScroll={updateEdges}
+        className={`${styles.noScrollbar} -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto overflow-y-hidden px-5 pb-4 pt-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:-mx-4 lg:scroll-px-4 lg:gap-6 lg:px-4`}
       >
         {loading
           ? Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="aspect-2/3 w-[62vw] max-w-60 shrink-0 animate-pulse snap-start rounded-[22px] sm:w-60 lg:w-auto lg:max-w-none"
+                className="aspect-2/3 w-[62vw] max-w-60 shrink-0 animate-pulse snap-start rounded-[22px] sm:w-60"
                 style={{ background: "var(--lx-line)" }}
               />
             ))
@@ -47,11 +99,12 @@ export default function NowShowing({ movies, loading }: NowShowingProps) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.6, delay: (i % 5) * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
-                className="w-[62vw] max-w-60 shrink-0 snap-start sm:w-60 lg:w-auto lg:max-w-none"
+                className="w-[62vw] max-w-60 shrink-0 snap-start sm:w-60"
               >
                 <MovieTile movie={movie} rank={i + 1} />
               </motion.div>
             ))}
+      </div>
       </div>
     </section>
   );
@@ -67,7 +120,7 @@ function MovieTile({ movie, rank }: { movie: LandingMovie; rank: number }) {
         src={movie.imageUrl || "/dummy.webp"}
         alt={movie.title}
         fill
-        sizes="(max-width: 640px) 62vw, (max-width: 1024px) 240px, 20vw"
+        sizes="(max-width: 640px) 62vw, 240px"
         className={styles.movieCardImg}
       />
       <div className={styles.cardShade} />

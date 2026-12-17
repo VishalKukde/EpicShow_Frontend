@@ -1,0 +1,195 @@
+/* Theme variables from globals.css, so both themes follow automatically. */
+.root {
+  --search-accent: #4f46e5;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+:global(.theme-dark) .root {
+  --search-accent: #818cf8;
+}
+
+.controls {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--explore-input-bg);
+  padding: 10px 14px;
+}
+
+.field:focus-within {
+  border-color: var(--search-accent);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+}
+
+.muted {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--explore-input-bg);
+  color: var(--text-primary);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter option {
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.filter:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid var(--search-accent);
+  outline-offset: 2px;
+}
+
+.clear {
+  color: var(--search-accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.results {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 16px 20px;
+}
+
+.message {
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.error {
+  color: #e11d48;
+  font-size: 13px;
+  text-align: center;
+}
+
+.group {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.note {
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--explore-card-bg);
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option[aria-selected="true"] {
+  border-color: var(--search-accent);
+  background: var(--explore-card-hover);
+}
+
+.thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.title,
+.subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.when {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+  color: var(--text-muted);
+  font-size: 11px;
+}

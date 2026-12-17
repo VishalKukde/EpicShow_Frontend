@@ -3,33 +3,12 @@
 type OgPosterProps = {
   title: string;
   description: string;
-  venue: string;
-  location: string;
-  dateTime: string;
-  price: string;
   posterUrl: string | null;
-};
-
-const labelStyle = {
-  fontSize: 17,
-  letterSpacing: "0.09em",
-  textTransform: "uppercase" as const,
-  color: "rgba(226, 232, 240, 0.72)",
-};
-
-const valueStyle = {
-  fontSize: 33,
-  fontWeight: 650,
-  color: "#f8fafc",
 };
 
 export default function OgPoster({
   title,
   description,
-  venue,
-  location,
-  dateTime,
-  price,
   posterUrl,
 }: OgPosterProps) {
   return (
@@ -207,31 +186,6 @@ export default function OgPoster({
               {description}
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 14,
-                marginTop: "auto",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
-                <span style={labelStyle}>Venue</span>
-                <span style={valueStyle}>{venue}</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
-                <span style={labelStyle}>Location</span>
-                <span style={valueStyle}>{location}</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
-                <span style={labelStyle}>Date & Time</span>
-                <span style={valueStyle}>{dateTime}</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
-                <span style={labelStyle}>Starting Price</span>
-                <span style={valueStyle}>{price}</span>
-              </div>
-            </div>
           </div>
 
           <div

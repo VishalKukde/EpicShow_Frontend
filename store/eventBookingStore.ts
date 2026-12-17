@@ -1,112 +1,50 @@
-import type { Event } from "@/types/Event";
+import type { Event, EventTicketLine } from "@/types/Event";
 import type { AppliedCoupon } from "@/types/Offer";
-import { Seat } from "@/types/Seat";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type BookingType = "event";
-
 type BookingState = {
-  bookingId: string | null;
-  type: BookingType;
   item: Event | null;
-  venueId: string | null;
-  venue: string | null;
-  date: string | null;
-  slot: string | null;
+  tickets: EventTicketLine[];
+  totalPrice: number;
   appliedCoupon: AppliedCoupon | null;
   redeemReward: boolean;
-  seats: Seat[];
-  totalPrice: number;
-  expireAt: string | null;
 
-  setBookingId: (id: string) => void;
-  setItem: (type: BookingType, item: Event | null) => void;
-  setShow: (venueId: string, venue: string, date: string, slot: string) => void;
-  setSeats: (seats: Seat[], price: number) => void;
-  setExpireAt: (time: string | null) => void;
+  /** Stores the chosen tickets for an event and drops any old coupon. */
+  setSelection: (item: Event, tickets: EventTicketLine[]) => void;
   applyCoupon: (coupon: AppliedCoupon) => void;
   removeCoupon: () => void;
   setRedeemReward: (enabled: boolean) => void;
   resetBooking: () => void;
 };
 
+const EMPTY = {
+  item: null,
+  tickets: [],
+  totalPrice: 0,
+  appliedCoupon: null,
+  redeemReward: false,
+};
+
 export const useEventBookingStore = create<BookingState>()(
   persist(
     (set) => ({
-      bookingId: null,
-      type: "event",
-      item: null,
-      venueId: null,
-      venue: null,
-      date: null,
-      slot: null,
-      seats: [],
-      totalPrice: 0,
-      appliedCoupon: null,
-      redeemReward: false,
-      expireAt: null,
+      ...EMPTY,
 
-      setBookingId: (id) => set({ bookingId: id }),
-      setItem: (_type, item) =>
+      setSelection: (item, tickets) =>
         set({
-          type: "event",
           item,
-        }),
-
-      setShow: (venueId, venue, date, slot) =>
-        set({
-          venueId,
-          venue,
-          date,
-          slot,
-        }),
-
-      setSeats: (seats, price) =>
-        set({
-          seats,
-          totalPrice: price,
+          tickets,
+          totalPrice: tickets.reduce((sum, line) => sum + line.price * line.quantity, 0),
           appliedCoupon: null,
         }),
 
-      setExpireAt: (time) =>
-        set({
-          expireAt: time,
-        }),
-
-      applyCoupon: (coupon) =>
-        set({
-          appliedCoupon: coupon,
-        }),
-
-      removeCoupon: () =>
-        set({
-          appliedCoupon: null,
-        }),
-
-      setRedeemReward: (enabled) =>
-        set({
-          redeemReward: enabled,
-        }),
-
-      resetBooking: () =>
-        set({
-          bookingId: null,
-          type: "event",
-          item: null,
-          venueId: null,
-          venue: "",
-          date: "",
-          slot: "",
-          seats: [],
-          totalPrice: 0,
-          appliedCoupon: null,
-          redeemReward: false,
-          expireAt: null,
-        }),
+      applyCoupon: (coupon) => set({ appliedCoupon: coupon }),
+      removeCoupon: () => set({ appliedCoupon: null }),
+      setRedeemReward: (enabled) => set({ redeemReward: enabled }),
+      resetBooking: () => set(EMPTY),
     }),
-    {
-      name: "event-booking-store",
-    }
+    // Versioned name: the old seat-based selection does not fit this shape.
+    { name: "event-booking-v2" }
   )
 );

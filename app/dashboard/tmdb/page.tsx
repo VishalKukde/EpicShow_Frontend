@@ -4,6 +4,7 @@ import { useState } from "react";
 import ProtectedRoute from "@/app/components/ProtectedRoute";
 import { useThemeStore } from "@/store/themeStore";
 import { apiFetch } from "@/lib/api";
+import { fetchTmdbDiscover } from "@/lib/tmdbDiscover";
 
 const LANGUAGE_OPTIONS = [
   { label: "Hollywood (EN)", value: "en" },
@@ -16,6 +17,8 @@ type TmdbMovie = {
   description: string;
   genre: string[];
   imageUrl: string | null;
+  backdropUrl?: string | null;
+  trailerUrl?: string | null;
   language: string;
   runtimeMinutes: number | null;
   rating: number | null;
@@ -40,7 +43,7 @@ export default function TmdbDashboardPage() {
     setStatus("loading");
     setError(null);
     try {
-      const res = await fetch(`/api/tmdb/discover?lang=${language}&page=${page}`);
+      const res = await fetchTmdbDiscover(`lang=${language}&page=${page}`);
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data?.message || "Failed to fetch TMDB movies");
@@ -82,6 +85,8 @@ export default function TmdbDashboardPage() {
           description: movie.description,
           genre: movie.genre,
           imageUrl: movie.imageUrl,
+          backdropUrl: movie.backdropUrl ?? undefined,
+          trailerUrl: movie.trailerUrl ?? undefined,
           language: movie.language,
           runtimeMinutes: runtimeValue,
           rating: movie.rating ?? undefined,

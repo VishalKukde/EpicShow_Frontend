@@ -603,7 +603,7 @@ export const nodes: Record<string, DecisionNode> = {
   },
   ticket_expired: {
     id: "ticket_expired",
-    text: "Expired tickets cannot be used. For payment-linked failures, refund is usually auto-processed within 3-7 business days.",
+    text: "Expired tickets cannot be used. For payment-linked failures, approved refunds are credited to your EpicShow wallet.",
     quickReplies: [{ label: "Refund timeline", action: { type: "intent", intentId: "refund_timeline" } }],
   },
   cancel_booking: {
@@ -613,7 +613,7 @@ export const nodes: Record<string, DecisionNode> = {
   },
   refund_status: {
     id: "refund_status",
-    text: "You can track refund progress in Payments/Booking history. Bank reflection usually takes 3-7 business days.",
+    text: "You can track refund progress in Payments/Booking history. Approved refunds are credited to your EpicShow wallet instantly.",
     quickReplies: [{ label: "Refund timeline", action: { type: "intent", intentId: "refund_timeline" } }],
   },
   booking_history: {
@@ -635,7 +635,7 @@ export const nodes: Record<string, DecisionNode> = {
   },
   payment_failed_deducted: {
     id: "payment_failed_deducted",
-    text: "If deducted, wait 10-15 minutes for sync. If booking remains failed, refund is usually processed in 3-7 business days.",
+    text: "If deducted, wait 10-15 minutes for sync. If booking remains failed, contact support. Approved refunds are credited to your EpicShow wallet.",
     quickReplies: [{ label: "Still need help?", action: { type: "escalate" } }],
   },
   payment_failed_not_deducted: {
@@ -659,7 +659,7 @@ export const nodes: Record<string, DecisionNode> = {
   },
   refund_delay: {
     id: "refund_delay",
-    text: "Refunds usually complete within 3-7 business days depending on provider and bank.",
+    text: "Refunds are credited to your EpicShow wallet as soon as they are approved. If yours is still pending approval, contact support.",
     quickReplies: [{ label: "Still need help?", action: { type: "escalate" } }],
   },
 
@@ -851,7 +851,7 @@ export const nodes: Record<string, DecisionNode> = {
   },
   refund_timeline: {
     id: "refund_timeline",
-    text: "Refund processing typically takes 3-7 business days, depending on payment partner and bank timelines.",
+    text: "All refunds go to your EpicShow wallet, instantly once approved. Nothing is sent back to a bank account or card.",
   },
   reward_system: {
     id: "reward_system",

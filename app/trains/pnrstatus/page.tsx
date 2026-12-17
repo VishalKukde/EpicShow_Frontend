@@ -98,7 +98,6 @@ export default function PnrStatusPage() {
       setError("");
       setBooking(null);
       const result = (await apiFetch(`/trains/booking/pnr/${encodeURIComponent(nextPnr)}`, {
-        publicRequest: true,
         notifyOnError: false,
       })) as TrainPnrBooking;
       setBooking(result);

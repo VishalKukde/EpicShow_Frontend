@@ -16,6 +16,69 @@ export type Release = {
 
 export const releases: Release[] = [
   {
+    version: "1.4.0",
+    releaseDate: "December 2026",
+    status: "latest",
+    features: [
+      { title: "New Home Page", status: "live" },
+      { title: "New Booking Flow", status: "live" },
+      { title: "Profile Redesign", status: "live" },
+      { title: "Forgot Password", status: "live" },
+      { title: "Refer & Earn", status: "live" },
+      { title: "Book With Friends", status: "live" },
+      { title: "Global Search", status: "live" },
+      { title: "City & Date Filters", status: "live" },
+      { title: "Movie Trailers", status: "live" },
+      { title: "QR Code Tickets", status: "live" },
+      { title: "PDF Ticket Download", status: "live" },
+      { title: "Booking Emails", status: "live" },
+      { title: "Show Reminders", status: "live" },
+      { title: "Release Alerts", status: "live" },
+      { title: "Wallet Refunds", status: "live" },
+      { title: "Refund Approval Tracking", status: "live" },
+      { title: "Event Booking", status: "live" },
+      { title: "Event Tickets & Tiers", status: "live" },
+      { title: "Faster Ask Epic AI", status: "live" },
+      { title: "AI Wallet & Payment Answers", status: "live" },
+      { title: "Instant Movie Ask AI", status: "live" },
+      { title: "Realistic Stadium Seat Map", status: "live" },
+      { title: "Admin Event Manager", status: "live" },
+      { title: "Admin Seat Layout Editor", status: "live" },
+      { title: "Admin Dashboard Charts", status: "live" },
+      { title: "Security Fixes", status: "live" },
+    ],
+  },
+  {
+    version: "1.3.0",
+    releaseDate: "September 2026",
+    status: "previous",
+    features: [
+      { title: "Train Booking", status: "released" },
+      { title: "AI Assistant", status: "released" },
+      { title: "Admin Dashboard", status: "released" },
+
+      // Customer-facing
+      { title: "Unified Category Design", status: "released" },
+      { title: "Stadium Seat Map", status: "released" },
+      { title: "Sports Fixture Filters", status: "released" },
+      { title: "Gaming Event Filters", status: "released" },
+      { title: "Platform Announcements", status: "released" },
+
+      // Admin console
+      { title: "Revenue Analytics", status: "released" },
+      { title: "PDF & Excel Reports", status: "released" },
+      { title: "Refund History", status: "released" },
+      { title: "Customer Segments", status: "released" },
+      { title: "Admin Support Chat", status: "released" },
+      { title: "Auto-expiring Checkouts", status: "released" },
+      { title: "Portal Settings", status: "released" },
+      { title: "Membership Perk Controls", status: "released" },
+      { title: "2FA for Admins", status: "released" },
+
+      { title: "Added more bugs", status: "released" },
+    ],
+  },
+  {
     version: "1.2.0",
     releaseDate: "May 2026",
     status: "previous",
@@ -64,37 +127,7 @@ export const releases: Release[] = [
     ],
   },
   {
-    version: "1.3.0",
-    releaseDate: "September 2026",
-    status: "latest",
-    features: [
-      { title: "Train Booking", status: "live" },
-      { title: "AI Assistant", status: "live" },
-      { title: "Admin Dashboard", status: "live" },
-
-      // Customer-facing
-      { title: "Unified Category Design", status: "live" },
-      { title: "Stadium Seat Map", status: "live" },
-      { title: "Sports Fixture Filters", status: "live" },
-      { title: "Gaming Event Filters", status: "live" },
-      { title: "Platform Announcements", status: "live" },
-
-      // Admin console
-      { title: "Revenue Analytics", status: "live" },
-      { title: "PDF & Excel Reports", status: "live" },
-      { title: "Refund History", status: "live" },
-      { title: "Customer Segments", status: "live" },
-      { title: "Admin Support Chat", status: "live" },
-      { title: "Auto-expiring Checkouts", status: "live" },
-      { title: "Portal Settings", status: "live" },
-      { title: "Membership Perk Controls", status: "live" },
-      { title: "2FA for Admins", status: "live" },
-
-      { title: "Added more bugs", status: "live" },
-    ],
-  },
-  {
-    version: "1.4.0",
+    version: "1.5.0",
     releaseDate: "TBD",
     status: "planned",
     features: [

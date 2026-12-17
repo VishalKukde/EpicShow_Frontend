@@ -28,7 +28,7 @@ const TOOLTIP_CATEGORIES = [
     { key: "movies", label: "Movies" },
     { key: "sports", label: "Sports" },
     { key: "gaming", label: "Gaming" },
-    { key: "trains", label: "Trains" },
+    { key: "events", label: "Events" },
 ] as const;
 
 export default function RevenueChart({ data = [], expanded }: RevenueChartProps) {

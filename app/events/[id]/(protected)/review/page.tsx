@@ -3,7 +3,6 @@
 import CheckoutNavbar from "@/components/checkout/CheckoutNavbar";
 import CoupenCard from "@/components/CoupenCard";
 import CouponModal from "@/components/CouponModal";
-import TicketCard from "@/components/TicketCard";
 
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
@@ -12,8 +11,9 @@ import { usePaymentStore } from "@/store/paymentStore";
 import { useThemeStore } from "@/store/themeStore";
 import { AnimatePresence } from "framer-motion";
 import { CreditCard, ShieldCheck, Sparkles, Ticket } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { formatEventDate, formatEventTime } from "../../../data";
 
 const MIN_REWARD_POINTS_TO_ELIGIBLE = 150;
 const REWARD_REDEEM_POINTS = 100;
@@ -24,20 +24,21 @@ const TicketReview = () => {
   const router = useRouter();
   const [showCoupon, setShowCoupon] = useState(false);
 
-  const bookingState = useEventBookingStore();
+  const { id } = useParams();
   const {
     item,
-    seats,
+    tickets,
     totalPrice,
-    venueId,
-    venue,
-    date,
-    slot,
     appliedCoupon,
     redeemReward,
     removeCoupon,
     setRedeemReward,
-  } = bookingState;
+  } = useEventBookingStore();
+
+  // Opened directly or after a finished payment: there is nothing to review.
+  useEffect(() => {
+    if (!useEventBookingStore.getState().item) router.replace(`/events/${id}`);
+  }, [id, router]);
 
   const discount = appliedCoupon?.off || 0;
   const rewardDiscount = redeemReward ? REWARD_REDEEM_DISCOUNT : 0;
@@ -59,21 +60,14 @@ const TicketReview = () => {
         throw new Error("Session expired. Please login again.");
       }
 
-      const selectedSeatIds = seats.map((s) => s.id);
-
       const data = await apiFetch("/events/payment/prepare", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          movieId: item?._id,
-          cinemaId: venueId,
-          showDate: date,
-          showSlot: slot,
-          seatIds: selectedSeatIds,
+          eventId: item?._id,
+          tickets: tickets.map(({ key, quantity }) => ({ key, quantity })),
           coupon: appliedCoupon || null,
           redeemReward,
-          showType: "event",
-          userId: user?.id,
         }),
       });
 
@@ -111,7 +105,7 @@ const TicketReview = () => {
   return (
     <div className={`min-h-screen px-4 pb-12 pt-26 ${mode === "dark" ? "bg-zinc-950" : "bg-gradient-to-b from-slate-50 to-white"}`}>
       <CheckoutNavbar
-        backUrl={`/events/${item?._id}`}
+        backUrl={`/events/${item?._id}/tickets`}
         title="Review Booking"
         badgeText="Secure Booking Summary"
       />
@@ -138,15 +132,22 @@ const TicketReview = () => {
             </div>
           </div>
 
-          <TicketCard
-            item={item}
-            date={date}
-            seats={seats}
-            slot={slot}
-            venue={venue}
-            bookingState={bookingState}
-            bookingStore={useEventBookingStore}
-          />
+          <div className={`rounded-3xl border p-5 shadow-sm sm:p-6 ${mode === "dark" ? "border-zinc-700 bg-zinc-900 text-zinc-100" : "border-slate-200 bg-white text-slate-900"}`}>
+            <h2 className="text-lg font-semibold">{item?.title}</h2>
+            {item && (
+              <p className={`mt-1 text-sm ${mode === "dark" ? "text-zinc-400" : "text-slate-500"}`}>
+                {formatEventDate(item.startDateTime)} • {formatEventTime(item.startDateTime)} • {item.venueLabel}
+              </p>
+            )}
+            <ul className={`mt-4 space-y-2 border-t border-dashed pt-4 text-sm ${mode === "dark" ? "border-zinc-700" : "border-slate-200"}`}>
+              {tickets.map((line) => (
+                <li key={line.key} className="flex justify-between gap-3">
+                  <span>{line.quantity} × {line.name}</span>
+                  <span className="font-semibold">₹{(line.price * line.quantity).toLocaleString("en-IN")}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <CoupenCard
             setShowCoupon={(value) => {

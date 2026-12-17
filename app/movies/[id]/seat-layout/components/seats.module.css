@@ -1,0 +1,143 @@
+/* Seat size follows the window height so the whole hall fits on one screen. */
+.hall {
+  --seat: 22px;
+  --seat-gap: 4px;
+  --seat-fill: #ffffff;
+  --seat-line: #94a3b8;
+  --seat-text: #1e293b;
+  --hall-bg: var(--background);
+}
+
+:global(.theme-dark) .hall {
+  --seat-fill: #1c1c21;
+  --seat-line: #64646c;
+  --seat-text: #e4e4e7;
+}
+
+@media (min-width: 640px) {
+  .hall {
+    --seat: clamp(22px, 3.4svh, 28px);
+    --seat-gap: 6px;
+  }
+}
+
+.rows,
+.seatsInRow {
+  display: flex;
+  gap: var(--seat-gap);
+}
+
+.rows {
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.rowLabel {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  width: 20px;
+  flex-shrink: 0;
+  background: var(--hall-bg);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.recommendedLabel {
+  color: #6366f1;
+  opacity: 1;
+}
+
+.tier {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 4px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+
+.tier::before,
+.tier::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--seat-line);
+  opacity: 0.5;
+}
+
+.spacer,
+.seat {
+  width: var(--seat);
+  height: var(--seat);
+  flex-shrink: 0;
+}
+
+/* A chair seen from behind: rounded back, thicker cushion edge. */
+.seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--seat-line);
+  border-bottom-width: 4px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--seat-fill);
+  color: var(--seat-text);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.seat:hover:not(:disabled) {
+  border-color: #16a34a;
+  transform: translateY(-2px);
+}
+
+.legendSwatch {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--seat-line);
+  border-bottom-width: 3px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--seat-fill);
+}
+
+.recommended {
+  border-color: #6366f1;
+}
+
+.selected {
+  border-color: #15803d;
+  background: #16a34a;
+  color: #fff;
+}
+
+.locked {
+  border-color: #ca8a04;
+  background: rgba(234, 179, 8, 0.35);
+  cursor: not-allowed;
+}
+
+.sold {
+  border-color: transparent;
+  background: rgba(113, 113, 122, 0.35);
+  color: rgba(113, 113, 122, 0.9);
+  cursor: not-allowed;
+}
+
+.aisle {
+  margin-right: 18px;
+}

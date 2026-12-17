@@ -7,7 +7,7 @@ const CACHE_CONTROL = "public, max-age=86400, immutable";
 
 function sanitizeInviteCode(value: string | null) {
   const normalized = (value || "").replace(/[^a-z0-9]/gi, "").slice(0, 14).toUpperCase();
-  return normalized || "VISHAL50";
+  return normalized || "EPICSHOW";
 }
 
 export async function GET(request: Request) {
@@ -98,7 +98,7 @@ export async function GET(request: Request) {
                 background: "rgba(15,23,42,0.45)",
               }}
             >
-              Invite Rewards
+              Invite
             </div>
           </div>
 
@@ -132,7 +132,7 @@ export async function GET(request: Request) {
                   color: "rgba(248,250,252,0.82)",
                 }}
               >
-                Use this EpicShow code for booking rewards across movies, sports, events, and more.
+                Book movies, sports, events, and more on EpicShow.
               </div>
             </div>
 
@@ -201,7 +201,7 @@ export async function GET(request: Request) {
             }}
           >
             <span>Fast booking</span>
-            <span>Wallet rewards</span>
+            <span>Easy checkout</span>
             <span>Premium entertainment</span>
           </div>
         </div>

@@ -12,7 +12,7 @@ import PaymentsStats from "./components/PaymentsStats";
 import RecentTransactionsCard from "./components/RecentTransactionsCard";
 import SecurePaymentCard from "./components/SecurePaymentCard";
 import TransactionsTable from "./components/TransactionsTable";
-import { buildPaymentStats, savedMethods } from "./data";
+import { buildPaymentStats, paymentMethods } from "./data";
 import type { PaymentStat, PaymentStatus, PaymentTransaction } from "./types";
 
 type PaymentTransactionApiItem = {
@@ -82,7 +82,7 @@ export default function PaymentsPage() {
   const [downloadingStatement, setDownloadingStatement] = useState(false);
   const [exportError, setExportError] = useState("");
   const [stats, setStats] = useState<PaymentStat[]>(
-    buildPaymentStats({ totalSpent: 0, successfulBookings: 0, savedMethodsCount: savedMethods.length })
+    buildPaymentStats({ totalSpent: 0, successfulBookings: 0 })
   );
 
   const fetchTransactions = useCallback(
@@ -101,7 +101,6 @@ export default function PaymentsPage() {
 
       try {
         const result = await apiFetch(`/payment/transactions?limit=10&page=${nextPage}`);
-        console.log("API Result:", result); // Debug log
 
         const mapped = ((result?.transactions ?? []) as PaymentTransactionApiItem[]).map(
           (txn) => ({
@@ -124,7 +123,6 @@ export default function PaymentsPage() {
             buildPaymentStats({
               totalSpent: Number(apiStats.totalSpent ?? 0),
               successfulBookings: Number(apiStats.successfulBookings ?? 0),
-              savedMethodsCount: savedMethods.length,
             })
           );
         }
@@ -136,7 +134,6 @@ export default function PaymentsPage() {
             buildPaymentStats({
               totalSpent: 0,
               successfulBookings: 0,
-              savedMethodsCount: savedMethods.length,
             })
           );
         }
@@ -218,7 +215,7 @@ export default function PaymentsPage() {
             loading={loadingTransactions}
           />
           <div className="space-y-4">
-            <PaymentMethodsCard methods={savedMethods} />
+            <PaymentMethodsCard methods={paymentMethods} />
             <SecurePaymentCard />
             <NextAutoDebitCard />
           </div>

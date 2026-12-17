@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { ArrowLeft, Loader2, RefreshCw, SendHorizontal, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useThemeStore } from "@/store/themeStore";
@@ -186,6 +187,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
   const [errorText, setErrorText] = useState("");
   const [clearingConversation, setClearingConversation] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  useEscapeKey(showDeleteModal && !clearingConversation, () => setShowDeleteModal(false));
   const [typingConversationIds, setTypingConversationIds] = useState<string[]>([]);
   const [isPeerTyping, setIsPeerTyping] = useState(false);
   const [adminPresence, setAdminPresence] = useState({ online: false, onlineCount: 0 });

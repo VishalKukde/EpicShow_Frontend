@@ -7,12 +7,13 @@ import { useThemeStore } from '@/store/themeStore';
 import { useAuth } from '@/context/AuthContext';
 import { Movie } from '@/types/Movie';
 import type { Event } from '@/types/Event';
+import type { Gaming } from '@/types/Gaming';
 import { Seat } from '@/types/Seat';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 
 type ITicketCardProps = {
-    item: Movie | Event | null;
+    item: Movie | Event | Gaming | null;
     seats: Seat[];
     venue: string | null;
     date: string | null;
@@ -23,6 +24,7 @@ type ITicketCardProps = {
         venueId?: string | null;
         date?: string | null;
         slot?: string | null;
+        expireAt?: string | null;
     };
     bookingStore?: BookingStoreApi;
 
@@ -35,6 +37,7 @@ type BookingStoreApi = {
         slot?: string | null;
         seats?: { id: string }[];
         setExpireAt?: (time: string | null) => void;
+        resetBooking?: () => void;
         type?: string | null;
     };
     setState: (partial: Record<string, unknown>) => void;
@@ -51,7 +54,8 @@ const TicketCard = ({
     const router = useRouter();
     const { user } = useAuth();
     const storeApi = (bookingStore || useBookingStore) as BookingStoreApi;
-    const booking = bookingState || useBookingStore();
+    const movieBooking = useBookingStore();
+    const booking = bookingState || movieBooking;
     const normalizedBooking = {
         type: booking.type ?? null,
         venueId: booking.venueId ?? null,
@@ -64,14 +68,20 @@ const TicketCard = ({
     void _date;
     void _slot;
 
+    const basePath =
+        booking.type === "event"
+            ? "/events"
+            : booking.type === "gaming"
+                ? "/gaming"
+                : "/movies";
+
+    const handleExpire = () => {
+        storeApi.getState().resetBooking?.();
+        router.push(basePath);
+    };
+
     const handleUnlockSeats = () => {
         unlockAllSeatsForCurrentShow(setSeats, user?.id, storeApi);
-        const basePath =
-            booking.type === "event"
-                ? "/events"
-                : booking.type === "gaming"
-                    ? "/gaming"
-                    : "/movies";
         router.replace(`${basePath}/${item?._id}`);
     }
 
@@ -104,7 +114,7 @@ const TicketCard = ({
                     </div>
 
                     <div className="flex shrink-0">
-                        <ReviewSeatTimer />
+                        <ReviewSeatTimer expireAt={booking.expireAt ?? null} onExpire={handleExpire} />
                     </div>
                 </div>
 

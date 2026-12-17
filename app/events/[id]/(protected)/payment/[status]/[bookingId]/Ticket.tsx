@@ -8,7 +8,10 @@ import AutoRedirect from "@/app/movies/[id]/(protected)/payment/components/AutoR
 import ResetEventStores from "../../components/ResetEventStores";
 import { serverFetch } from "@/lib/serverFetch";
 import type { Event } from "@/types/Event";
+import { describeTickets } from "../../../../../data";
 import TicketShareButton from "@/components/TicketShareButton";
+import TicketQr from "@/components/TicketQr";
+import qrStyles from "@/components/TicketQr.module.css";
 
 interface Props {
   id: string;
@@ -71,6 +74,9 @@ export default async function Ticket({ id, status, bookingId }: Props) {
                   <h1 className="text-xl font-bold">{theme.title}</h1>
                   <p className="text-gray-500 text-sm">{theme.message}</p>
                 </div>
+                {status === "success" && booking && (
+                  <TicketQr bookingId={booking._id} className={qrStyles.corner} />
+                )}
               </div>
             </div>
 
@@ -89,7 +95,8 @@ export default async function Ticket({ id, status, bookingId }: Props) {
                   <Row label="Venue" value={booking.cinemaId} />
                   <Row label="Date" value={booking.date} />
                   <Row label="Time" value={booking.slot} />
-                  <Row label="Seats" value={booking.seatIds?.join(", ")} />
+                  <Row label="Tickets" value={describeTickets(booking.tickets)} />
+                  <Row label="Ticket codes" value={booking.seatIds?.join(", ")} />
                   <div className="pt-2 border-t flex justify-between font-semibold">
                     <span>Total</span>
                     <span>₹{booking.amount}</span>
@@ -133,7 +140,7 @@ export default async function Ticket({ id, status, bookingId }: Props) {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-end gap-3 sm:gap-4">
-            <DownloadTicketButton booking={booking} payment={payment} />
+            <DownloadTicketButton booking={booking} payment={payment} title={event?.title} />
             {booking ? (
               <TicketShareButton
                 movieTitle={event?.title}

@@ -1,14 +1,12 @@
-import { BadgeCheck, Banknote, WalletCards } from "lucide-react";
+import { BadgeCheck, Banknote } from "lucide-react";
 import type { PaymentStat, SavedMethod } from "./types";
 
 export function buildPaymentStats({
   totalSpent,
   successfulBookings,
-  savedMethodsCount,
 }: {
   totalSpent: number;
   successfulBookings: number;
-  savedMethodsCount: number;
 }): PaymentStat[] {
   return [
     {
@@ -26,17 +24,12 @@ export function buildPaymentStats({
       note: "Bookings paid successfully",
       icon: BadgeCheck,
     },
-    {
-      title: "Saved Methods",
-      value: String(savedMethodsCount || 0),
-      note: "UPI, Card, Wallet",
-      icon: WalletCards,
-    },
   ];
 }
 
-export const savedMethods: SavedMethod[] = [
-  { method: "upi", label: "UPI", detail: "vishal@okaxis" },
-  { method: "card", label: "Card", detail: "Visa •••• 4381" },
-  { method: "wallet", label: "Wallet", detail: "EpicShow Wallet" },
+// Method types only: the app does not store any card or UPI details.
+export const paymentMethods: SavedMethod[] = [
+  { method: "upi", label: "UPI" },
+  { method: "card", label: "Card" },
+  { method: "wallet", label: "Wallet" },
 ];

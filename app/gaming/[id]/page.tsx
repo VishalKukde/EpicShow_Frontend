@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Calendar, Clock, Gamepad2, MapPin, ScrollText, Users } from "lucide-react";
 import PageTransition from "@/app/components/PageTransition";
 import { apiFetch } from "@/lib/api";
+import { toLocalDateString } from "@/lib/localDate";
 import { useGamingBookingStore } from "@/store/gamingBookingStore";
 import type { Gaming } from "@/types/Gaming";
 import { toast } from "@/lib/toast";
@@ -24,6 +25,7 @@ import {
   type TermsGroup,
 } from "@/app/components/category/CategorySection";
 import { EVENT_COMPLETED_MESSAGE, isEventCompleted } from "../data";
+import NotifyMeButton from "@/components/alerts/NotifyMeButton";
 
 const TERMS: TermsGroup[] = [
   {
@@ -100,7 +102,7 @@ export default function GamingDetailPage() {
   }, [id]);
 
   const eventDate = useMemo(
-    () => (item?.startDateTime ? new Date(item.startDateTime).toISOString().split("T")[0] : null),
+    () => (item?.startDateTime ? toLocalDateString(new Date(item.startDateTime)) : null),
     [item?.startDateTime]
   );
   const eventTime = useMemo(
@@ -148,7 +150,8 @@ export default function GamingDetailPage() {
 
   const venueId = item.venueId || "2921";
   const completed = isEventCompleted(item.startDateTime);
-  const soldOut = (item.availableSeats ?? 0) <= 0;
+  const passesLeft = item.seatsLeft ?? item.availableSeats ?? 0;
+  const soldOut = passesLeft <= 0;
   const detailsReady = Boolean(eventDate && eventTime && venueLabel);
   const canBook = sectionBooking.enabled && !completed && !soldOut && detailsReady;
 
@@ -212,7 +215,7 @@ export default function GamingDetailPage() {
     {
       icon: <Users className="h-3.5 w-3.5" />,
       label: "Availability",
-      value: soldOut ? "Sold out" : `${item.availableSeats} seats left`,
+      value: soldOut ? "Sold out" : `${passesLeft} seats left`,
     },
   ];
 
@@ -312,6 +315,10 @@ export default function GamingDetailPage() {
           )}
 
           {!sectionBooking.enabled && <SectionBookingBanner message={sectionBooking.message} />}
+
+          {soldOut && !completed && (
+            <NotifyMeButton type="soldout" category="gaming" itemId={String(id)} />
+          )}
 
           {/* ───── About ───── */}
           <CategorySection

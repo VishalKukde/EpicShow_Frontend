@@ -18,6 +18,8 @@ export function formatActiveLabel(item: string) {
   if (item === "sports") return "Sports Booking";
   if (item === "gaming") return "Gaming & Esports Booking";
   if (item === "trains") return "Transit & Trains Booking";
+  if (item === "events") return "Event Bookings";
+  if (item === "add-event") return "Manage Events";
   if (item === "add-movie") return "Manage Movie (Catalog & TMDB)";
   if (item === "add-sport") return "Manage Sports Catalog";
   if (item === "add-gaming") return "Manage Gaming Catalog";

@@ -19,12 +19,8 @@ export function SettingCard({
 }) {
     return (
         <section
-            style={{
-                background: "var(--admin-surface)",
-                border: "1px solid var(--admin-border)",
-                borderRadius: 18,
-            }}
-            className="p-5"
+            style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)" }}
+            className="admin-lux-card p-5"
         >
             <div className="flex items-start justify-between gap-4">
                 <div className="flex min-w-0 items-start gap-3">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState,useMemo,useEffect,useCallback } from "react";
+import SlideGroup from "../../shared/SlideGroup";
 import {
 Search,
 Plus,
@@ -43,6 +44,13 @@ export type Coupon = {
     expiryDate?: string;
     validTill?: string;
     status: "active" | "scheduled" | "expired";
+};
+
+// The API still sends some older field names alongside the current ones.
+type ApiCoupon = Omit<Coupon, "id" | "discountType"> & {
+    id?: string;
+    discountType?: string;
+    categoryTitle?: string;
 };
 
 export type UserForAllocation = {
@@ -105,7 +113,7 @@ export default function AdminCouponsPanel() {
             const data = await apiFetch("/admin/coupons", { notifyOnError: false });
             if (data?.success && Array.isArray(data.coupons)) {
                 // Normalize coupon fields
-                const normalized: Coupon[] = data.coupons.map((c: any) => ({
+                const normalized: Coupon[] = data.coupons.map((c: ApiCoupon) => ({
                     ...c,
                     id: String(c.id || c._id),
                     code: String(c.code).toUpperCase(),
@@ -194,9 +202,9 @@ export default function AdminCouponsPanel() {
                     });
                     toast.success(`Coupon ${coupon.code} deleted successfully`);
                     loadCoupons();
-                } catch (err: any) {
+                } catch (err) {
                     setCoupons(prev);
-                    toast.error(err?.message || "Failed to delete coupon");
+                    toast.error((err as Error)?.message || "Failed to delete coupon");
                 }
             } else {
                 const nextStatus = action === "activate" ? "active" : "expired";
@@ -219,12 +227,12 @@ export default function AdminCouponsPanel() {
                             : `Coupon ${coupon.code} deactivated successfully`
                     );
                     loadCoupons();
-                } catch (err: any) {
+                } catch (err) {
                     // Revert on error
                     setCoupons((prev) =>
                         prev.map((c) => (c.id === coupon.id ? { ...c, status: prevStatus } : c))
                     );
-                    toast.error(err?.message || `Failed to ${action} coupon`);
+                    toast.error((err as Error)?.message || `Failed to ${action} coupon`);
                 }
             }
             setConfirmAction(null);
@@ -348,8 +356,8 @@ export default function AdminCouponsPanel() {
             } else {
                 toast.error(res?.message || "Failed to create coupon");
             }
-        } catch (err: any) {
-            toast.error(err?.message || "Failed to create coupon");
+        } catch (err) {
+            toast.error((err as Error)?.message || "Failed to create coupon");
         } finally {
             setSaving(false);
         }
@@ -429,8 +437,8 @@ export default function AdminCouponsPanel() {
                 setAllocatingCoupon(null);
                 loadCoupons();
             }
-        } catch (err: any) {
-            toast.error(err?.message || "Failed to allocate coupon");
+        } catch (err) {
+            toast.error((err as Error)?.message || "Failed to allocate coupon");
         } finally {
             setSubmittingAlloc(false);
         }
@@ -596,7 +604,7 @@ export default function AdminCouponsPanel() {
                         </div>
 
                         {/* Filter Tabs */}
-                        <div
+                        <SlideGroup
                             style={{
                                 background: "var(--admin-surface)",
                                 border: "1px solid var(--admin-border)",
@@ -606,6 +614,7 @@ export default function AdminCouponsPanel() {
                             {(["all", "active", "scheduled", "expired"] as const).map((st) => (
                                 <button
                                     key={st}
+                                    data-active={statusFilter === st}
                                     onClick={() => setStatusFilter(st)}
                                     className={`capitalize px-3 py-1 rounded-lg transition cursor-pointer ${
                                         statusFilter === st
@@ -616,7 +625,7 @@ export default function AdminCouponsPanel() {
                                     {st}
                                 </button>
                             ))}
-                        </div>
+                        </SlideGroup>
 
                         {/* Create Coupon Button */}
                         <button
@@ -796,13 +805,13 @@ export default function AdminCouponsPanel() {
 
             {/* Allocate Coupon to Users Modal */}
             {allocatingCoupon && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="admin-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm animate-in fade-in duration-200">
                     <div
                         style={{
                             background: "var(--admin-surface)",
                             border: "1px solid var(--admin-border)",
                         }}
-                        className="w-full max-w-2xl rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col"
+                        className="admin-modal w-full max-w-2xl rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col"
                     >
                         {/* Modal Header */}
                         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 shrink-0">
@@ -1042,13 +1051,13 @@ export default function AdminCouponsPanel() {
 
             {/* Create Coupon Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="admin-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
                     <div
                         style={{
                             background: "var(--admin-surface)",
                             border: "1px solid var(--admin-border)",
                         }}
-                        className="w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4"
+                        className="admin-modal w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4"
                     >
                         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                             <div className="flex items-center gap-2">
@@ -1272,13 +1281,13 @@ export default function AdminCouponsPanel() {
 
             {/* Confirmation Modal for Activate / Deactivate / Delete */}
             {confirmAction && (
-                <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="admin-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm animate-in fade-in duration-200">
                     <div
                         style={{
                             background: "var(--admin-surface)",
                             border: "1px solid var(--admin-border)",
                         }}
-                        className="w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150"
+                        className="admin-modal w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150"
                     >
                         <div className="flex items-start gap-4">
                             <div

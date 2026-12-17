@@ -69,7 +69,6 @@ const CATEGORY_SUGGESTIONS = [
   { label: "🎬 Movies", query: "movie" },
   { label: "⚽ Sports", query: "sports" },
   { label: "🎮 Gaming", query: "gaming" },
-  { label: "🚆 Trains", query: "train" },
 ];
 
 interface MovieCardData {
@@ -127,6 +126,19 @@ interface TrainCardData {
   type?: string;
   trainType?: string;
   rating?: string;
+}
+
+interface EventCardData {
+  id?: string;
+  title: string;
+  category?: string;
+  venue?: string;
+  city?: string;
+  date?: string;
+  time?: string;
+  price?: string;
+  ticketsLeft?: string;
+  organizer?: string;
 }
 
 interface GamingCardData {
@@ -325,7 +337,7 @@ function BookingTicketCard({ booking }: { booking: BookingCardData }) {
           </div>
         ) : null}
 
-        {booking.pnr ? (
+        {isTrain && booking.pnr && !/^(n\/?a|not (available|applicable)|none|null|-+)$/i.test(booking.pnr.trim()) ? (
           <div className="col-span-2 flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 dark:bg-zinc-700/50">
             <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
               PNR Number
@@ -610,6 +622,77 @@ function GamingCard({
   );
 }
 
+function EventCard({ event, onOpen }: { event: EventCardData; onOpen: () => void }) {
+  const left = event.ticketsLeft ? Number(event.ticketsLeft) : null;
+  const soldOut = left !== null && Number.isFinite(left) && left <= 0;
+
+  return (
+    <div className="my-3 overflow-hidden rounded-2xl border border-amber-200/80 bg-white/95 p-3.5 shadow-sm transition-all duration-200 hover:shadow-md dark:border-amber-800/60 dark:bg-zinc-800/95 sm:p-4">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+            <Ticket className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <h4 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-[15px]">
+              {event.title}
+            </h4>
+            {event.category ? (
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                {event.category}
+              </span>
+            ) : null}
+          </div>
+        </div>
+        {event.price ? (
+          <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+            {event.price === "Free" ? "Free" : `From ${event.price}`}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-2.5 flex flex-col gap-1.5 text-xs text-slate-600 dark:text-zinc-300">
+        {event.venue ? (
+          <div className="flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span className="truncate">{event.venue}</span>
+          </div>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-3">
+          {event.date ? (
+            <div className="flex items-center gap-1.5 font-medium">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>{event.date}</span>
+            </div>
+          ) : null}
+          {event.time ? (
+            <div className="flex items-center gap-1.5 font-medium">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>{event.time}</span>
+            </div>
+          ) : null}
+        </div>
+        {event.organizer ? (
+          <span className="text-[11px] text-slate-400 dark:text-zinc-400">By {event.organizer}</span>
+        ) : null}
+      </div>
+
+      <div className="mt-3 flex items-center justify-between border-t border-amber-100 pt-2.5 dark:border-zinc-700/60">
+        <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
+          {left === null ? "Tickets available" : soldOut ? "Sold out" : `${left} tickets left`}
+        </span>
+        <button
+          type="button"
+          onClick={onOpen}
+          className="cursor-pointer rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-amber-500 active:scale-95"
+        >
+          View Event
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Elegant dual concentric circles rotating inside each other
  */
@@ -794,6 +877,7 @@ function ParsedMessageContent({
   onExploreSports,
   onExploreTrains,
   onExploreGaming,
+  onOpenEvent,
   onCategorySelect,
 }: {
   text: string;
@@ -801,12 +885,13 @@ function ParsedMessageContent({
   onExploreSports?: () => void;
   onExploreTrains?: () => void;
   onExploreGaming?: () => void;
+  onOpenEvent?: (id?: string) => void;
   onCategorySelect: (category: string) => void;
 }) {
   if (!text || !text.trim()) return null;
 
   // Split by card delimiters
-  const cardRegex = /:::(movie-card|booking-card|sport-card|train-card|gaming-card)([\s\S]*?)(:::|$)/g;
+  const cardRegex = /:::(movie-card|booking-card|sport-card|train-card|gaming-card|event-card)([\s\S]*?)(:::|$)/g;
   const elements: React.ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -854,6 +939,14 @@ function ParsedMessageContent({
           onExplore={onExploreTrains || onExploreMovies}
         />
       );
+    } else if (cardType === "event-card" && parsedData.title) {
+      elements.push(
+        <EventCard
+          key={`event_${match.index}`}
+          event={parsedData as unknown as EventCardData}
+          onOpen={() => onOpenEvent?.(parsedData.id)}
+        />
+      );
     } else if (cardType === "gaming-card" && parsedData.title) {
       elements.push(
         <GamingCard
@@ -878,8 +971,7 @@ function ParsedMessageContent({
   const lower = text.toLowerCase();
   const asksCategory =
     lower.includes("which category would you like") ||
-    lower.includes("which type of booking") ||
-    (lower.includes("movies") && lower.includes("sports") && lower.includes("trains"));
+    lower.includes("which type of booking");
 
   return (
     <div>
@@ -934,25 +1026,24 @@ export default function AskEpicAiPanel({
     () =>
       dark
         ? {
-            shell: "bg-zinc-900 border-zinc-700",
-            header: "bg-zinc-800 border-zinc-700",
-            chatBg: "bg-zinc-900",
-            footer: "bg-zinc-900 border-zinc-700",
-            input: "bg-zinc-800 text-zinc-100 placeholder-zinc-400 ring-1 ring-zinc-600",
-            botBubble: "bg-zinc-800 text-zinc-100 ring-1 ring-zinc-700/60",
-            userBubble: "bg-indigo-600 text-white",
+            shell: "bg-zinc-950 border-zinc-800",
+            header: "bg-gradient-to-br from-zinc-900 via-indigo-950 to-zinc-900 border-white/10",
+            chatBg: "bg-zinc-950",
+            footer: "bg-zinc-950 border-zinc-800",
+            input: "bg-zinc-900 text-zinc-100 placeholder-zinc-500 ring-1 ring-zinc-700 focus-within:ring-indigo-500/60",
+            botBubble: "bg-zinc-900 text-zinc-100 ring-1 ring-zinc-800 shadow-sm",
+            userBubble: "bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm",
             meta: "text-zinc-400",
             quick: "border-zinc-700 bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700 hover:border-zinc-600",
           }
         : {
-            shell: "bg-[#eff4ff] border-[#bfcfff]",
-            header: "bg-indigo-600 border-indigo-700",
-            chatBg:
-              "bg-[#f5f8ff] bg-[linear-gradient(rgba(99,102,241,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.06)_1px,transparent_1px)] bg-[size:22px_22px]",
-            footer: "bg-[#eff4ff] border-[#bfcfff]",
-            input: "bg-white text-[#0f172a] placeholder-[#64748b] ring-1 ring-[#c7d7ff]",
-            botBubble: "bg-white text-[#0f172a] ring-1 ring-[#d7e4ff]",
-            userBubble: "bg-indigo-600 text-white",
+            shell: "bg-white border-slate-200",
+            header: "bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-800 border-white/10",
+            chatBg: "bg-slate-50",
+            footer: "bg-white border-slate-200",
+            input: "bg-slate-100 text-slate-900 placeholder-slate-500 ring-1 ring-slate-200 focus-within:bg-white focus-within:ring-indigo-400/70",
+            botBubble: "bg-white text-slate-900 ring-1 ring-slate-200/80 shadow-sm",
+            userBubble: "bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm",
             meta: "text-[#64748b]",
             quick: "border-[#bfdbfe] bg-[#eef4ff] text-indigo-600 hover:bg-[#e0ecff] hover:border-indigo-300",
           },
@@ -967,7 +1058,7 @@ export default function AskEpicAiPanel({
   const getInitialGreeting = (): AskMessage => ({
     id: "welcome_message",
     role: "assistant",
-    text: `Hi${user?.name ? ` ${user.name}` : ""}! I am your EpicShow AI assistant.\nAsk me about movie showtimes, sports, gaming zones, train bookings, cancellation rules, or your personal tickets!`,
+    text: `Hi${user?.name ? ` ${user.name}` : ""}! I am your EpicShow AI assistant.\nAsk me about movies, events, sports, gaming, cancellation rules, or your own tickets, wallet and payments!`,
     time: formatTime(),
     quickReplies: [],
   });
@@ -1000,6 +1091,11 @@ export default function AskEpicAiPanel({
   const handleExploreGaming = () => {
     closeAskEpicAi();
     router.push("/gaming");
+  };
+
+  const handleOpenEvent = (id?: string) => {
+    closeAskEpicAi();
+    router.push(id && /^[a-f0-9]{24}$/i.test(id) ? `/events/${id}` : "/events");
   };
 
   /**
@@ -1180,7 +1276,7 @@ export default function AskEpicAiPanel({
     >
       {/* Header */}
       <header
-        className={`sticky top-0 z-30 flex shrink-0 items-center gap-2 border-b px-3 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2.5 text-white sm:px-4 ${panelTone.header}`}
+        className={`sticky top-0 z-30 flex shrink-0 items-center gap-2.5 border-b px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] pb-3 text-white sm:px-4 ${panelTone.header}`}
       >
         {showMobileBack ? (
           onMobileBack ? (
@@ -1203,14 +1299,16 @@ export default function AskEpicAiPanel({
           )
         ) : null}
 
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
+        <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400/40 to-violet-400/30 ring-1 ring-white/25">
           <Bot className="h-4 w-4" />
+          <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-900" />
         </span>
 
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold flex items-center gap-1.5">
-            Epic AI <Sparkles className="h-3.5 w-3.5 text-indigo-200" />
+        <div className="min-w-0 leading-tight">
+          <p className="flex items-center gap-1.5 truncate text-sm font-semibold tracking-tight">
+            Epic AI <Sparkles className="h-3.5 w-3.5 text-amber-300" />
           </p>
+          <p className="truncate text-[11px] text-indigo-100/70">Movies, events, sports &amp; your bookings</p>
         </div>
 
         <div className="ml-auto flex items-center gap-1">
@@ -1251,7 +1349,7 @@ export default function AskEpicAiPanel({
       {/* Message List */}
       <div
         ref={listRef}
-        className={`chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-3 sm:px-4 sm:py-4 ${panelTone.chatBg}`}
+        className={`chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-3.5 sm:px-4 ${panelTone.chatBg}`}
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center px-4 py-8 select-none">
@@ -1265,7 +1363,7 @@ export default function AskEpicAiPanel({
               {user?.name ? `Welcome, ${user.name}! ` : ""}
             </p>
              <p className="mt-1 max-w-xs text-xs text-slate-500 dark:text-zinc-400">
-              Explore movies, live sports, gaming zones, train travel, and your bookings.
+              Explore movies, events, live sports, gaming zones, and your bookings.
             </p>
           </div>
         ) : (
@@ -1294,6 +1392,7 @@ export default function AskEpicAiPanel({
                           onExploreSports={handleExploreSports}
                           onExploreTrains={handleExploreTrains}
                           onExploreGaming={handleExploreGaming}
+                          onOpenEvent={handleOpenEvent}
                           onCategorySelect={(category) => sendMessage(category)}
                         />
 

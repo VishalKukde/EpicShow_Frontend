@@ -11,6 +11,8 @@ export interface Gaming {
   price: number;
   totalSeats: number;
   availableSeats: number;
+  /** availableSeats minus passes already sold. */
+  seatsLeft?: number;
   organizer: string;
   imageUrl?: string;
   name?: string;

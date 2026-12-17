@@ -208,8 +208,8 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
 
       {/* Logout Confirmation Modal */}
       {showLogoutConfirm && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="admin-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+          <div className="admin-modal w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <h3 className="text-lg font-black text-slate-900 dark:text-white m-0">Confirm Logout</h3>
             <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-400 m-0">
               Are you sure you want to end your active administrator session?

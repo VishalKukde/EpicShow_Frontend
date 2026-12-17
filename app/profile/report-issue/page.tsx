@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { Bug, CheckCircle2, Send, ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import { useThemeStore } from "@/store/themeStore";
+import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
 const issueCategories = [
@@ -30,23 +32,37 @@ export default function ReportIssuePage() {
     return summary.trim().length >= 5 && description.trim().length >= 10;
   }, [summary, description]);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  // Reports go to the support chat, where the team can read and answer them.
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!isFormValid) {
       toast.warning("Please provide a summary and brief description.");
       return;
     }
 
+    const text = [
+      `Issue report: ${category}`,
+      `Summary: ${summary.trim()}`,
+      contactEmail.trim() ? `Contact email: ${contactEmail.trim()}` : "",
+      "",
+      description.trim(),
+    ]
+      .filter((line, index) => line || index === 3)
+      .join("\n");
+
     setSubmitting(true);
-    window.setTimeout(() => {
-      setSubmitting(false);
+    setSubmitted(false);
+    try {
+      await apiFetch("/chat/messages", { method: "POST", body: JSON.stringify({ text }) });
       setSubmitted(true);
-      toast.success("Issue reported successfully. Thanks for letting us know!");
       setSummary("");
       setDescription("");
       setContactEmail("");
-      window.setTimeout(() => setSubmitted(false), 4500);
-    }, 600);
+    } catch {
+      // apiFetch has already shown the error; keep what was typed.
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -115,6 +131,7 @@ export default function ReportIssuePage() {
                 type="email"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
+                maxLength={200}
                 placeholder="For status updates (optional)"
                 className={`w-full rounded-xl border px-3 py-2 text-xs font-medium outline-none transition ${dark
                     ? "border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500"
@@ -131,6 +148,7 @@ export default function ReportIssuePage() {
             <input
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
+              maxLength={150}
               placeholder="e.g., Payment completed but ticket not generated"
               className={`w-full rounded-xl border px-3 py-2 text-xs font-medium outline-none transition ${dark
                   ? "border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500"
@@ -148,6 +166,7 @@ export default function ReportIssuePage() {
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              maxLength={1500}
               placeholder="Briefly describe what happened..."
               className={`w-full resize-none rounded-xl border px-3 py-2 text-xs font-medium outline-none transition ${dark
                   ? "border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500"
@@ -182,7 +201,10 @@ export default function ReportIssuePage() {
               }`}
           >
             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-            Report submitted successfully. Thank you!
+            Report sent to support.
+            <Link href="/profile/chat?tab=assistant" className="underline">
+              View in chat
+            </Link>
           </div>
         )}
       </section>

@@ -416,7 +416,7 @@ function TrainPaymentPageContent() {
             <SummaryRow dark={dark} label="Train" value={train.trainName} />
             <SummaryRow dark={dark} label="Journey" value={bookingData.journeyDate} />
             <SummaryRow dark={dark} label="Route" value={`${train.fromStation} to ${train.toStation}`} />
-            <SummaryRow dark={dark} label="Seats" value={bookingData.seats.join(", ")} />
+            <SummaryRow dark={dark} label="Seats" value="Allotted on payment" />
             <SummaryRow dark={dark} label="Base Fare" value={`Rs.${Number(bookingData.baseAmount || train.price * bookingData.passengers.length).toFixed(2)}`} />
             <SummaryRow dark={dark} label="Tax (18%)" value={`Rs.${Number(bookingData.taxAmount || 0).toFixed(2)}`} />
           </div>

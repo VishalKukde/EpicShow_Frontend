@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Calendar, Clock, Heart, Lock, Star, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import NotifyMeButton from "@/components/alerts/NotifyMeButton";
 import type { MovieRowItem } from "./MovieRow";
 
 type MovieDetails = {
@@ -131,6 +132,16 @@ function extractTwoPosterColors(imageUrl: string): Promise<{ dark: string; light
   });
 }
 
+const subscribeNothing = () => () => {};
+
+const hasDarkClass = () => document.documentElement.classList.contains("dark");
+
+function subscribeToThemeClass(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
 export default function UpcomingMovieModal({
   open,
   movie,
@@ -138,23 +149,14 @@ export default function UpcomingMovieModal({
   onToggleWishlist,
   onClose,
 }: UpcomingMovieModalProps) {
-  const [mounted, setMounted] = useState(false);
-  const [isDark, setIsDark] = useState(true);
-  const [details, setDetails] = useState<MovieDetails | null>(null);
+  const mounted = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const isDark = useSyncExternalStore(subscribeToThemeClass, hasDarkClass, () => true);
+  // Details are tagged with their movie so another movie's never show.
+  const [loaded, setLoaded] = useState<{ tmdbId: unknown; data: MovieDetails } | null>(null);
+  const details = loaded && loaded.tmdbId === movie?.tmdbId ? loaded.data : null;
   const [extractedGradients, setExtractedGradients] = useState<{ dark: string; light: string } | null>(null);
   const releaseDateStr = details?.releaseDate || movie?.releaseDate;
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calculateTimeLeft(releaseDateStr));
-
-  useEffect(() => {
-    setMounted(true);
-    const checkTheme = () => {
-      setIsDark(document.documentElement.classList.contains("dark"));
-    };
-    checkTheme();
-    const observer = new MutationObserver(checkTheme);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -175,11 +177,13 @@ export default function UpcomingMovieModal({
 
   useEffect(() => {
     if (!releaseDateStr) return;
-    setTimeLeft(calculateTimeLeft(releaseDateStr));
-    const interval = setInterval(() => {
-      setTimeLeft(calculateTimeLeft(releaseDateStr));
-    }, 1000);
-    return () => clearInterval(interval);
+    const update = () => setTimeLeft(calculateTimeLeft(releaseDateStr));
+    const first = setTimeout(update, 0);
+    const interval = setInterval(update, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(interval);
+    };
   }, [releaseDateStr]);
 
   useEffect(() => {
@@ -195,14 +199,14 @@ export default function UpcomingMovieModal({
   useEffect(() => {
     if (!open || !movie?.tmdbId) return;
     let active = true;
-    setDetails(null);
+    const tmdbId = movie.tmdbId;
 
-    apiFetch(`/tmdb/movie/${movie.tmdbId}`, { method: "GET", notifyOnError: false })
+    apiFetch(`/tmdb/movie/${tmdbId}`, { method: "GET", notifyOnError: false })
       .then((data) => {
-        if (active) setDetails(data as MovieDetails);
+        if (active) setLoaded({ tmdbId, data: data as MovieDetails });
       })
       .catch(() => {
-        if (active) setDetails(null);
+        if (active) setLoaded(null);
       });
 
     return () => {
@@ -361,9 +365,13 @@ export default function UpcomingMovieModal({
         <div className="flex items-center gap-2 rounded-lg border border-amber-400/50 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200">
           <Lock className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
           <span className="text-[11px] font-medium">
-            Ticket booking opens closer to release. Save to favorites to get alerts!
+            Ticket booking opens closer to release.
           </span>
         </div>
+
+        {movieId && releaseDateStr && !timeLeft.isPast && (
+          <NotifyMeButton type="release" category="movie" itemId={String(movieId)} />
+        )}
       </div>
     </div>
   );

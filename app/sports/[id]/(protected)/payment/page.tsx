@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { CreditCard, Wallet } from "lucide-react";
 import PaymentLayout from "@/components/checkout/PaymentLayout";
 import PaymentOption from "@/components/checkout/PaymentOption";
+import MatchTicketBanner, { matchGlow } from "@/app/sports/components/MatchTicketBanner";
 import { useSportBookingStore } from "@/store/sportBookingStore";
 import { usePaymentStore } from "@/store/paymentStore";
 import { useThemeStore } from "@/store/themeStore";
@@ -69,6 +70,14 @@ function SportsPaymentPageContent() {
   const walletBalance = Number(user?.walletBalance ?? 0);
   const walletInsufficient = method === "wallet" && walletBalance < payableAmount;
   const disabledMethods = getDisabledPaymentMethods(user);
+
+  // Nothing to pay for (reload or direct link): go back instead of waiting forever.
+  useEffect(() => {
+    if (isProcessing || loading) return;
+    const hasBooking = Boolean(useSportBookingStore.getState().item);
+    if (hasBooking && usePaymentStore.getState().verifiedAmount != null) return;
+    router.replace(hasBooking ? `/sports/${id}/review` : `/sports/${id}`);
+  }, [isProcessing, loading, verifiedAmount, id, router]);
 
   useEffect(() => {
     setMethod(resolvePreferredPaymentMethod(user, payableAmount));
@@ -179,7 +188,6 @@ function SportsPaymentPageContent() {
           showDate: date || match?.date,
           showSlot: slot || match?.time,
           seatIds: seats.map((s) => s.id),
-          amount: payableAmount,
           coupon: appliedCoupon || null,
           redeemReward,
           showType: type,
@@ -343,7 +351,7 @@ function SportsPaymentPageContent() {
     );
   }
 
-  if (!verifiedAmount && !loading) {
+  if (verifiedAmount == null && !loading) {
     return (
       <div
         className={`min-h-screen flex items-center justify-center ${
@@ -446,6 +454,21 @@ function SportsPaymentPageContent() {
         </p>
       }
       leftContent={leftContent}
+      glow={match ? matchGlow(match.teamA, match.teamB) : undefined}
+      banner={
+        match ? (
+          <MatchTicketBanner
+            teamA={match.teamA}
+            teamB={match.teamB}
+            league={match.league}
+            matchNo={match.matchNo}
+            date={date || match.date}
+            time={slot || match.time}
+            venue={venue || `${match.venue}, ${match.city}`}
+            seats={seats.map((seat) => seat.id)}
+          />
+        ) : undefined
+      }
       summaryItems={summaryItems}
       totalLabel="Total Payable"
       totalValue={`₹${payableAmount.toFixed(2)}`}

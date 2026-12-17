@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Armchair, QrCode, ShieldCheck, Wallet } from "lucide-react";
+import { Armchair, ShieldCheck, Wallet, Ticket } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 import styles from "../landingV2.module.css";
 
@@ -17,14 +17,14 @@ const PERKS = [
     body: "Razorpay-secured payments, plus your EpicShow wallet for one-tap bookings.",
   },
   {
-    Icon: QrCode,
+    Icon: Ticket,
     title: "Instant e-tickets",
-    body: "Your QR ticket lands in your profile the moment the booking is confirmed.",
+    body: "Your ticket lands in your profile the moment the booking is confirmed.",
   },
   {
     Icon: Wallet,
     title: "Effortless refunds",
-    body: "Cancelled bookings are credited straight back to your wallet — no waiting.",
+    body: "Refunds for cancelled bookings go to your wallet as soon as they are approved.",
   },
 ];
 

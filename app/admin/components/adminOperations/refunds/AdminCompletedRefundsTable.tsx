@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, DollarSign, Filter, Search, Ticket, X } from "lucide-react";
+import { CheckCircle2, Filter, Search, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import AdminFilterModal from "../../shared/AdminFilterModal";
+import StatStrip from "../../shared/StatStrip";
 import {
     Detail,
     Metric,
-    ModernRefundKpiCard,
     SeatPanel,
     Section,
     cellStyle,
@@ -95,37 +95,14 @@ export default function AdminCompletedRefundsTable() {
     const refundedAmount = stats?.refundedAmount ?? 0;
 
     return (
-        <section style={{ display: "grid", gap: 16 }} className="select-none">
-            <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-black text-emerald-600 dark:text-emerald-400 backdrop-blur-md">
-                    <CheckCircle2 size={13} strokeWidth={2.5} />
-                    <span>Settled Refunds: {formatInteger(refundedCount)}</span>
-                </div>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-                <ModernRefundKpiCard
-                    label="Refunds Completed"
-                    value={formatInteger(refundedCount)}
-                    sublabel="Bookings fully refunded"
-                    accent="#10B981"
-                    icon={<CheckCircle2 size={16} />}
-                />
-                <ModernRefundKpiCard
-                    label="Amount Disbursed"
-                    value={formatDecimalCurrency(refundedAmount)}
-                    sublabel="Total capital returned to customers"
-                    accent="#6366F1"
-                    icon={<DollarSign size={16} />}
-                />
-                <ModernRefundKpiCard
-                    label="Tickets Released"
-                    value={formatInteger(stats?.ticketsSold || 0)}
-                    sublabel="Seats returned to inventory"
-                    accent="#F59E0B"
-                    icon={<Ticket size={16} />}
-                />
-            </div>
+        <section style={{ display: "grid", gap: 12, paddingBottom: 16 }} className="select-none">
+            <StatStrip
+                items={[
+                    { label: "Refunds completed", value: formatInteger(refundedCount), color: "#10B981" },
+                    { label: "Amount refunded", value: formatDecimalCurrency(refundedAmount) },
+                    { label: "Tickets released", value: formatInteger(stats?.ticketsSold || 0), color: "#F59E0B" },
+                ]}
+            />
 
             <div
                 className="admin-table-shell"
@@ -140,25 +117,16 @@ export default function AdminCompletedRefundsTable() {
             >
                 <div
                     style={{
-                        padding: "16px 20px",
+                        padding: "12px 16px",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-between",
+                        justifyContent: "flex-end",
                         gap: 12,
                         borderBottom: "1px solid var(--admin-border)",
                         background: "var(--admin-soft)",
                         flexWrap: "wrap",
                     }}
                 >
-                    <div>
-                        <p style={{ margin: 0, color: "var(--admin-text)", fontSize: 15, fontWeight: 800 }}>
-                            Completed Refund History
-                        </p>
-                        <p style={{ margin: "3px 0 0", color: "var(--admin-text-secondary)", fontSize: 12, fontWeight: 500 }}>
-                            Refunds already settled, with the full payment and booking trail.
-                        </p>
-                    </div>
-
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
                             <Search
@@ -211,7 +179,7 @@ export default function AdminCompletedRefundsTable() {
                     </div>
                 )}
 
-                <div style={{ maxHeight: 400, overflowY: "auto", position: "relative" }}>
+                <div style={{ maxHeight: "max(280px, calc(100vh - 350px))", overflowY: "auto", position: "relative" }}>
                     <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, tableLayout: "auto" }}>
                         <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
                             <tr style={{ background: "var(--admin-surface)", backdropFilter: "blur(8px)" }}>
@@ -360,14 +328,14 @@ export default function AdminCompletedRefundsTable() {
             {/* Read-only receipt — a settled refund has no action left to take */}
             {selectedRow && (
                 <div
-                    className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none"
+                    className="admin-modal-backdrop fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none"
                     onClick={() => setSelectedRow(null)}
                 >
                     <div
-                        className="flex max-h-[min(85vh,700px)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none"
+                        className="admin-modal flex max-h-[min(85vh,700px)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <div className="shrink-0 flex items-start justify-between gap-4 border-b border-slate-700/40 bg-slate-900 px-6 py-4 text-white">
+                        <div className="admin-modal-head shrink-0 flex items-start justify-between gap-4 border-b border-slate-700/40 bg-slate-900 px-6 py-4 text-white">
                             <div>
                                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-200 backdrop-blur-md">
                                     <CheckCircle2 size={12} className="text-emerald-400" />
@@ -440,7 +408,7 @@ export default function AdminCompletedRefundsTable() {
                             <SeatPanel seats={selectedRow.seatIds || []} />
                         </div>
 
-                        <div className="shrink-0 flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+                        <div className="admin-modal-foot shrink-0 flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
                             <span className="text-[11px] font-bold text-slate-400">
                                 This refund is settled — no further action is available.
                             </span>

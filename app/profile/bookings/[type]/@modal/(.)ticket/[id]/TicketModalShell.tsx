@@ -43,6 +43,9 @@ export default function TicketModalShell({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-2 backdrop-blur-sm sm:p-4"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Ticket details"
         onMouseDown={(e) => e.stopPropagation()}
         className="w-full max-w-5xl"
       >

@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { X, Search, Filter, Users, ShieldCheck, Award, Wallet, Mail, Phone, Clock, Calendar, Sparkles, UserCheck, UserX, AlertTriangle, Check, Lock } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { X, Search, Filter, ShieldCheck, Award, Mail, Phone, Clock, Calendar, Sparkles, UserCheck, UserX, AlertTriangle, Check, Lock } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import AdminFilterModal from "../../shared/AdminFilterModal";
-import { getStoredUserStatuses, setUserAccountStatus, UserAccountStatus } from "@/lib/userStatusStore";
+import StatStrip from "../../shared/StatStrip";
+import type { UserAccountStatus } from "@/types/Auth";
 
 type CustomerRow = {
     _id: string;
@@ -69,90 +70,6 @@ function boolLabel(value?: boolean) {
     return value ? "Enabled" : "Disabled";
 }
 
-function ModernCustomerKpiCard({
-    accent,
-    icon,
-    label,
-    sublabel,
-    value,
-}: {
-    accent: string;
-    icon: ReactNode;
-    label: string;
-    sublabel: string;
-    value: string;
-}) {
-    return (
-        <div
-            className="admin-kpi-card select-none"
-            style={{
-                background: "var(--admin-surface)",
-                border: "1px solid var(--admin-border)",
-                borderRadius: 16,
-                padding: "14px 16px",
-                minHeight: 104,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: "0 10px 28px rgba(15,13,26,.035)",
-                transition: "all 0.2s ease",
-            }}
-        >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span
-                    style={{
-                        color: "var(--admin-text-muted)",
-                        fontSize: 10.5,
-                        fontWeight: 800,
-                        letterSpacing: ".06em",
-                        textTransform: "uppercase",
-                    }}
-                >
-                    {label}
-                </span>
-                <div
-                    style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 9,
-                        background: `${accent}18`,
-                        color: accent,
-                        display: "grid",
-                        placeItems: "center",
-                    }}
-                >
-                    {icon}
-                </div>
-            </div>
-
-            <div>
-                <p
-                    style={{
-                        margin: "4px 0 0",
-                        color: "var(--admin-text)",
-                        fontSize: 20,
-                        fontWeight: 900,
-                        letterSpacing: "-.03em",
-                        lineHeight: 1.1,
-                    }}
-                >
-                    {value}
-                </p>
-                <p
-                    style={{
-                        margin: "3px 0 0",
-                        color: "var(--admin-text-muted)",
-                        fontSize: 10.5,
-                        fontWeight: 600,
-                    }}
-                >
-                    {sublabel}
-                </p>
-            </div>
-        </div>
-    );
-}
-
 export default function AdminCustomersTable() {
     const [rows, setRows] = useState<CustomerRow[]>([]);
     const [stats, setStats] = useState<CustomersResponse["stats"] | null>(null);
@@ -182,10 +99,9 @@ export default function AdminCustomersTable() {
 
         apiFetch(`/admin/users?${query}`, { notifyOnError: false })
             .then((payload: CustomersResponse) => {
-                const storedStatuses = getStoredUserStatuses();
                 const mappedRows = (payload.data || []).map((r) => ({
                     ...r,
-                    status: (r.status || storedStatuses[r.email ? r.email.toLowerCase().trim() : ""] || "Active") as UserAccountStatus,
+                    status: (r.status || "Active") as UserAccountStatus,
                 }));
                 setRows(mappedRows);
                 setStats(payload.stats || null);
@@ -204,7 +120,6 @@ export default function AdminCustomersTable() {
 
     const handleCustomerStatusChange = (email: string, newStatus: UserAccountStatus) => {
         if (!email) return;
-        setUserAccountStatus(email, newStatus);
         const normEmail = email.toLowerCase().trim();
         setRows((prev) =>
             prev.map((r) => (r.email && r.email.toLowerCase().trim() === normEmail ? { ...r, status: newStatus } : r))
@@ -218,6 +133,9 @@ export default function AdminCustomersTable() {
             body: JSON.stringify({ email: normEmail, status: newStatus }),
         }).catch((err) => {
             console.error("Failed to sync customer status with backend:", err);
+            // Show what the server actually holds, not the optimistic value.
+            setSelectedRow(null);
+            loadCustomers();
         });
     };
 
@@ -242,46 +160,15 @@ export default function AdminCustomersTable() {
     };
 
     return (
-        <section style={{ display: "grid", gap: 16, paddingBottom: 32 }} className="select-none">
-            {/* Summary Badge above KPI Grid */}
-            <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-black text-indigo-600 dark:text-indigo-400 backdrop-blur-md">
-                    <Users size={13} strokeWidth={2.5} />
-                    <span>Total Registered Customers: {formatInteger(stats?.totalUsers || 0)}</span>
-                </div>
-            </div>
-
-            {/* KPI Cards Grid */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-                <ModernCustomerKpiCard
-                    label="Total Customers"
-                    value={formatInteger(stats?.totalUsers || 0)}
-                    sublabel="Active platform user accounts"
-                    accent="#6366F1"
-                    icon={<Users size={16} />}
-                />
-                <ModernCustomerKpiCard
-                    label="Pro Members"
-                    value={formatInteger(stats?.proMembers || 0)}
-                    sublabel="VIP tier subscribers"
-                    accent="#38BDF8"
-                    icon={<Award size={16} />}
-                />
-                <ModernCustomerKpiCard
-                    label="System Admins"
-                    value={formatInteger(stats?.admins || 0)}
-                    sublabel="Privileged administrative accounts"
-                    accent="#F59E0B"
-                    icon={<ShieldCheck size={16} />}
-                />
-                <ModernCustomerKpiCard
-                    label="Total Wallet Balance"
-                    value={formatDecimalCurrency(stats?.walletBalance || 0)}
-                    sublabel="Combined user funds deposited"
-                    accent="#4F46E5"
-                    icon={<Wallet size={16} />}
-                />
-            </div>
+        <section style={{ display: "grid", gap: 12, paddingBottom: 16 }} className="select-none">
+            <StatStrip
+                items={[
+                    { label: "Customers", value: formatInteger(stats?.totalUsers || 0) },
+                    { label: "Pro members", value: formatInteger(stats?.proMembers || 0), color: "#38BDF8" },
+                    { label: "Admins", value: formatInteger(stats?.admins || 0), color: "#F59E0B" },
+                    { label: "Wallet balance", value: formatDecimalCurrency(stats?.walletBalance || 0), color: "#10B981" },
+                ]}
+            />
 
             {/* Customers Table Shell */}
             <div
@@ -298,23 +185,16 @@ export default function AdminCustomersTable() {
                 {/* Table Controls Header */}
                 <div
                     style={{
-                        padding: "16px 20px",
+                        padding: "12px 16px",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-between",
+                        justifyContent: "flex-end",
                         gap: 12,
                         borderBottom: "1px solid var(--admin-border)",
                         background: "var(--admin-soft)",
                         flexWrap: "wrap",
                     }}
                 >
-                    <div>
-                        <p style={{ margin: 0, color: "var(--admin-text)", fontSize: 15, fontWeight: 800 }}>Customers Directory</p>
-                        <p style={{ margin: "3px 0 0", color: "var(--admin-text-secondary)", fontSize: 12, fontWeight: 500 }}>
-                            Search customer profiles, account statuses, wallet balances, reward points, & access controls.
-                        </p>
-                    </div>
-
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         {/* Search Bar */}
                         <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
@@ -343,7 +223,7 @@ export default function AdminCustomersTable() {
                             onClick={() => setFiltersOpen(true)}
                             style={{
                                 border: "none",
-                                background: "#6366F1",
+                                background: "var(--admin-button)",
                                 color: "#FFFFFF",
                                 borderRadius: 10,
                                 padding: "8px 16px",
@@ -366,7 +246,7 @@ export default function AdminCustomersTable() {
                 {error && <div style={{ padding: "12px 18px", color: "#EF4444", background: "rgba(239, 68, 68, 0.12)", borderBottom: "1px solid rgba(239, 68, 68, 0.25)", fontSize: 13, fontWeight: 800 }}>{error}</div>}
 
                 {/* Scrollable Table Content Body */}
-                <div style={{ maxHeight: 400, overflowY: "auto", position: "relative" }}>
+                <div style={{ maxHeight: "max(280px, calc(100vh - 290px))", overflowY: "auto", position: "relative" }}>
                     <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0 }}>
                         <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
                             <tr style={{ background: "var(--admin-surface)", backdropFilter: "blur(8px)" }}>
@@ -406,7 +286,8 @@ export default function AdminCustomersTable() {
                                                 style={{
                                                     width: 34,
                                                     height: 34,
-                                                    borderRadius: 10,
+                                                    borderRadius: 999,
+                                                    boxShadow: "0 0 0 2px var(--admin-surface), 0 0 0 3px var(--admin-primary-border)",
                                                     background: row.avatar ? `url(${row.avatar}) center/cover` : "linear-gradient(135deg, #6366F1 0%, #6366F1 100%)",
                                                     color: "#FFFFFF",
                                                     display: "grid",
@@ -440,7 +321,7 @@ export default function AdminCustomersTable() {
                                             onClick={() => setSelectedRow(row)}
                                             style={{
                                                 border: "none",
-                                                background: "#6366F1",
+                                                background: "var(--admin-button)",
                                                 color: "#FFFFFF",
                                                 borderRadius: 8,
                                                 padding: "7px 14px",
@@ -561,11 +442,11 @@ function CustomerModal({
 
     return (
         <div
-            className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none"
+            className="admin-modal-backdrop fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none"
             onClick={onClose}
         >
             <div
-                className="flex max-h-[min(90vh,760px)] w-full max-w-[700px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none relative"
+                className="admin-modal flex max-h-[min(90vh,760px)] w-full max-w-[700px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none relative"
                 onClick={(event) => event.stopPropagation()}
             >
                 {/* Status Toast */}
@@ -579,7 +460,7 @@ function CustomerModal({
                 {/* Confirmation Modal Overlay highlighting Consequences */}
                 {confirmTargetStatus && (
                     <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-slate-950/80 p-5 backdrop-blur-sm animate-fadeIn">
-                        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white space-y-4">
+                        <div className="admin-modal w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white space-y-4">
                             <div className="flex items-center gap-3">
                                 <div
                                     className={`grid h-11 w-11 place-items-center rounded-2xl font-bold ${confirmTargetStatus === "Suspended"
@@ -690,7 +571,7 @@ function CustomerModal({
                 )}
 
                 {/* Luxury Fixed Header */}
-                <div className="shrink-0 flex items-start justify-between gap-4 px-6 py-4 text-white border-b border-slate-700/40 bg-slate-900">
+                <div className="admin-modal-head shrink-0 flex items-start justify-between gap-4 px-6 py-4 text-white border-b border-slate-700/40 bg-slate-900">
                     <div className="flex items-center gap-3.5">
                         <div className="relative rounded-xl p-[2px] bg-indigo-600">
                             {row.avatar ? (
@@ -741,7 +622,7 @@ function CustomerModal({
                     </div>
 
                     {/* Account Profile Specifications */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
+                    <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
                         <div className="mb-2.5 flex items-center gap-1.5">
                             <UserCheck size={13} className="text-indigo-500 dark:text-indigo-400" />
                             <h4 className="m-0 text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">Account Specifications</h4>
@@ -757,7 +638,7 @@ function CustomerModal({
                     </div>
 
                     {/* Preferences */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
+                    <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
                         <div className="mb-2.5 flex items-center gap-1.5">
                             <Sparkles size={13} className="text-emerald-500" />
                             <h4 className="m-0 text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">System Preferences</h4>
@@ -769,7 +650,7 @@ function CustomerModal({
                     </div>
 
                     {/* Account Access Controls & Suspension Card (MOVED TO BOTTOM SIDE) */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
+                    <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/40">
                         <div className="mb-2 flex items-center justify-between">
                             <div className="flex items-center gap-1.5">
                                 <Lock size={13} className="text-amber-500 dark:text-amber-400" />

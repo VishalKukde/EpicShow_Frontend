@@ -1,10 +1,23 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import PageTransition from "@/app/components/PageTransition";
 import { Check, Download, Share2, Home } from "lucide-react";
-import { jsPDF } from "jspdf";
+import TicketQr from "@/components/TicketQr";
+import qrStyles from "@/components/TicketQr.module.css";
+import { apiFetch } from "@/lib/api";
+import { addTicketQrToPdf } from "@/lib/ticketQr";
+import { toast } from "@/lib/toast";
+
+// The page is only given a PNR; the QR is issued per booking.
+async function findBookingId(pnr: string) {
+  const booking = await apiFetch<{ _id: string }>(`/trains/booking/pnr/${encodeURIComponent(pnr)}`, {
+    notifyOnError: false,
+  });
+  return booking._id;
+}
 
 export default function BookingConfirmationPage() {
   const searchParams = useSearchParams();
@@ -15,6 +28,26 @@ export default function BookingConfirmationPage() {
   const fromStation = searchParams.get("from") || "Mumbai";
   const toStation = searchParams.get("to") || "Delhi";
   const journeyDate = searchParams.get("journeyDate") || "May 15, 2026";
+  const realPnr = searchParams.get("pnr");
+  const [booking, setBooking] = useState<{ pnr: string; id: string } | null>(null);
+  const bookingId = booking && booking.pnr === realPnr ? booking.id : null;
+
+  useEffect(() => {
+    if (!realPnr) return;
+    let active = true;
+
+    findBookingId(realPnr)
+      .then((id) => {
+        if (active) setBooking({ pnr: realPnr, id });
+      })
+      .catch(() => {
+        // Without a booking of this user's there is no QR to show.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [realPnr]);
 
   const ticketDetails = [
     ["PNR", pnr],
@@ -25,7 +58,8 @@ export default function BookingConfirmationPage() {
     ["Status", "Confirmed"],
   ];
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
+    const { jsPDF } = await import("jspdf");
     const doc = new jsPDF();
 
     doc.setFont("helvetica", "bold");
@@ -49,6 +83,15 @@ export default function BookingConfirmationPage() {
 
     doc.setFont("helvetica", "bold");
     doc.text("Booking Status: CONFIRMED", 20, 152);
+
+    if (realPnr) {
+      try {
+        await addTicketQrToPdf(doc, bookingId ?? (await findBookingId(realPnr)), 162);
+      } catch {
+        toast.error("The entry QR code could not be added. Please download the ticket again.");
+      }
+    }
+
     doc.save(`EpicShow-Train-Ticket-${pnr}.pdf`);
   };
 
@@ -135,6 +178,7 @@ export default function BookingConfirmationPage() {
                 <p className="text-sm text-gray-600">
                   Save this number for check-in and future reference
                 </p>
+                {bookingId && <TicketQr bookingId={bookingId} className={qrStyles.block} />}
               </motion.div>
 
               {/* Details Grid */}

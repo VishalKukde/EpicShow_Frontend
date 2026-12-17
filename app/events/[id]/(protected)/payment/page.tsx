@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { CreditCard, ShieldCheck, Wallet } from "lucide-react";
 import { useEventBookingStore } from "@/store/eventBookingStore";
 import { usePaymentStore } from "@/store/paymentStore";
@@ -10,7 +10,7 @@ import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import PaymentOption from "@/components/checkout/PaymentOption";
 import CheckoutNavbar from "@/components/checkout/CheckoutNavbar";
-import type { Event } from "@/types/Event";
+import { formatEventDate, formatEventTime } from "../../../data";
 import {
   getDisabledPaymentMethods,
   persistPaymentPreferences,
@@ -21,6 +21,7 @@ import type { PaymentMethod } from "@/types/Auth";
 
 const PaymentPage = () => {
   const router = useRouter();
+  const { id } = useParams();
   const { user, updateUser } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingMessage, setProcessingMessage] = useState("Confirming your payment...");
@@ -28,15 +29,22 @@ const PaymentPage = () => {
 
   const { verifiedAmount, loading, error } = usePaymentStore();
   const mode = useThemeStore((s) => s.mode);
-  const { item, seats, venueId, date, slot, appliedCoupon, type, redeemReward } =
-    useEventBookingStore();
+  const { item, tickets, appliedCoupon, redeemReward } = useEventBookingStore();
   const [method, setMethod] = useState<PaymentMethod>("upi");
 
   const payableAmount = Number(verifiedAmount ?? 0);
   const walletBalance = Number(user?.walletBalance ?? 0);
   const walletInsufficient = method === "wallet" && walletBalance < payableAmount;
-  const ticketCount = seats.length > 0 ? seats.length : 1;
+  const ticketCount = tickets.reduce((sum, line) => sum + line.quantity, 0);
   const disabledMethods = getDisabledPaymentMethods(user);
+
+  // Nothing to pay for (reload or direct link): go back instead of waiting forever.
+  useEffect(() => {
+    if (isProcessing || loading) return;
+    const hasBooking = Boolean(useEventBookingStore.getState().item);
+    if (hasBooking && usePaymentStore.getState().verifiedAmount != null) return;
+    router.replace(hasBooking ? `/events/${id}/review` : `/events/${id}`);
+  }, [isProcessing, loading, verifiedAmount, id, router]);
 
   useEffect(() => {
     setMethod(resolvePreferredPaymentMethod(user, payableAmount));
@@ -131,15 +139,10 @@ const PaymentPage = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          cinemaId: venueId!,
-          movieId: item?._id,
-          showDate: date,
-          showSlot: slot,
-          seatIds: seats.map((s) => s.id),
+          eventId: item?._id,
+          tickets: tickets.map(({ key, quantity }) => ({ key, quantity })),
           coupon: appliedCoupon || null,
           redeemReward,
-          showType: type || "event",
-          userId: user.id,
         }),
       });
 
@@ -171,8 +174,7 @@ const PaymentPage = () => {
 
       setIsProcessing(false);
 
-      const eventTitle = (item as Event | null)?.title;
-      const description = eventTitle || item?.name || "event tickets";
+      const description = item?.title || "event tickets";
 
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY,
@@ -275,7 +277,7 @@ const PaymentPage = () => {
     );
   }
 
-  if (!verifiedAmount && !loading) {
+  if (verifiedAmount == null && !loading) {
     return (
       <div
         className={`min-h-screen flex items-center justify-center ${
@@ -384,16 +386,16 @@ const PaymentPage = () => {
             <div className={`flex items-center justify-between ${mode === "dark" ? "text-zinc-300" : "text-slate-600"}`}>
               <span>Event</span>
               <span className={`max-w-[65%] truncate text-right font-medium ${mode === "dark" ? "text-zinc-100" : "text-slate-900"}`}>
-                {(item as Event | null)?.title || item?.name || "-"}
+                {item?.title || "-"}
               </span>
             </div>
             <div className={`flex items-center justify-between ${mode === "dark" ? "text-zinc-300" : "text-slate-600"}`}>
               <span>Date</span>
-              <span className={`font-medium ${mode === "dark" ? "text-zinc-100" : "text-slate-900"}`}>{date || "-"}</span>
+              <span className={`font-medium ${mode === "dark" ? "text-zinc-100" : "text-slate-900"}`}>{item ? formatEventDate(item.startDateTime) : "-"}</span>
             </div>
             <div className={`flex items-center justify-between ${mode === "dark" ? "text-zinc-300" : "text-slate-600"}`}>
               <span>Start Time</span>
-              <span className={`font-medium ${mode === "dark" ? "text-zinc-100" : "text-slate-900"}`}>{slot || "-"}</span>
+              <span className={`font-medium ${mode === "dark" ? "text-zinc-100" : "text-slate-900"}`}>{item ? formatEventTime(item.startDateTime) : "-"}</span>
             </div>
             <div className={`flex items-center justify-between ${mode === "dark" ? "text-zinc-300" : "text-slate-600"}`}>
               <span>Tickets</span>

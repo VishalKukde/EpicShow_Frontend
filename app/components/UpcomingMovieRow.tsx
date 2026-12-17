@@ -42,10 +42,7 @@ export default function UpcomingMovieRow({
     };
 
     useEffect(() => {
-        if (!user) {
-            setWishlistIds(new Set());
-            return;
-        }
+        if (!user) return;
 
         let active = true;
         apiFetch("/getwishlist", { method: "GET", notifyOnError: false })
@@ -153,7 +150,7 @@ export default function UpcomingMovieRow({
                     >
                         {displayedMovies.map((m, i) => {
                             const movieId = String(m.id || m.tmdbId || m.title);
-                            const isWishlisted = wishlistIds.has(movieId);
+                            const isWishlisted = Boolean(user) && wishlistIds.has(movieId);
 
                             return (
                                 <motion.div
@@ -186,7 +183,7 @@ export default function UpcomingMovieRow({
                 movie={selectedMovie}
                 isWishlisted={
                     selectedMovie
-                        ? wishlistIds.has(String(selectedMovie.id || selectedMovie.tmdbId || selectedMovie.title))
+                        ? Boolean(user) && wishlistIds.has(String(selectedMovie.id || selectedMovie.tmdbId || selectedMovie.title))
                         : false
                 }
                 onToggleWishlist={handleToggleWishlist}

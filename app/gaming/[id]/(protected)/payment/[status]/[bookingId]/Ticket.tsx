@@ -9,6 +9,8 @@ import ResetGamingStores from "../../components/ResetGamingStores";
 import { serverFetch } from "@/lib/serverFetch";
 import type { Gaming } from "@/types/Gaming";
 import TicketShareButton from "@/components/TicketShareButton";
+import TicketQr from "@/components/TicketQr";
+import qrStyles from "@/components/TicketQr.module.css";
 
 interface Props {
   id: string;
@@ -71,6 +73,9 @@ export default async function Ticket({ id, status, bookingId }: Props) {
                   <h1 className="text-xl font-bold">{theme.title}</h1>
                   <p className="text-gray-500 text-sm">{theme.message}</p>
                 </div>
+                {status === "success" && booking && (
+                  <TicketQr bookingId={booking._id} className={qrStyles.corner} />
+                )}
               </div>
             </div>
 
@@ -133,7 +138,7 @@ export default async function Ticket({ id, status, bookingId }: Props) {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-end gap-3 sm:gap-4">
-            <DownloadTicketButton booking={booking} payment={payment} />
+            <DownloadTicketButton booking={booking} payment={payment} title={gaming?.title} />
             {booking ? (
               <TicketShareButton
                 movieTitle={gaming?.title}

@@ -71,9 +71,20 @@ export default function TrainsContent() {
     loadTrains();
   }, [selectedDate]);
 
+  // Trains that run on the journey date's weekday. No listed days means unknown, so keep them.
+  const runningTrains = useMemo(() => {
+    const weekday = new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-US", {
+      weekday: "short",
+    });
+    return trains.filter(
+      (train) => !train.operatingDays?.length || train.operatingDays.includes(weekday)
+    );
+  }, [trains, selectedDate]);
+  const notRunningCount = trains.length - runningTrains.length;
+
   // Filter and sort trains
   const filteredTrains = useMemo(() => {
-    let result = [...trains];
+    let result = [...runningTrains];
 
     // Search filter
     if (filters.search) {
@@ -116,7 +127,7 @@ export default function TrainsContent() {
     }
 
     return result;
-  }, [trains, filters]);
+  }, [runningTrains, filters]);
 
   // Get unique train types for filter options
   const trainTypes = useMemo(() => {
@@ -173,6 +184,9 @@ export default function TrainsContent() {
               {filteredTrains.length}
             </span>{" "}
             curated routes
+            {!loading && notRunningCount > 0
+              ? ` · ${notRunningCount} not running on this day`
+              : ""}
           </p>
 
           <label

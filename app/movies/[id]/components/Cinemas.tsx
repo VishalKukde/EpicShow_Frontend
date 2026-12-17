@@ -1,6 +1,7 @@
-import { useThemeStore } from "@/store/themeStore";
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
+import styles from "./cinemas.module.css";
+import { toLocalDateString } from "@/lib/localDate";
 
 type ICinemaProps = {
   setSelectedDate: (date: string | null) => void;
@@ -30,6 +31,14 @@ export const cinemas = [
     slots: ["09:45 AM", "01:00 PM", "04:30 PM", "08:45 PM"],
   },
 ];
+const timeOfDay = (slot: string) => {
+  const [time, period] = slot.split(" ");
+  const hour = (Number.parseInt(time, 10) % 12) + (period === "PM" ? 12 : 0);
+  if (hour < 12) return "Morning";
+  if (hour < 17) return "Afternoon";
+  return hour < 21 ? "Evening" : "Night";
+};
+
 const Cinemas = ({
   setSelectedDate,
   setSelectedCinema,
@@ -41,8 +50,6 @@ const Cinemas = ({
   selectedCinemaId,
 }: ICinemaProps) => {
 
-  const mode = useThemeStore((s) => s.mode);
-  const dark = mode === "dark";
   const [now, setNow] = useState(() => new Date());
 
   /* Generate next 7 days */
@@ -52,11 +59,10 @@ const Cinemas = ({
       const d = new Date(today);
       d.setDate(today.getDate() + i);
       return {
-        label: d.toLocaleDateString("en-US", {
-          weekday: "short",
-          day: "numeric",
-        }),
-        value: d.toISOString().split("T")[0],
+        weekday: i === 0 ? "Today" : d.toLocaleDateString("en-US", { weekday: "short" }),
+        day: d.getDate(),
+        month: d.toLocaleDateString("en-US", { month: "short" }),
+        value: toLocalDateString(d),
       };
     });
   }, []);
@@ -86,7 +92,7 @@ const Cinemas = ({
   };
 
   const isSlotDisabled = (dateStr: string, slot: string) => {
-    const todayISO = new Date().toISOString().split("T")[0];
+    const todayISO = toLocalDateString();
     if (dateStr < todayISO) return true;
     if (dateStr > todayISO) return false;
 
@@ -104,108 +110,97 @@ const Cinemas = ({
   }, [now, selectedDate, selectedSlot, selectedCinema, selectedCinemaId, setSelectedSlot]);
 
   return (
-    <div className="space-y-8 sm:space-y-12">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.15 }}
-      >
-        <h2 className={`mb-3 text-lg font-medium sm:mb-4 ${dark ? "text-zinc-100" : "text-gray-900"}`}>
-          Select Date
-        </h2>
-
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 no-scrollbar">
-          {dates.map((d) => (
-            <button
-              key={d.value}
-              onClick={() => {
-                setSelectedDate(d.value);
-                setSelectedCinema(null);
-                setSelectedCinemaId(null);
-                setSelectedSlot(null);
-              }}
-              className={`min-w-[78px] rounded-xl border px-2 py-3 text-sm font-medium transition cursor-pointer
-                                    ${
-                                      selectedDate === d.value
-                                        ? dark
-                                          ? "border-indigo-400 bg-zinc-900 text-zinc-100 ring-1 ring-indigo-300/60"
-                                          : "border-gray-900 bg-gray-900 text-white"
-                                        : dark
-                                          ? "border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
-                                          : "border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
-                }`}
-            >
-              {d.label}
-            </button>
-          ))}
+    <div className={`${styles.lux} space-y-5`}>
+      <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}>
+        <div className={styles.step}>
+          <span className={styles.stepNumber}>1</span>
+          <h2 className={styles.stepTitle}>Choose your date</h2>
         </div>
-      </motion.div>
+
+        <div className={`${styles.dates} no-scrollbar`}>
+          {dates.map((d) => {
+            const isSelected = selectedDate === d.value;
+            return (
+              <button
+                key={d.value}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => {
+                  setSelectedDate(d.value);
+                  setSelectedCinema(null);
+                  setSelectedCinemaId(null);
+                  setSelectedSlot(null);
+                }}
+                className={`${styles.date} ${isSelected ? styles.selected : ""}`}
+              >
+                <span className="text-xs font-semibold uppercase tracking-wider opacity-75">{d.weekday}</span>
+                <span className="text-xl font-bold leading-tight">{d.day}</span>
+                <span className="text-xs opacity-75">{d.month}</span>
+              </button>
+            );
+          })}
+        </div>
+      </motion.section>
 
       {/* 🎥 CINEMA + SLOTS */}
       {selectedDate && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-        >
-          <h2 className={`mb-3 text-lg font-medium sm:mb-4 ${dark ? "text-zinc-100" : "text-gray-900"}`}>
-            Select Cinema & Time
-          </h2>
-
-          <div className="space-y-4 sm:space-y-6">
-            {cinemas.map((cinema) => (
-              <div
-                key={cinema.id}
-                className={`rounded-2xl border p-4 sm:p-5 ${
-                  dark ? "border-zinc-700 bg-zinc-900" : "border-gray-200 bg-white"
-                }`}
-              >
-                <p className={`mb-4 font-medium ${dark ? "text-zinc-100" : "text-gray-900"}`}>
-                  {cinema.name}
-                </p>
-
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-                  {cinema.slots.map((slot) => {
-                    const disabled = selectedDate ? isSlotDisabled(selectedDate, slot) : false;
-                    const isSelected =
-                      selectedSlot === slot &&
-                      selectedCinema === cinema.name &&
-                      selectedCinemaId === cinema.id;
-
-                    return (
-                      <button
-                        key={slot}
-                        disabled={disabled}
-                        onClick={() => {
-                          if (disabled) return;
-                          setSelectedCinemaId(cinema.id);
-                          setSelectedCinema(cinema.name);
-                          setSelectedSlot(slot);
-                        }}
-                        className={`rounded-lg border px-2 py-2.5 text-sm font-medium transition
-                          ${
-                            disabled
-                              ? dark
-                                ? "cursor-not-allowed border-zinc-800 bg-zinc-950 text-zinc-500 opacity-60"
-                                : "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 opacity-70"
-                              : isSelected
-                                ? dark
-                                  ? "border-indigo-400 bg-zinc-900 text-zinc-100 ring-1 ring-indigo-300/60"
-                                  : "border-gray-900 bg-gray-900 text-white"
-                                : dark
-                                  ? "cursor-pointer border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
-                                  : "cursor-pointer border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
-                          }`}
-                      >
-                        {slot}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+        <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
+          <div className={styles.step}>
+            <span className={styles.stepNumber}>2</span>
+            <h2 className={styles.stepTitle}>Pick a cinema and showtime</h2>
           </div>
-        </motion.div>
+
+          <div className="space-y-2.5">
+            {cinemas.map((cinema) => {
+              const openCount = cinema.slots.filter((slot) => !isSlotDisabled(selectedDate, slot)).length;
+              const isActive = selectedCinemaId === cinema.id && Boolean(selectedSlot);
+
+              return (
+                <div key={cinema.id} className={`${styles.cinema} ${isActive ? styles.cinemaActive : ""}`}>
+                  <div className="flex items-center gap-3">
+                    <span className={styles.monogram}>{cinema.name.charAt(0)}</span>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-base font-semibold">{cinema.name}</h3>
+                      <p className={`text-xs ${styles.muted}`}>
+                        {openCount > 0
+                          ? `${openCount} ${openCount === 1 ? "show" : "shows"} available`
+                          : "No shows left. Try another date."}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className={styles.slots}>
+                    {cinema.slots.map((slot) => {
+                      const disabled = isSlotDisabled(selectedDate, slot);
+                      const isSelected =
+                        selectedSlot === slot &&
+                        selectedCinema === cinema.name &&
+                        selectedCinemaId === cinema.id;
+
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          disabled={disabled}
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            setSelectedCinemaId(cinema.id);
+                            setSelectedCinema(cinema.name);
+                            setSelectedSlot(slot);
+                          }}
+                          className={`${styles.slot} ${isSelected ? styles.selected : ""}`}
+                        >
+                          <span className="text-sm font-bold">{slot}</span>
+                          <span className="text-[11px] opacity-70">{disabled ? "Closed" : timeOfDay(slot)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </motion.section>
       )}
     </div>
   );

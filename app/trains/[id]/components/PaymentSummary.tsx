@@ -45,7 +45,7 @@ export default function PaymentSummary({
           <div className="flex items-center gap-3 border-t border-slate-200 pt-3 dark:border-zinc-800">
             <Ticket size={18} className="text-emerald-600 dark:text-emerald-400" />
             <span className="text-sm font-bold text-slate-700 dark:text-zinc-200">
-              {seats.length} seat{seats.length !== 1 ? "s" : ""} selected
+              {seats.length} passenger{seats.length !== 1 ? "s" : ""}
             </span>
           </div>
         </div>
@@ -61,7 +61,6 @@ export default function PaymentSummary({
             {passengers.map((passenger) => (
               <div key={passenger.seatNumber} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-zinc-800/80">
                 <span className="min-w-0 truncate font-semibold text-slate-700 dark:text-zinc-200">{passenger.name}</span>
-                <span className="shrink-0 text-xs font-bold font-mono text-cyan-600 dark:text-cyan-400">Seat {passenger.seatNumber}</span>
               </div>
             ))}
             {pendingCount > 0 && (

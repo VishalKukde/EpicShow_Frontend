@@ -30,7 +30,7 @@ const MovieCard = ({ movie, onOpenAskAi }: IMovieCardProps) => {
                     relative overflow-hidden
                     rounded-2xl
                     border border-gray-200/70
-                    p-4 sm:p-5
+                    p-3 sm:p-4
                     shadow-sm
                     backdrop-blur-xl
                 "
@@ -51,13 +51,13 @@ const MovieCard = ({ movie, onOpenAskAi }: IMovieCardProps) => {
                             <div
                                 className="
                                     relative
-                                    h-[180px] w-[125px]
+                                    h-[140px] w-[96px]
                                     flex-shrink-0
                                     overflow-hidden
                                     rounded-xl
 
-                                    sm:h-[190px] sm:w-[130px]
-                                    md:h-[200px] md:w-[140px]
+                                    sm:h-[150px] sm:w-[102px]
+                                    md:h-[156px] md:w-[108px]
 
                                     bg-gray-100
                                     shadow-lg
@@ -71,7 +71,7 @@ const MovieCard = ({ movie, onOpenAskAi }: IMovieCardProps) => {
                                     src={posterSrc}
                                     alt={movie.name}
                                     fill
-                                    sizes="(max-width: 640px) 125px, 140px"
+                                    sizes="(max-width: 640px) 96px, 108px"
                                     className="object-cover"
                                     onError={(e) => {
                                         (
@@ -158,7 +158,7 @@ const MovieCard = ({ movie, onOpenAskAi }: IMovieCardProps) => {
                         </div>
 
                         {/* Genres */}
-                        <div className="mt-4 flex flex-wrap gap-1.5">
+                        <div className="mt-2 flex flex-wrap gap-1.5">
                             {movie.genre.map((genre) => (
                                 <span
                                     key={genre}
@@ -183,13 +183,13 @@ const MovieCard = ({ movie, onOpenAskAi }: IMovieCardProps) => {
                         {/* Description */}
                         <p
                             className="
-                                mt-3
+                                mt-2
                                 max-w-3xl
                                 text-sm
                                 leading-6
                                 text-gray-600
 
-                                line-clamp-2
+                                line-clamp-1
 
                                 dark:text-zinc-400
                             "
@@ -198,11 +198,12 @@ const MovieCard = ({ movie, onOpenAskAi }: IMovieCardProps) => {
                         </p>
 
                         {/* Action */}
-                        <div className="mt-4">
+                        <div className="mt-2.5">
                             <QuickAction
                                 movieTitle={movie.name}
                                 releaseDate={movie.releaseDate}
                                 movieId={movie._id}
+                                trailerUrl={movie.trailerUrl}
                                 reviewCount={reviewCount}
                                 onOpenAskAi={onOpenAskAi}
                             />

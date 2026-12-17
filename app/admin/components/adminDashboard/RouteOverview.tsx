@@ -1,4 +1,4 @@
-import KpiCard from "./KpiCard";
+import StatStrip from "../shared/StatStrip";
 import { compact, formatCurrency } from "./formatters";
 import type { BookingType, DashboardData } from "./types";
 
@@ -10,52 +10,25 @@ type RouteOverviewProps = {
 
 export default function RouteOverview({ activeItem, dashboard, loading }: RouteOverviewProps) {
   const stats = dashboard?.categoryStats.find((item) => item.type === activeItem);
-  const label = stats?.label || activeItem[0].toUpperCase() + activeItem.slice(1);
 
   const totalBookings = stats?.totalBookings || 0;
-  const totalSales = stats?.totalSales || 0;
-  const pendingCount = stats?.pending || 0;
-  const refundCount = stats?.refunds || 0;
-
-  const paidCount = Math.max(totalBookings - pendingCount - refundCount, 0);
-  const successRate = totalBookings > 0 ? Math.min(Math.round((paidCount / totalBookings) * 100), 100) : 100;
+  const pending = stats?.pending || 0;
+  const refunds = stats?.refunds || 0;
+  const paid = Math.max(totalBookings - pending - refunds, 0);
+  const successRate = totalBookings > 0 ? Math.min(Math.round((paid / totalBookings) * 100), 100) : 100;
+  const show = (value: string) => (loading ? "–" : value);
 
   return (
-    <div style={{ marginBottom: 18 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12 }}>
-        <KpiCard
-          label={`${label} Bookings`}
-          rawValue={totalBookings}
-          formatter={(val) => (loading ? "–" : compact.format(val))}
-          isInteger={true}
-          helper={`Overall ${label.toLowerCase()} bookings`}
-          color="#6366F1"
-        />
-        <KpiCard
-          label={`${label} Revenue`}
-          rawValue={totalSales}
-          formatter={(val) => (loading ? "–" : formatCurrency(val))}
-          isInteger={false}
-          helper={`Overall ${label.toLowerCase()} sales`}
-          color="#38BDF8"
-        />
-        <KpiCard
-          label="Payment Success Rate"
-          rawValue={successRate}
-          formatter={(val) => (loading ? "–" : `${val}%`)}
-          isInteger={true}
-          helper={`${compact.format(paidCount)} paid & confirmed`}
-          color="#F59E0B"
-        />
-        <KpiCard
-          label="Pending & Refund Queue"
-          rawValue={pendingCount + refundCount}
-          formatter={() => (loading ? "–" : `${pendingCount} Pending / ${refundCount} Refunded`)}
-          isInteger={true}
-          helper="Requires admin review"
-          color="#4F46E5"
-        />
-      </div>
+    <div style={{ marginBottom: 12 }}>
+      <StatStrip
+        items={[
+          { label: "Bookings", value: show(compact.format(totalBookings)) },
+          { label: "Revenue", value: show(formatCurrency(stats?.totalSales || 0)), color: "#10B981" },
+          { label: "Success rate", value: show(`${successRate}%`), color: "#38BDF8" },
+          { label: "Pending", value: show(compact.format(pending)), color: "#F59E0B" },
+          { label: "Refunds", value: show(compact.format(refunds)), color: "#818CF8" },
+        ]}
+      />
     </div>
   );
 }

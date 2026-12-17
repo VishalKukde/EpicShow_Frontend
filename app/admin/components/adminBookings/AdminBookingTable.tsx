@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Search, Filter, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { resolveCinemaName } from "@/lib/ticketShare";
 import AdminFilterModal from "../shared/AdminFilterModal";
 
 export type BookingType = "movies" | "events" | "sports" | "plays" | "gaming" | "trains";
@@ -89,6 +90,10 @@ function formatDate(val?: string) {
     }).format(new Date(val));
 }
 
+function venueName(row: BookingRow) {
+    return row.theater ? resolveCinemaName(row.theater) : row.venue?.name || "Venue TBD";
+}
+
 function titleCase(str?: string) {
     if (!str) return "-";
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
@@ -164,7 +169,7 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
             (r) =>
                 (r.userName && r.userName.toLowerCase().includes(term)) ||
                 (r.title && r.title.toLowerCase().includes(term)) ||
-                (r.theater && r.theater.toLowerCase().includes(term)) ||
+                venueName(r).toLowerCase().includes(term) ||
                 (r._id && r._id.toLowerCase().includes(term))
         );
     }, [rows, search]);
@@ -191,7 +196,7 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
     };
 
     return (
-        <section style={{ display: "grid", gap: 16, paddingBottom: 32 }} className="select-none">
+        <section style={{ display: "grid", gap: 12, paddingBottom: 16 }} className="select-none">
             {/* Table Shell Container */}
             <div
                 className="admin-table-shell"
@@ -207,25 +212,16 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                 {/* Table Controls Header */}
                 <div
                     style={{
-                        padding: "16px 20px",
+                        padding: "10px 14px",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-between",
+                        justifyContent: "flex-end",
                         gap: 12,
                         borderBottom: "1px solid var(--admin-border)",
                         background: "var(--admin-soft)",
                         flexWrap: "wrap",
                     }}
                 >
-                    <div>
-                        <p style={{ margin: 0, color: "var(--admin-text)", fontSize: 15, fontWeight: 800 }}>
-                            {label} Bookings Table
-                        </p>
-                        <p style={{ margin: "3px 0 0", color: "var(--admin-text-secondary)", fontSize: 12, fontWeight: 500 }}>
-                            Real-time booking records, tickets, payment status & customer details.
-                        </p>
-                    </div>
-
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         {/* Search Input */}
                         <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
@@ -257,7 +253,7 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                             onClick={() => setFiltersOpen(true)}
                             style={{
                                 border: "none",
-                                background: "#6366F1",
+                                background: "var(--admin-button)",
                                 color: "#FFFFFF",
                                 borderRadius: 10,
                                 padding: "8px 16px",
@@ -284,7 +280,7 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                 )}
 
                 {/* Scrollable Table Body */}
-                <div style={{ maxHeight: 400, overflowY: "auto", position: "relative" }}>
+                <div style={{ maxHeight: "max(280px, calc(100vh - 290px))", overflowY: "auto", position: "relative" }}>
                     <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0 }}>
                         <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
                             <tr style={{ background: "var(--admin-surface)", backdropFilter: "blur(8px)" }}>
@@ -365,13 +361,13 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                                                 </span>
                                             </td>
                                             <td style={cellStyle}>{formatDate(row.bookingTime || row.createdAt)}</td>
-                                            <td style={cellStyle}>{row.theater || row.venue?.name || "Venue TBD"}</td>
+                                            <td style={cellStyle}>{venueName(row)}</td>
                                             <td style={cellStyle}>
                                                 <button
                                                     onClick={() => setSelectedRow(row)}
                                                     style={{
                                                         border: "none",
-                                                        background: "#6366F1",
+                                                        background: "var(--admin-button)",
                                                         color: "#FFFFFF",
                                                         borderRadius: 8,
                                                         padding: "7px 14px",
@@ -456,7 +452,7 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                             title: "Theater / Venue",
                             value: theater,
                             allLabel: "All venues",
-                            options: theaters.map((item) => ({ value: item, label: item })),
+                            options: theaters.map((item) => ({ value: item, label: resolveCinemaName(item) })),
                             onSelect: updateTheater,
                         },
                     ]}
@@ -470,15 +466,15 @@ function BookingDetailsModal({ row, onClose }: { row: BookingRow; onClose: () =>
     const seats = Array.isArray(row.seatIds) ? row.seatIds : [];
     const discountTotal = (row.couponDiscount || 0) + (row.rewardDiscount || 0);
     const schedule = [row.date || row.schedule?.date, row.slot || row.schedule?.time].filter(Boolean).join(" at ");
-    const venue = row.theater || row.venue?.name || "Venue TBD";
+    const venue = venueName(row);
 
     return (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none" onClick={onClose}>
+        <div className="admin-modal-backdrop fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-md cursor-pointer select-none" onClick={onClose}>
             <div
-                className="flex max-h-[min(85vh,700px)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none"
+                className="admin-modal flex max-h-[min(85vh,700px)] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-white cursor-default select-none"
                 onClick={(event) => event.stopPropagation()}
             >
-                <div className="shrink-0 flex items-start justify-between gap-4 px-6 py-4.5 text-white border-b border-slate-700/40 bg-slate-900">
+                <div className="admin-modal-head shrink-0 flex items-start justify-between gap-4 px-6 py-4.5 text-white border-b border-slate-700/40 bg-slate-900">
                     <div>
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-200">
                             {row.showType || row.sportType || "Booking"}
@@ -526,7 +522,7 @@ function BookingDetailsModal({ row, onClose }: { row: BookingRow; onClose: () =>
                         <Detail label="Reward Points Used" value={String(row.rewardPointsRedeemed || 0)} />
                     </Section>
 
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+                    <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
                         <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">Seat Allocation</p>
                         <div className="flex flex-wrap gap-1.5">
                             {seats.length ? (
@@ -548,7 +544,7 @@ function BookingDetailsModal({ row, onClose }: { row: BookingRow; onClose: () =>
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="admin-modal-section rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
             <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 m-0">{title}</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
         </div>
@@ -557,7 +553,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Metric({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="admin-modal-metric rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
             <p className="m-0 text-[10px] font-black uppercase tracking-[.06em] text-slate-500 dark:text-slate-400">{label}</p>
             <p className="mt-1 text-[15px] font-black text-slate-900 dark:text-white m-0" style={{ overflowWrap: "anywhere" }}>
                 {value}

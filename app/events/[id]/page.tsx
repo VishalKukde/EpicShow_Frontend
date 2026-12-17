@@ -1,306 +1,272 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import { Calendar, Clock, MapPin, Users } from "lucide-react";
+import {
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Info,
+  Languages,
+  MapPin,
+  ShieldAlert,
+  Ticket,
+  UserRound,
+  Users,
+} from "lucide-react";
 import PageTransition from "@/app/components/PageTransition";
+import { CategoryBackButton } from "@/app/components/category/CategoryControls";
+import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 import { apiFetch } from "@/lib/api";
-import { useEventBookingStore } from "@/store/eventBookingStore";
 import { useThemeStore } from "@/store/themeStore";
 import type { Event } from "@/types/Event";
-import Image from "next/image";
-import { toast } from "@/lib/toast";
-
-const formatDate = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-};
-
-const formatTime = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+import {
+  EVENT_CATEGORY_LABELS,
+  eventImage,
+  formatEventDate,
+  formatEventTime,
+  isPastEvent,
+  isRemoteImage,
+} from "../data";
 
 export default function EventDetailPage() {
   const router = useRouter();
   const { id } = useParams();
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const mode = useThemeStore((s) => s.mode);
-  const dark = mode === "dark";
-
-  const setItem = useEventBookingStore((s) => s.setItem);
-  const setShow = useEventBookingStore((s) => s.setShow);
-  const setSeats = useEventBookingStore((s) => s.setSeats);
+  const dark = useThemeStore((s) => s.mode === "dark");
+  const sectionBooking = useSectionBooking("events");
 
   useEffect(() => {
-    async function loadEvent() {
-      try {
-        setLoading(true);
-        const data = await apiFetch(`/events/${id}`);
-        setEvent(data);
-      } catch {
-        setError("Failed to load event details");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    if (id) loadEvent();
+    apiFetch(`/events/${id}`)
+      .then(setEvent)
+      .catch(() => setEvent(null))
+      .finally(() => setLoading(false));
   }, [id]);
 
-  const eventDate = useMemo(
-    () => (event?.startDateTime ? new Date(event.startDateTime).toISOString().split("T")[0] : null),
-    [event?.startDateTime]
-  );
-  const eventTime = useMemo(
-    () => (event?.startDateTime ? formatTime(event.startDateTime) : null),
-    [event?.startDateTime]
-  );
-  const venueLabel = useMemo(() => {
-    if (!event) return null;
-    if (event.venue && event.city) return `${event.venue}, ${event.city}`;
-    return event.venue || event.city || null;
-  }, [event]);
-  const venueId = event?.venueId || "1921";
-  const isReady = Boolean(eventDate && eventTime && venueLabel);
-
-  const handleBooking = () => {
-    if (!event || !eventDate || !eventTime || !venueLabel) {
-      toast.warning("Event details are missing.");
-      return;
-    }
-
-    setItem("event", { ...event, name: event.title });
-    setShow(venueId, venueLabel, eventDate, eventTime);
-    setSeats([], Number(event.price || 0));
-    router.push(`/events/${id}/review`);
-  };
+  const panel = `rounded-3xl border p-5 sm:p-6 ${dark ? "border-zinc-800 bg-zinc-900/90" : "border-slate-200 bg-white"}`;
+  const strong = dark ? "text-zinc-100" : "text-slate-900";
+  const soft = dark ? "text-zinc-400" : "text-slate-600";
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600 text-lg animate-pulse">
-          Loading event details...
-        </p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
-        <p className="text-red-600 text-lg">{error}</p>
-        <button
-          onClick={() => location.reload()}
-          className="px-4 py-2 bg-gray-900 text-white rounded-lg"
-        >
-          Retry
-        </button>
+      <div className="mx-auto max-w-6xl space-y-4 px-4 pt-24">
+        <div className={`h-72 animate-pulse rounded-3xl ${dark ? "bg-zinc-800" : "bg-slate-200"}`} />
+        <div className={`h-40 animate-pulse rounded-3xl ${dark ? "bg-zinc-800" : "bg-slate-200"}`} />
       </div>
     );
   }
 
   if (!event) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600">Event not found</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <p className={soft}>Event not found</p>
+        <CategoryBackButton onClick={() => router.push("/events")} />
       </div>
     );
   }
 
-  const rawImageUrl = event.imageUrl?.trim() || "";
-  const normalizedImageUrl = rawImageUrl.startsWith("/public/")
-    ? rawImageUrl.replace("/public", "")
-    : rawImageUrl;
-  const imageSrc = normalizedImageUrl || "/assets/category/Event.png";
+  const image = eventImage(event);
+  const soldOut = event.availableSeats === 0;
+  const canBook = event.bookable && !soldOut && sectionBooking.enabled;
+  const buttonLabel = !sectionBooking.enabled
+    ? "Booking unavailable"
+    : isPastEvent(event)
+      ? "Event over"
+      : !event.bookable
+        ? "Booking closed"
+        : soldOut
+          ? "Sold out"
+          : "Book tickets";
+
+  const facts = [
+    { icon: Calendar, label: "Date", value: formatEventDate(event.startDateTime) },
+    {
+      icon: Clock,
+      label: "Time",
+      value: `${formatEventTime(event.startDateTime)} – ${formatEventTime(event.endDateTime)}`,
+    },
+    { icon: MapPin, label: "Venue", value: event.venueLabel },
+    { icon: Users, label: "Age", value: event.ageLimit },
+    { icon: Languages, label: "Language", value: event.language },
+    { icon: UserRound, label: "Organizer", value: event.organizerName },
+  ].filter((fact) => fact.value);
+
+  const listSection = (title: string, items: string[] | undefined, icon: ReactNode) =>
+    items?.length ? (
+      <section className={panel}>
+        <h2 className={`text-lg font-semibold ${strong}`}>{title}</h2>
+        <ul className={`mt-3 space-y-2 text-sm ${soft}`}>
+          {items.map((item, index) => (
+            <li key={index} className="flex gap-2">
+              <span className="mt-0.5 shrink-0 text-indigo-500">{icon}</span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null;
 
   return (
     <PageTransition>
-      <div className="select-none px-3 pb-28 pt-20 sm:px-5 sm:pb-32 sm:pt-24 lg:px-0">
-        <div className="mx-auto max-w-6xl space-y-10 sm:space-y-14">
-          <section className={`relative overflow-hidden rounded-[32px] border p-5 sm:p-6 lg:p-8 ${dark ? "border-zinc-800/80 bg-zinc-900/90" : "border-slate-200 bg-white"}`}>
-            <div
-              className={`pointer-events-none absolute inset-0 ${
-                dark
-                  ? "bg-[radial-gradient(circle_at_top,_rgba(99,102,241,0.18),_transparent_60%)]"
-                  : "bg-[radial-gradient(circle_at_top,_rgba(99,102,241,0.12),_transparent_55%)]"
-              }`}
+      <div className="select-none px-4 pb-16 pt-24">
+        <div className="mx-auto max-w-6xl space-y-5">
+          <CategoryBackButton onClick={() => router.push("/events")} />
+
+          {!sectionBooking.enabled && <SectionBookingBanner message={sectionBooking.message} />}
+
+          <div className="relative h-72 overflow-hidden rounded-3xl bg-zinc-900 sm:h-96">
+            <Image
+              src={image}
+              alt={event.title}
+              fill
+              priority
+              unoptimized={isRemoteImage(image)}
+              className="object-cover"
             />
-            <div className="relative grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-              <div className={`relative min-h-[18rem] overflow-hidden rounded-3xl border ${dark ? "border-zinc-800/80 bg-zinc-950" : "border-slate-200 bg-slate-100"} sm:h-80`}>
-                <Image
-                  src={imageSrc}
-                  alt={event.title}
-                  fill
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur">
-                  Live Event
-                </div>
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
-                    {event.organizer}
-                  </p>
-                  <h1 className="mt-2 text-3xl font-semibold leading-tight">
-                    {event.title}
-                  </h1>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-white/75">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {event.startDateTime ? formatDate(event.startDateTime) : "-"}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5" />
-                      {event.startDateTime ? formatTime(event.startDateTime) : "-"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap gap-2">
-                    <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${dark ? "border-indigo-500/40 bg-indigo-500/10 text-indigo-200" : "border-indigo-200 bg-indigo-50 text-indigo-700"}`}>
-                      Ticketed Entry
-                    </span>
-                    <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${dark ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
-                      Mobile Pass
-                    </span>
-                  </div>
-                  <h2 className={`text-2xl font-semibold sm:text-3xl ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-                    About the event
-                  </h2>
-                  <p className={`text-sm leading-relaxed ${dark ? "text-zinc-400" : "text-slate-600"}`}>
-                    {event.description}
-                  </p>
-                </div>
-
-                <div className="grid auto-rows-fr items-stretch gap-3 sm:grid-cols-2">
-                  <div className={`h-full rounded-2xl border p-4 ${dark ? "border-zinc-800 bg-zinc-950/80" : "border-slate-200 bg-slate-50"}`}>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">
-                      <Calendar className="h-3.5 w-3.5" />
-                      Date
-                    </div>
-                    <p className={`mt-2 text-sm font-medium ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-                      {event.startDateTime ? formatDate(event.startDateTime) : "-"}
-                    </p>
-                  </div>
-                  <div className={`h-full rounded-2xl border p-4 ${dark ? "border-zinc-800 bg-zinc-950/80" : "border-slate-200 bg-slate-50"}`}>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">
-                      <Clock className="h-3.5 w-3.5" />
-                      Time
-                    </div>
-                    <p className={`mt-2 text-sm font-medium ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-                      {event.startDateTime ? formatTime(event.startDateTime) : "-"}
-                    </p>
-                  </div>
-                  <div className={`h-full rounded-2xl border p-4 ${dark ? "border-zinc-800 bg-zinc-950/80" : "border-slate-200 bg-slate-50"}`}>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">
-                      <MapPin className="h-3.5 w-3.5" />
-                      Venue
-                    </div>
-                    <p className={`mt-2 text-sm font-medium ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-                      {venueLabel}
-                    </p>
-                  </div>
-                  <div className={`h-full rounded-2xl border p-4 ${dark ? "border-zinc-800 bg-zinc-950/80" : "border-slate-200 bg-slate-50"}`}>
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">
-                      <Users className="h-3.5 w-3.5" />
-                      Availability
-                    </div>
-                    <p className={`mt-2 text-sm font-medium ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-                      {event.availableSeats} seats left
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid auto-rows-fr items-stretch gap-3 sm:grid-cols-2">
-                  <div className={`flex h-full flex-col justify-between rounded-2xl border p-4 ${dark ? "border-indigo-500/40 bg-indigo-500/10" : "border-indigo-200 bg-indigo-50"}`}>
-                    <div>
-                      <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${dark ? "text-indigo-200" : "text-indigo-700"}`}>
-                        Starting at
-                      </p>
-                      <p className={`mt-2 text-2xl font-semibold ${dark ? "text-white" : "text-slate-900"}`}>
-                        ₹{event.price}
-                      </p>
-                    </div>
-                    <p className={`mt-3 text-xs ${dark ? "text-indigo-200/80" : "text-indigo-700/80"}`}>
-                      per ticket, taxes included
-                    </p>
-                  </div>
-                  <div className={`flex h-full flex-col justify-between rounded-2xl border p-4 ${dark ? "border-zinc-800 bg-zinc-950/80" : "border-slate-200 bg-slate-50"}`}>
-                    <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-                      Experience
-                    </p>
-                    <ul className={`mt-2 space-y-1 text-xs ${dark ? "text-zinc-300" : "text-slate-600"}`}>
-                      <li>Instant confirmation</li>
-                      <li>Mobile ticket access</li>
-                      <li>Secure checkout</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+            <div className="absolute inset-x-5 bottom-5 text-white sm:inset-x-8 sm:bottom-7">
+              <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] backdrop-blur">
+                {EVENT_CATEGORY_LABELS[event.category] ?? "Event"}
+              </span>
+              <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">{event.title}</h1>
+              <p className="mt-1 text-sm text-white/80">
+                {formatEventDate(event.startDateTime)} • {event.venueLabel}
+              </p>
             </div>
-          </section>
-        </div>
+          </div>
 
-        {isReady && (
-          <motion.div
-            initial={{ y: 60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            className={`fixed bottom-0 left-0 right-0 z-50 border-t px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 shadow-[0_-12px_30px_rgba(0,0,0,0.12)] backdrop-blur sm:px-5 sm:py-4 ${
-              dark ? "border-zinc-800/80 bg-zinc-950/85" : "border-gray-200 bg-white/90"
-            }`}
-          >
-            <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className={`truncate text-base font-medium ${dark ? "text-zinc-100" : "text-gray-900"}`}>
-                  {venueLabel}
+          <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+            <div className="space-y-5">
+              <section className={panel}>
+                <h2 className={`text-lg font-semibold ${strong}`}>About the event</h2>
+                <p className={`mt-3 whitespace-pre-line text-sm leading-relaxed ${soft}`}>
+                  {event.description}
                 </p>
-                <p className={`truncate text-sm ${dark ? "text-zinc-300" : "text-gray-600"}`}>
-                  {eventDate} • {eventTime}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-                <div className="text-right">
-                  <p className={`text-[11px] font-semibold uppercase tracking-[0.2em] ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-                    From
-                  </p>
-                  <p className={`text-lg font-semibold ${dark ? "text-white" : "text-slate-900"}`}>
-                    ₹{event.price}
-                  </p>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {facts.map(({ icon: Icon, label, value }) => (
+                    <div
+                      key={label}
+                      className={`rounded-2xl border p-3 ${dark ? "border-zinc-800 bg-zinc-950/70" : "border-slate-200 bg-slate-50"}`}
+                    >
+                      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-500">
+                        <Icon className="h-3.5 w-3.5" />
+                        {label}
+                      </p>
+                      <p className={`mt-1 text-sm font-medium ${strong}`}>{value}</p>
+                    </div>
+                  ))}
                 </div>
+              </section>
 
-                <button
-                  className={`w-full cursor-pointer rounded-xl px-6 py-3 font-medium text-white transition sm:w-auto ${
-                    dark
-                      ? "bg-indigo-600 hover:bg-indigo-500"
-                      : "bg-gradient-to-r from-slate-900 to-slate-800 hover:opacity-90"
-                  }`}
-                  onClick={handleBooking}
+              {event.lineup?.length ? (
+                <section className={panel}>
+                  <h2 className={`text-lg font-semibold ${strong}`}>Line-up</h2>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {event.lineup.map((name, index) => (
+                      <span
+                        key={index}
+                        className={`rounded-full border px-3 py-1.5 text-sm ${dark ? "border-zinc-700 text-zinc-200" : "border-slate-200 text-slate-700"}`}
+                      >
+                        {name}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {listSection("Highlights", event.highlights, <CheckCircle2 className="h-4 w-4" />)}
+
+              {event.galleryImages?.length ? (
+                <section className={panel}>
+                  <h2 className={`text-lg font-semibold ${strong}`}>Gallery</h2>
+                  <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {event.galleryImages.map((src, index) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={index}
+                        src={src}
+                        alt={`${event.title} ${index + 1}`}
+                        loading="lazy"
+                        className="h-32 w-full rounded-2xl object-cover"
+                        onError={(e) => (e.currentTarget.style.display = "none")}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {event.faqs?.length ? (
+                <section className={panel}>
+                  <h2 className={`text-lg font-semibold ${strong}`}>Questions</h2>
+                  <div className="mt-3 space-y-2">
+                    {event.faqs.map((faq, index) => (
+                      <details
+                        key={index}
+                        className={`rounded-2xl border px-4 py-3 ${dark ? "border-zinc-800" : "border-slate-200"}`}
+                      >
+                        <summary className={`cursor-pointer text-sm font-semibold ${strong}`}>
+                          {faq.question}
+                        </summary>
+                        <p className={`mt-2 text-sm ${soft}`}>{faq.answer}</p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {listSection("Rules", event.rules, <ShieldAlert className="h-4 w-4" />)}
+
+              <section className={panel}>
+                <h2 className={`flex items-center gap-2 text-lg font-semibold ${strong}`}>
+                  <Info className="h-4 w-4 text-indigo-500" /> Getting there
+                </h2>
+                <p className={`mt-2 text-sm ${soft}`}>
+                  {event.venue}, {event.address}
+                </p>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue}, ${event.address}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-block text-sm font-semibold text-indigo-500 hover:underline"
                 >
-                  Proceed
-                </button>
-              </div>
+                  Open in Maps
+                </a>
+              </section>
             </div>
-          </motion.div>
-        )}
+
+            <aside className={`${panel} h-fit lg:sticky lg:top-24`}>
+              <h2 className={`flex items-center gap-2 text-lg font-semibold ${strong}`}>
+                <Ticket className="h-4 w-4 text-indigo-500" /> Tickets
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {event.ticketTypes.map((tier) => (
+                  <li
+                    key={tier.key}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${dark ? "border-zinc-800" : "border-slate-200"}`}
+                  >
+                    <div>
+                      <p className={`text-sm font-semibold ${strong}`}>{tier.name}</p>
+                      <p className={`text-xs ${tier.availableSeats === 0 ? "text-rose-500" : soft}`}>
+                        {tier.availableSeats === 0 ? "Sold out" : `${tier.availableSeats} left`}
+                      </p>
+                    </div>
+                    <p className={`text-sm font-bold ${strong}`}>₹{tier.price.toLocaleString("en-IN")}</p>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                disabled={!canBook}
+                onClick={() => router.push(`/events/${event._id}/tickets`)}
+                className="mt-4 w-full cursor-pointer rounded-2xl bg-indigo-600 py-3.5 font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {buttonLabel}
+              </button>
+            </aside>
+          </div>
+        </div>
       </div>
     </PageTransition>
   );

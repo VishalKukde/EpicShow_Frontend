@@ -1,22 +1,21 @@
 "use client";
 
 import { useEffect,useState } from "react";
+import SlideGroup from "../shared/SlideGroup";
 import { apiFetch } from "@/lib/api";
 import {
 Trophy,
 Database,
 PlusCircle,
-Trash2,
 Loader2,
 CheckCircle2,
 AlertTriangle,
 UploadCloud,
-Calendar,
-MapPin,
 Sparkles,
 FileCode,
 } from "lucide-react";
 import AdminDeleteConfirmModal from "../shared/AdminDeleteConfirmModal";
+import SportMatchManager from "./SportMatchManager";
 
 export type SportEvent = {
     _id: string;
@@ -104,7 +103,7 @@ export default function AdminAddSportPanel() {
             const list = Array.isArray(data) ? data : [];
             setSports(list);
             setStatus("success");
-        } catch (err) {
+        } catch {
             setStatus("error");
         }
     };
@@ -213,7 +212,7 @@ export default function AdminAddSportPanel() {
                 className="flex flex-wrap items-center justify-between gap-4 p-5 shadow-xs"
             >
                 <div className="flex items-center gap-3">
-                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20">
+                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/20">
                         <Trophy size={26} />
                     </div>
                     <div>
@@ -221,43 +220,45 @@ export default function AdminAddSportPanel() {
                             <h2 style={{ color: "var(--admin-text)" }} className="text-lg font-black m-0">
                                 Sports & Tournament Catalog
                             </h2>
-                            <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-500 uppercase tracking-wider dark:text-amber-400">
+                            <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-black text-indigo-500 uppercase tracking-wider dark:text-indigo-400">
                                 Live Database
                             </span>
                         </div>
                         <p style={{ color: "var(--admin-text-secondary)" }} className="mt-0.5 text-xs font-semibold m-0">
-                            Create new sports fixtures from UI form and manage live matches directly in MongoDB.
+                            Add matches, and edit dates, venues and prices to move a match between upcoming and completed.
                         </p>
                     </div>
                 </div>
 
                 {/* Tab Switcher */}
-                <div
+                <SlideGroup
                     style={{ background: "var(--admin-soft)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
                     className="p-1 flex items-center gap-1"
                 >
                     <button
+                        data-active={activeTab === "database"}
                         onClick={() => setActiveTab("database")}
                         className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "database"
-                            ? "bg-amber-500 text-slate-950 shadow-md font-black"
+                            ? "bg-indigo-600 text-white shadow-md font-black"
                             : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
                             }`}
                     >
                         <Database size={15} />
-                        <span>Database Matches ({sports.length})</span>
+                        <span>Manage Matches ({sports.length})</span>
                     </button>
 
                     <button
+                        data-active={activeTab === "create"}
                         onClick={() => setActiveTab("create")}
                         className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${activeTab === "create"
-                            ? "bg-amber-500 text-slate-950 shadow-md font-black"
+                            ? "bg-indigo-600 text-white shadow-md font-black"
                             : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
                             }`}
                     >
                         <PlusCircle size={15} />
                         <span>Add New Match</span>
                     </button>
-                </div>
+                </SlideGroup>
             </div>
 
             {/* Success and Error Banners */}
@@ -286,124 +287,22 @@ export default function AdminAddSportPanel() {
             )}
 
             {activeTab === "database" && (
-                <div className="space-y-6">
-                    {/* Status Bar */}
-                    <div
-                        style={{
-                            background: "var(--admin-surface)",
-                            border: "1px solid var(--admin-border)",
-                            borderRadius: 16,
+                <div className="admin-tab-in">
+                    <SportMatchManager
+                        sports={sports}
+                        loading={status === "loading"}
+                        onReload={loadSports}
+                        onDelete={(id, name) => setDeleteTarget({ id, name })}
+                        onNotice={(message) => {
+                            setDeleteErrorMsg(null);
+                            setDeleteSuccessMsg(message);
                         }}
-                        className="px-5 py-3 flex items-center justify-between text-xs font-semibold"
-                    >
-                        <span style={{ color: "var(--admin-text-secondary)" }}>
-                            Total <strong>{sports.length}</strong> sport matches in database.
-                        </span>
-                        <button
-                            type="button"
-                            onClick={loadSports}
-                            disabled={status === "loading"}
-                            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-amber-500 transition hover:bg-amber-500/10 dark:text-amber-400"
-                        >
-                            {status === "loading" ? <Loader2 size={14} className="animate-spin" /> : <Database size={14} />}
-                            <span>Refresh Catalog</span>
-                        </button>
-                    </div>
-
-                    {/* Sports Matches Grid */}
-                    {status === "loading" && sports.length === 0 ? (
-                        <div
-                            style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
-                            className="p-12 text-center"
-                        >
-                            <Loader2 className="mx-auto text-amber-500 animate-spin dark:text-amber-400" size={32} />
-                            <p style={{ color: "var(--admin-text-secondary)" }} className="mt-3 text-xs font-bold">
-                                Fetching sports matches from database...
-                            </p>
-                        </div>
-                    ) : sports.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {sports.map((item) => {
-                                const isDeleting = deletingId === item._id;
-                                const title = `${item.teamA} vs ${item.teamB}`;
-
-                                return (
-                                    <div
-                                        key={item._id}
-                                        style={{
-                                            background: "var(--admin-surface)",
-                                            border: "1px solid var(--admin-border)",
-                                            borderRadius: 20,
-                                        }}
-                                        className="p-5 shadow-lg flex flex-col justify-between space-y-4 hover:border-amber-500/40 transition"
-                                    >
-                                        <div className="space-y-3">
-                                            {/* Badge */}
-                                            <div className="flex items-center justify-between">
-                                                <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-500 uppercase dark:text-amber-400">
-                                                    {item.league || "IPL 2026"}
-                                                </span>
-                                                <span className="text-[11px] font-mono text-slate-400 font-bold">
-                                                    {item.matchNo || "Match"}
-                                                </span>
-                                            </div>
-
-                                            {/* Match Title */}
-                                            <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black leading-tight m-0">
-                                                {item.teamA} <span className="text-amber-500 text-xs dark:text-amber-400">VS</span> {item.teamB}
-                                            </h3>
-
-                                            <div className="space-y-1.5 text-xs text-slate-400 font-medium">
-                                                <p className="flex items-center gap-1.5 m-0">
-                                                    <Calendar size={14} className="text-amber-500 dark:text-amber-400" />
-                                                    <span>{item.date} {item.time ? `• ${item.time}` : ""}</span>
-                                                </p>
-                                                <p className="flex items-center gap-1.5 m-0">
-                                                    <MapPin size={14} className="text-indigo-400" />
-                                                    <span>{item.venue}, {item.city}</span>
-                                                </p>
-                                            </div>
-
-                                            {item.prices && (
-                                                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono">
-                                                    <span style={{ color: "var(--admin-text-secondary)" }}>Ticket Rates:</span>
-                                                    <span className="font-bold text-indigo-500 dark:text-indigo-400">
-                                                        ₹{item.prices.standard || 300} - ₹{item.prices.vip || 600}
-                                                    </span>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {/* Action Button: Delete from DB */}
-                                        <button
-                                            type="button"
-                                            onClick={() => setDeleteTarget({ id: item._id, name: title })}
-                                            className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition cursor-pointer shadow-md bg-rose-600 hover:bg-rose-700 text-white active:scale-95"
-                                        >
-                                            <Trash2 size={16} /> Delete Match from DB
-                                        </button>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    ) : (
-                        <div
-                            style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
-                            className="p-12 text-center space-y-3"
-                        >
-                            <Trophy className="mx-auto text-amber-500 dark:text-amber-400" size={32} />
-                            <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
-                                No Sports Matches in Database
-                            </h3>
-                            <p style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-semibold m-0">
-                                Click "Add New Match" above to insert matches into MongoDB.
-                            </p>
-                        </div>
-                    )}
+                    />
                 </div>
             )}
 
             {activeTab === "create" && (
+                <div className="admin-tab-in">
                 <div className="space-y-5">
                     {/* Creation Mode Selector */}
                     <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -411,7 +310,7 @@ export default function AdminAddSportPanel() {
                             type="button"
                             onClick={() => setCreateMode("form")}
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${createMode === "form"
-                                ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-black"
+                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 font-black"
                                 : "text-slate-400 hover:text-slate-200"
                                 }`}
                         >
@@ -421,7 +320,7 @@ export default function AdminAddSportPanel() {
                             type="button"
                             onClick={() => setCreateMode("json")}
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${createMode === "json"
-                                ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-black"
+                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 font-black"
                                 : "text-slate-400 hover:text-slate-200"
                                 }`}
                         >
@@ -439,7 +338,7 @@ export default function AdminAddSportPanel() {
                             className="p-6 shadow-lg space-y-5"
                         >
                             <div className="flex items-center gap-3">
-                                <Sparkles className="text-amber-500 dark:text-amber-400" size={24} />
+                                <Sparkles className="text-indigo-500 dark:text-indigo-400" size={24} />
                                 <div>
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         Create New Sports Match (UI Form)
@@ -467,7 +366,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -486,7 +385,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -505,7 +404,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -523,7 +422,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -541,7 +440,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -560,7 +459,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -579,7 +478,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -598,7 +497,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -616,7 +515,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -634,7 +533,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -652,7 +551,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
 
@@ -670,7 +569,7 @@ export default function AdminAddSportPanel() {
                                                 border: "1px solid var(--admin-border)",
                                                 color: "var(--admin-text)",
                                             }}
-                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500"
+                                            className="w-full rounded-xl px-3.5 py-2.5 text-xs font-bold outline-none focus:border-indigo-500"
                                         />
                                     </div>
                                 </div>
@@ -689,7 +588,7 @@ export default function AdminAddSportPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-xl p-3 text-xs font-medium outline-none focus:border-amber-500 resize-none"
+                                        className="w-full rounded-xl p-3 text-xs font-medium outline-none focus:border-indigo-500 resize-none"
                                     />
                                 </div>
 
@@ -704,7 +603,7 @@ export default function AdminAddSportPanel() {
                                     <button
                                         type="submit"
                                         disabled={createStatus === "saving"}
-                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-6 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-400 active:scale-95 disabled:opacity-50"
+                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-black text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-500 active:scale-95 disabled:opacity-50"
                                     >
                                         {createStatus === "saving" ? (
                                             <Loader2 size={16} className="animate-spin" />
@@ -726,7 +625,7 @@ export default function AdminAddSportPanel() {
                             className="p-6 shadow-lg space-y-5"
                         >
                             <div className="flex items-center gap-3">
-                                <UploadCloud className="text-amber-500 dark:text-amber-400" size={24} />
+                                <UploadCloud className="text-indigo-500 dark:text-indigo-400" size={24} />
                                 <div>
                                     <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                         Insert Sports Match JSON Payload
@@ -751,7 +650,7 @@ export default function AdminAddSportPanel() {
                                             border: "1px solid var(--admin-border)",
                                             color: "var(--admin-text)",
                                         }}
-                                        className="w-full rounded-2xl p-4 text-xs font-mono outline-none focus:border-amber-500 leading-relaxed resize-none"
+                                        className="w-full rounded-2xl p-4 text-xs font-mono outline-none focus:border-indigo-500 leading-relaxed resize-none"
                                     />
                                 </div>
 
@@ -777,7 +676,7 @@ export default function AdminAddSportPanel() {
                                     <button
                                         type="submit"
                                         disabled={jsonStatus === "saving"}
-                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-6 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-400 active:scale-95 disabled:opacity-50"
+                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-black text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-500 active:scale-95 disabled:opacity-50"
                                     >
                                         <UploadCloud size={16} />
                                         <span>{jsonStatus === "saving" ? "Inserting Match..." : "Insert Match to Database"}</span>
@@ -786,6 +685,7 @@ export default function AdminAddSportPanel() {
                             </form>
                         </div>
                     )}
+                </div>
                 </div>
             )}
 
