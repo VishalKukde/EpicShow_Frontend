@@ -23,14 +23,20 @@ export function useSectionBooking(key: SectionKey) {
     void fetchSections();
   }, [fetchSections]);
 
+  const live = section?.live !== false;
+
   return {
+    /** False while the section is hidden behind a "coming soon" page. */
+    live,
     /** Optimistic: stays open until we know otherwise, so nothing flickers. */
-    enabled: section?.bookingEnabled !== false,
+    enabled: live && section?.bookingEnabled !== false,
     loaded,
-    message: section?.message?.trim() || DEFAULT_DISABLED_MESSAGE,
+    message: live ? section?.message?.trim() || DEFAULT_DISABLED_MESSAGE : COMING_SOON_MESSAGE,
     label: section?.label ?? key,
   };
 }
+
+const COMING_SOON_MESSAGE = "IPL 2027 fixtures will go live soon.";
 
 export const SECTION_DISABLED_TITLE = "Booking is currently unavailable";
 

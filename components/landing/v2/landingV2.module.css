@@ -143,13 +143,11 @@
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  /* top padding clears the fixed navbar */
-  padding-top: 72px;
+  /* top padding clears the fixed navbar, bottom padding the slide markers */
+  padding: 72px 0 64px;
   color: #fff;
   background: var(--bb-base);
   overflow: hidden;
-  box-shadow: 0 28px 60px -34px color-mix(in srgb, var(--bb-glow, #0c0d12) 80%, transparent);
-  transition: box-shadow 0.8s ease;
 }
 
 :global(.theme-dark) .hero {
@@ -229,12 +227,12 @@
 .bbSpill::before {
   content: "";
   position: absolute;
-  inset: -40px 0 auto;
-  height: 380px;
+  inset: 0 0 auto;
+  height: 110px;
   background-color: var(--bb-glow, transparent);
   opacity: 0.2;
-  mask-image: radial-gradient(75% 100% at 50% 0%, #000, rgba(0, 0, 0, 0.45) 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(75% 100% at 50% 0%, #000, rgba(0, 0, 0, 0.45) 40%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.35) 45%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.35) 45%, transparent);
   pointer-events: none;
   transition: background-color 0.8s ease;
 }
@@ -251,19 +249,6 @@
   max-width: 100rem;
   min-height: 320px;
   margin-inline: auto;
-}
-
-.bbHeading,
-.bbRow {
-  width: 100%;
-  max-width: 100rem;
-  margin-inline: auto;
-  padding-inline: var(--bb-gutter);
-}
-
-.bbHeading {
-  font-size: 1rem;
-  font-weight: 600;
 }
 
 .bbCopy {
@@ -316,65 +301,37 @@
   transform: scale(1.08);
 }
 
-.bbRow {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding-block: 12px 6px;
-}
-
-.bbCard {
-  --bb-h: 125px;
-  position: relative;
-  flex: 0 0 auto;
-  width: calc(var(--bb-h) * 2 / 3);
-  height: var(--bb-h);
-  overflow: hidden;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.08);
-  transition: width 0.35s ease, transform 0.25s ease;
-}
-
-.bbCard:hover {
-  transform: translateY(-3px);
-}
-
-.bbCardActive {
-  width: min(260px, 72vw);
-  box-shadow: inset 0 0 0 1px var(--lx-line);
-}
-
-.bbCardInfo {
+/* Slide markers: a slim bar inside a comfortably large click area. */
+.bbDots {
   position: absolute;
-  inset: auto 0 0;
+  right: calc(var(--bb-gutter) - 4px);
+  bottom: 38px;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 28px 12px 10px;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.9), transparent);
-  pointer-events: none;
 }
 
-/* Wide screens: the cards share the row, so all of them fit without scrolling. */
-@media (min-width: 1024px) {
-  .bbRow .bbCard {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-    transition: flex-grow 0.35s ease, transform 0.25s ease;
-  }
-
-  .bbRow .bbCardActive {
-    flex-grow: 4;
-  }
+.bbDot {
+  padding: 12px 4px;
+  cursor: pointer;
 }
 
-/* The row runs to the right edge; its left edge stays aligned with the text above. */
-.hero .bbRow {
-  max-width: none;
-  padding-inline: calc(max(0px, (100% - 100rem) / 2) + var(--bb-gutter)) var(--bb-gutter);
+.bbDot::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  transition: width 0.35s ease, background-color 0.25s ease;
+}
+
+.bbDot:hover::before {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.bbDotActive::before,
+.bbDotActive:hover::before {
+  width: 40px;
+  background: #fff;
 }
 
 .bbBone {
@@ -395,8 +352,13 @@
     --bb-gutter: 48px;
   }
 
-  .bbStage {
-    align-items: center;
+  .hero {
+    padding-bottom: 72px;
+  }
+
+  /* level with, and to the left of, the floating AI button */
+  .bbDots {
+    right: 104px;
   }
 
   /* The poster fallback sits on the right instead of being stretched across. */
@@ -409,14 +371,6 @@
 
   .bbCopy {
     max-width: 52%;
-  }
-
-  .bbCard {
-    --bb-h: clamp(120px, 17svh, 150px);
-  }
-
-  .bbCardActive {
-    width: 340px;
   }
 }
 
@@ -447,51 +401,105 @@
 
 /* ── Cards ──────────────────────────────── */
 /* ── Category cards ─────────────────────── */
-.categoryCard {
+/* Photo tiles. Dark in both themes, so the white text always reads well. */
+.expTile {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  height: 100%;
   flex-direction: column;
-  gap: 20px;
-  border-radius: 22px;
-  padding: 22px;
-  color: var(--lx-text);
-  background: var(--lx-card);
-  border: 1px solid var(--lx-line);
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  height: 260px;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 18px;
+  color: #fff;
+  background: #10121a;
+  box-shadow: 0 18px 36px -26px rgba(15, 23, 42, 0.55);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
 }
 
-.categoryCard:hover,
-.categoryCard:focus-visible {
-  transform: translateY(-4px);
-  border-color: var(--category-accent);
+.expTile:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 48px -28px rgba(15, 23, 42, 0.7);
 }
 
-.categoryIcon {
+.expTile:focus-visible {
+  outline: 3px solid var(--lx-accent);
+  outline-offset: 3px;
+}
+
+.expImage {
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.expTile:hover .expImage {
+  transform: scale(1.06);
+}
+
+.expShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(9, 10, 18, 0.96) 0%,
+    rgba(9, 10, 18, 0.86) 34%,
+    rgba(9, 10, 18, 0.3) 62%,
+    rgba(9, 10, 18, 0.12) 100%
+  );
+}
+
+.expBadge {
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  background: rgba(9, 10, 18, 0.62);
+  backdrop-filter: blur(10px);
+}
+
+.expArrow {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  color: var(--category-accent);
-  background: color-mix(in srgb, var(--category-accent) 16%, transparent);
-}
-
-.categoryAction {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
-  padding: 11px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  background: color-mix(in srgb, var(--category-accent) 16%, transparent);
-  transition: background 0.25s ease;
+  color: #0f172a;
+  background: #fff;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
 }
 
-.categoryCard:hover .categoryAction {
-  background: color-mix(in srgb, var(--category-accent) 30%, transparent);
+.expTile:hover .expArrow {
+  color: #fff;
+  background: var(--lx-accent);
+  transform: rotate(45deg);
+}
+
+/* Fixed height, so the category names line up across the row. */
+.expInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  height: 76px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  box-sizing: content-box;
+}
+
+@media (min-width: 640px) {
+  .expTile {
+    height: 340px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .expTile {
+    height: 420px;
+    padding: 20px;
+  }
 }
 
 .outlineText {
@@ -945,7 +953,10 @@
     animation: none;
   }
 
-  .bbCard,
+  .bbDot::before,
+  .expTile,
+  .expImage,
+  .expArrow,
   .bbArtImg,
   .bbIconBtn,
   .movieCard,

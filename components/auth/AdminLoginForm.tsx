@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { KeyRound, Loader2, Lock, Mail, QrCode, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Lock, Mail, QrCode, ShieldCheck, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { AuthError } from "./AuthShell";
 import AuthField from "./AuthField";
+import authStyles from "./authExtras.module.css";
 
 type SetupPayload = {
     qrDataUrl: string;
@@ -16,16 +17,28 @@ type SetupPayload = {
     account: string;
 };
 
+export type AdminStep = "credentials" | "code";
+
 /**
- * Admin sign-in: email, password and a 6-digit authenticator code.
+ * Admin sign-in, in two steps like Vercel: email and password first, then the
+ * 6-digit authenticator code on the next screen.
  *
- * The backend requires all three; nothing here is trusted, and the same
- * generic message is shown whichever part was wrong.
+ * The backend still takes all three in ONE request and answers with the same
+ * generic message whichever part was wrong. That is deliberate (it never
+ * reveals whether a password was right), so step one only checks the fields
+ * are filled and the real verification happens when the code is submitted.
  */
-export default function AdminLoginForm() {
+export default function AdminLoginForm({
+    onStepChange,
+}: {
+    onStepChange?: (step: AdminStep) => void;
+}) {
     const router = useRouter();
     const { adminLogin } = useAuth();
 
+    const [step, setStep] = useState<AdminStep>("credentials");
+    // False until a step change, so a tab switch does not animate this form twice.
+    const [hasStepped, setHasStepped] = useState(false);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [code, setCode] = useState("");
@@ -43,24 +56,39 @@ export default function AdminLoginForm() {
     const onCodeChange = (value: string, setter: (next: string) => void) =>
         setter(value.replace(/\D/g, "").slice(0, 6));
 
-    async function handleAdminLogin(event: FormEvent<HTMLFormElement>) {
+    function goToStep(next: AdminStep) {
+        setStep(next);
+        setHasStepped(true);
+        setError(null);
+        onStepChange?.(next);
+    }
+
+    /** Step one: nothing is sent to the server yet, see the note above. */
+    function handleCredentials(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (!email.trim() || !password || code.length !== 6) {
-            setError("Enter your admin email, password and the 6-digit code.");
+        if (!email.trim() || !password) {
+            setError("Enter your admin email and password to continue.");
             return;
         }
+
+        setCode("");
+        goToStep("code");
+    }
+
+    async function submitCode(value: string) {
+        if (loading || value.length !== 6) return;
 
         setLoading(true);
         setError(null);
 
         try {
-            const destination = await adminLogin(email.trim(), password, code);
+            const destination = await adminLogin(email.trim(), password, value);
             router.replace(destination);
         } catch (err) {
             const message = err instanceof Error ? err.message : "Admin sign-in failed.";
 
-            // The account exists but has no authenticator yet — send them
+            // The account exists but has no authenticator yet: send them
             // straight into enrolment rather than making them guess.
             if (/two-factor authentication is not set up/i.test(message)) {
                 setError(null);
@@ -73,6 +101,25 @@ export default function AdminLoginForm() {
         } finally {
             setLoading(false);
         }
+    }
+
+    function handleCodeSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (code.length !== 6) {
+            setError("Enter the 6-digit code from your authenticator app.");
+            return;
+        }
+
+        void submitCode(code);
+    }
+
+    function handleCodeChange(value: string) {
+        const next = value.replace(/\D/g, "").slice(0, 6);
+        setCode(next);
+        setError(null);
+        // Like Vercel: the sixth digit signs you in, no extra click needed.
+        if (next.length === 6) void submitCode(next);
     }
 
     /**
@@ -141,85 +188,116 @@ export default function AdminLoginForm() {
         <>
             {error && <AuthError message={error} />}
 
-            <form className="space-y-4" onSubmit={handleAdminLogin} noValidate>
-                <AuthField
-                    id="admin-email"
-                    label="Admin email"
-                    type="email"
-                    icon={Mail}
-                    value={email}
-                    onChange={setEmail}
-                    placeholder="admin@epicshow.in"
-                    autoComplete="email"
-                />
+            {step === "credentials" ? (
+                <form
+                    key="credentials"
+                    className={`space-y-4 ${hasStepped ? authStyles.stepBack : ""}`}
+                    onSubmit={handleCredentials}
+                    noValidate
+                >
+                    <AuthField
+                        id="admin-email"
+                        label="Admin email"
+                        type="email"
+                        icon={Mail}
+                        value={email}
+                        onChange={setEmail}
+                        placeholder="admin@epicshow.in"
+                        autoComplete="email"
+                    />
 
-                <AuthField
-                    id="admin-password"
-                    label="Admin password"
-                    type="password"
-                    icon={Lock}
-                    value={password}
-                    onChange={setPassword}
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                />
+                    <AuthField
+                        id="admin-password"
+                        label="Admin password"
+                        type="password"
+                        icon={Lock}
+                        value={password}
+                        onChange={setPassword}
+                        placeholder="Enter your password"
+                        autoComplete="current-password"
+                    />
 
-                <div>
-                    <label
-                        htmlFor="admin-code"
-                        className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em]"
-                        style={{ color: "var(--text-secondary)" }}
+                    <button
+                        type="submit"
+                        className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold"
                     >
-                        Authenticator code
-                    </label>
-                    <div className="relative">
-                        <KeyRound
-                            size={15}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"
-                            style={{ color: "var(--text-muted)" }}
-                        />
-                        <input
-                            id="admin-code"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            placeholder="000000"
-                            value={code}
-                            onChange={(event) => onCodeChange(event.target.value, setCode)}
-                            className="auth-input w-full rounded-xl border py-3 pl-10 pr-4 text-center font-mono text-lg font-bold tracking-[0.42em] outline-none transition focus:border-indigo-500"
-                        />
+                        Continue
+                        <ArrowRight size={16} />
+                    </button>
+                </form>
+            ) : (
+                <form
+                    key="code"
+                    className={`space-y-5 ${authStyles.stepIn}`}
+                    onSubmit={handleCodeSubmit}
+                    noValidate
+                >
+                    <div
+                        className="flex items-center gap-3 rounded-xl border px-3.5 py-3"
+                        style={{
+                            borderColor: "var(--auth-input-border)",
+                            background: "var(--auth-input-bg)",
+                        }}
+                    >
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-indigo-500/15 text-indigo-500">
+                            <ShieldCheck size={16} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                            <span
+                                className="m-0 block text-[10px] font-bold uppercase tracking-[0.12em]"
+                                style={{ color: "var(--text-muted)" }}
+                            >
+                                Signing in as
+                            </span>
+                            <span
+                                className="m-0 block truncate text-sm font-bold"
+                                style={{ color: "var(--text-primary)" }}
+                            >
+                                {email.trim()}
+                            </span>
+                        </span>
                     </div>
-                    <p
-                        className="m-0 mt-1.5 text-[11px] font-medium"
-                        style={{ color: "var(--text-muted)" }}
+
+                    <CodeBoxes value={code} onChange={handleCodeChange} disabled={loading} />
+
+                    <button
+                        type="submit"
+                        disabled={loading || code.length !== 6}
+                        className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        6-digit code from Microsoft Authenticator.
-                    </p>
-                </div>
+                        {loading ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
+                        {loading ? "Verifying..." : "Verify and sign in"}
+                    </button>
 
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    {loading ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
-                    {loading ? "Verifying..." : "Sign in to admin"}
-                </button>
+                    <div className="flex items-center justify-between gap-3">
+                        <button
+                            type="button"
+                            onClick={() => goToStep("credentials")}
+                            disabled={loading}
+                            className="flex cursor-pointer items-center gap-1.5 text-[13px] font-bold transition hover:underline disabled:opacity-60"
+                            style={{ color: "var(--text-secondary)" }}
+                        >
+                            <ArrowLeft size={14} />
+                            Back
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() => startSetup(false)}
-                    disabled={setupBusy}
-                    className="flex w-full cursor-pointer items-center justify-center gap-1.5 text-[12px] font-bold transition hover:underline disabled:opacity-60"
-                    style={{ color: "var(--text-muted)" }}
-                >
-                    {setupBusy && !setupOpen ? (
-                        <Loader2 size={13} className="animate-spin" />
-                    ) : (
-                        <QrCode size={13} />
-                    )}
-                    Set up a new authenticator
-                </button>
-            </form>
+                        <button
+                            type="button"
+                            onClick={() => startSetup(false)}
+                            disabled={setupBusy || loading}
+                            className="flex cursor-pointer items-center gap-1.5 text-[13px] font-bold transition hover:underline disabled:opacity-60"
+                            style={{ color: "var(--text-muted)" }}
+                        >
+                            {setupBusy && !setupOpen ? (
+                                <Loader2 size={13} className="animate-spin" />
+                            ) : (
+                                <QrCode size={13} />
+                            )}
+                            Set up authenticator
+                        </button>
+                    </div>
+                </form>
+            )}
 
             {/* ── Enrolment ── */}
             {setupOpen && setupData && (
@@ -334,5 +412,83 @@ export default function AdminLoginForm() {
                 </div>
             )}
         </>
+    );
+}
+
+/**
+ * Six digit boxes backed by ONE real input, so paste, backspace and the
+ * phone's one-time-code autofill all behave like a normal text field.
+ */
+function CodeBoxes({
+    value,
+    onChange,
+    disabled,
+}: {
+    value: string;
+    onChange: (value: string) => void;
+    disabled?: boolean;
+}) {
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [focused, setFocused] = useState(false);
+
+    useEffect(() => {
+        inputRef.current?.focus();
+    }, []);
+
+    // Refocus after a failed attempt clears the boxes.
+    useEffect(() => {
+        if (!disabled && value === "") inputRef.current?.focus();
+    }, [disabled, value]);
+
+    return (
+        <div>
+            <label
+                htmlFor="admin-code"
+                className="mb-2 block text-[11px] font-bold uppercase tracking-[0.12em]"
+                style={{ color: "var(--text-secondary)" }}
+            >
+                Authenticator code
+            </label>
+
+            <div className="relative" onClick={() => inputRef.current?.focus()}>
+                <input
+                    ref={inputRef}
+                    id="admin-code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={value}
+                    disabled={disabled}
+                    maxLength={6}
+                    onChange={(event) => onChange(event.target.value)}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
+                    aria-label="6-digit authenticator code"
+                    className="absolute inset-0 z-10 h-full w-full cursor-text opacity-0"
+                />
+
+                <div className="grid grid-cols-6 gap-2.5" aria-hidden>
+                    {Array.from({ length: 6 }).map((_, index) => {
+                        const digit = value[index] ?? "";
+                        const active = focused && index === Math.min(value.length, 5);
+
+                        return (
+                            <div
+                                key={index}
+                                className={`auth-input grid h-14 place-items-center rounded-xl border font-mono text-2xl font-bold transition ${
+                                    active ? "border-indigo-500" : ""
+                                }`}
+                                style={active ? { boxShadow: "0 0 0 3px var(--auth-ring)" } : undefined}
+                            >
+                                {digit}
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+
+            <p className="m-0 mt-2.5 text-[12px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Open Microsoft Authenticator and enter the current 6-digit code.
+            </p>
+        </div>
     );
 }

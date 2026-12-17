@@ -21,6 +21,8 @@ export const DEFAULT_DISABLED_MESSAGE =
 export type SectionSetting = {
   key: SectionKey;
   label?: string;
+  /** False while an admin has hidden the section behind a "coming soon" page (sports only). */
+  live?: boolean;
   bookingEnabled: boolean;
   message?: string;
   /** Hero design chosen in Admin > Settings (sports only for now). */
@@ -38,7 +40,7 @@ type SectionState = {
 
 const defaults = () =>
   SECTION_KEYS.reduce((acc, key) => {
-    acc[key] = { key, label: SECTION_LABELS[key], bookingEnabled: true, message: "" };
+    acc[key] = { key, label: SECTION_LABELS[key], live: true, bookingEnabled: true, message: "" };
     return acc;
   }, {} as Record<SectionKey, SectionSetting>);
 
@@ -73,6 +75,7 @@ export const useSectionStore = create<SectionState>((set, get) => ({
           if (SECTION_KEYS.includes(section.key)) {
             next[section.key] = {
               ...section,
+              live: section.live !== false,
               bookingEnabled: section.bookingEnabled !== false,
             };
           }

@@ -11,7 +11,7 @@ import { formatRuntime, type LandingMovie } from "../../shared/useLandingMovies"
 import styles from "../landingV2.module.css";
 import { usePosterAccent } from "./usePosterAccent";
 
-const HERO_MOVIES = 12;
+const HERO_MOVIES = 5;
 const SLIDE_MS = 5000;
 const FALLBACK_POSTER = "/dummy.webp";
 
@@ -121,10 +121,7 @@ function Artwork({ movie }: { movie: LandingMovie }) {
   );
 }
 
-const movieMeta = (movie: LandingMovie) =>
-  [formatRuntime(movie.runtimeMinutes), movie.genre?.slice(0, 2).join(", ")].filter(Boolean).join("  |  ");
-
-/** Billboard for the selected movie, with the latest releases listed underneath. */
+/** Full-screen slideshow of the latest releases. */
 export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
   const latest = movies.slice(0, HERO_MOVIES);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -134,7 +131,6 @@ export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
   const active = latest[activeIndex];
   const nextId = latest.length > 1 ? latest[(activeIndex + 1) % latest.length].id : null;
   const [paused, setPaused] = useState(false);
-  const rowRef = useRef<HTMLDivElement>(null);
   const accent = usePosterAccent(active?.imageUrl);
 
   // Auto-advance in a loop. Picking a movie by hand restarts the countdown.
@@ -143,15 +139,6 @@ export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
     const timer = window.setTimeout(() => setSelectedId(nextId), SLIDE_MS);
     return () => window.clearTimeout(timer);
   }, [active?.id, nextId, paused]);
-
-  // Keep the selected card in view. Scrolls only the row, never the page.
-  useEffect(() => {
-    const row = rowRef.current;
-    const card = row?.firstElementChild as HTMLElement | null;
-    if (!row || !card) return;
-    const step = (card.offsetHeight * 2) / 3 + 12; // collapsed card width + gap
-    row.scrollTo({ left: activeIndex * step, behavior: "smooth" });
-  }, [activeIndex]);
 
   // Hold the slide while the visitor is reading or choosing.
   const pauseProps = {
@@ -180,13 +167,6 @@ export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
             )}
           </div>
         </div>
-        {loading && (
-          <div className={styles.bbRow}>
-            {Array.from({ length: HERO_MOVIES }, (_, i) => (
-              <span key={i} className={`${styles.bbBone} ${styles.bbCard} ${i === 0 ? styles.bbCardActive : ""}`} />
-            ))}
-          </div>
-        )}
       </section>
     );
   }
@@ -265,41 +245,23 @@ export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
           </div>
       </div>
 
-      <h2 className={styles.bbHeading}>Latest releases</h2>
-        <div ref={rowRef} className={`${styles.bbRow} ${styles.noScrollbar}`} {...pauseProps}>
+      {latest.length > 1 && (
+        <div className={styles.bbDots} role="group" aria-label="Choose a movie" {...pauseProps}>
           {latest.map((movie) => {
             const isActive = movie.id === active.id;
             return (
-              <div key={movie.id} className={`${styles.bbCard} ${isActive ? styles.bbCardActive : ""}`}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(movie.id)}
-                  aria-label={`Show ${movie.title}`}
-                  aria-pressed={isActive}
-                  className="absolute inset-0 cursor-pointer"
-                >
-                  <Image
-                    src={(isActive && movie.backdropUrl) || movie.imageUrl || FALLBACK_POSTER}
-                    alt=""
-                    fill
-                    sizes={isActive ? "440px" : "140px"}
-                    className="object-cover object-[center_25%]"
-                    draggable={false}
-                  />
-                </button>
-
-                {isActive && (
-                  <div className={styles.bbCardInfo}>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold">{movie.title}</p>
-                      <p className="truncate text-[11px] text-white/70">{movieMeta(movie)}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <button
+                key={movie.id}
+                type="button"
+                onClick={() => setSelectedId(movie.id)}
+                aria-label={`Show ${movie.title}`}
+                aria-pressed={isActive}
+                className={`${styles.bbDot} ${isActive ? styles.bbDotActive : ""}`}
+              />
             );
           })}
         </div>
+      )}
     </section>
     <div className={styles.bbSpill} style={glow} aria-hidden="true" />
     </>

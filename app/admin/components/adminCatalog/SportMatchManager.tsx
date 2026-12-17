@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   Clock,
   Database,
+  Eye,
+  EyeOff,
   Loader2,
   MapPin,
   Pencil,
@@ -18,8 +20,9 @@ import {
 import { apiFetch } from "@/lib/api";
 import { hasMatchStarted } from "@/app/sports/data";
 import type { SportEvent } from "./AdminAddSportPanel";
+import SportsVisibilityCard from "./SportsVisibilityCard";
 
-type Filter = "UPCOMING" | "COMPLETED" | "ALL";
+type Filter = "UPCOMING" | "COMPLETED" | "HIDDEN" | "ALL";
 
 const todayIso = () => {
   const d = new Date();
@@ -309,10 +312,33 @@ export default function SportMatchManager({
   const [filter, setFilter] = useState<Filter>("UPCOMING");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<SportEvent | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+
+  const setHidden = async (item: SportEvent, hidden: boolean) => {
+    setTogglingId(item._id);
+    try {
+      await apiFetch(`/sports/${item._id}`, { method: "PUT", body: JSON.stringify({ hidden }) });
+      onNotice(
+        hidden
+          ? `"${item.teamA} vs ${item.teamB}" is hidden. Customers can't see or book it. Tickets already sold are unaffected.`
+          : `"${item.teamA} vs ${item.teamB}" is visible to customers again.`,
+      );
+      onReload();
+    } catch {
+      // apiFetch has already shown the error.
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const counts = useMemo(() => {
     const upcoming = sports.filter((s) => !hasMatchStarted(s.date, s.time)).length;
-    return { UPCOMING: upcoming, COMPLETED: sports.length - upcoming, ALL: sports.length };
+    return {
+      UPCOMING: upcoming,
+      COMPLETED: sports.length - upcoming,
+      HIDDEN: sports.filter((s) => s.hidden).length,
+      ALL: sports.length,
+    };
   }, [sports]);
 
   const visible = useMemo(() => {
@@ -323,6 +349,7 @@ export default function SportMatchManager({
         const done = hasMatchStarted(s.date, s.time);
         if (filter === "UPCOMING" && done) return false;
         if (filter === "COMPLETED" && !done) return false;
+        if (filter === "HIDDEN" && !s.hidden) return false;
         if (!q) return true;
         return [s.teamA, s.teamB, s.league, s.venue, s.city, s.matchNo].some((v) => (v || "").toLowerCase().includes(q));
       })
@@ -332,11 +359,14 @@ export default function SportMatchManager({
   const tabs: { key: Filter; label: string }[] = [
     { key: "UPCOMING", label: "Upcoming" },
     { key: "COMPLETED", label: "Completed" },
+    { key: "HIDDEN", label: "Hidden" },
     { key: "ALL", label: "All" },
   ];
 
   return (
     <div className="space-y-5">
+      <SportsVisibilityCard />
+
       {/* Toolbar */}
       <div
         style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 18 }}
@@ -394,12 +424,14 @@ export default function SportMatchManager({
         <div style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }} className="space-y-2 p-12 text-center">
           <Trophy className="mx-auto text-indigo-500" size={30} />
           <h3 style={{ color: "var(--admin-text)" }} className="m-0 text-base font-black">
-            {query ? "No matches found" : filter === "UPCOMING" ? "No upcoming matches" : "Nothing here yet"}
+            {query ? "No matches found" : filter === "UPCOMING" ? "No upcoming matches" : filter === "HIDDEN" ? "No hidden matches" : "Nothing here yet"}
           </h3>
           <p style={{ color: "var(--admin-text-secondary)" }} className="m-0 text-xs font-semibold">
             {filter === "UPCOMING"
               ? "Edit a completed match and give it a future date to put it back on sale."
-              : "Try another filter, or add a new match."}
+              : filter === "HIDDEN"
+                ? "Use the eye button on a match to keep it off the customer list."
+                : "Try another filter, or add a new match."}
           </p>
         </div>
       ) : (
@@ -412,7 +444,7 @@ export default function SportMatchManager({
               <div
                 key={item._id}
                 style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
-                className={`flex flex-col justify-between gap-4 p-5 shadow-lg transition hover:border-indigo-500/40 ${done ? "opacity-90" : ""}`}
+                className={`flex flex-col justify-between gap-4 p-5 shadow-lg transition hover:border-indigo-500/40 ${done || item.hidden ? "opacity-90" : ""}`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -420,7 +452,14 @@ export default function SportMatchManager({
                       {item.league}
                       {item.matchNo ? ` · ${item.matchNo}` : ""}
                     </span>
-                    <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-black ${status.tone}`}>{status.label}</span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {item.hidden && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-500/30 bg-slate-500/15 px-2.5 py-0.5 text-[10px] font-black text-slate-400">
+                          <EyeOff size={11} /> Hidden
+                        </span>
+                      )}
+                      <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black ${status.tone}`}>{status.label}</span>
+                    </span>
                   </div>
 
                   <h3 style={{ color: "var(--admin-text)" }} className="m-0 text-base font-black leading-tight">
@@ -464,6 +503,20 @@ export default function SportMatchManager({
                   >
                     {done ? <CalendarPlus size={15} /> : <Pencil size={15} />}
                     {done ? "Reschedule" : "Edit"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHidden(item, !item.hidden)}
+                    disabled={togglingId === item._id}
+                    aria-label={item.hidden ? `Show ${title} to customers` : `Hide ${title} from customers`}
+                    title={item.hidden ? "Show to customers" : "Hide from customers"}
+                    className={`grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl border transition disabled:opacity-60 ${
+                      item.hidden
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-600 hover:text-white"
+                        : "border-slate-500/30 bg-slate-500/10 text-slate-400 hover:bg-slate-600 hover:text-white"
+                    }`}
+                  >
+                    {togglingId === item._id ? <Loader2 size={15} className="animate-spin" /> : item.hidden ? <Eye size={15} /> : <EyeOff size={15} />}
                   </button>
                   <button
                     type="button"

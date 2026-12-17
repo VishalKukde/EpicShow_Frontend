@@ -2,16 +2,19 @@
 
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import type { FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Loader2, Lock, LogIn, Mail, ShieldCheck, User } from "lucide-react";
 import AuthShell, { AuthError } from "@/components/auth/AuthShell";
 import AuthField from "@/components/auth/AuthField";
-import AdminLoginForm from "@/components/auth/AdminLoginForm";
+import AdminLoginForm, { type AdminStep } from "@/components/auth/AdminLoginForm";
 import authStyles from "@/components/auth/authExtras.module.css";
 import Link from "next/link";
 
 type LoginTab = "customer" | "admin";
+
+const SLIDE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const DEMO_ACCOUNT = { email: "demo@gmail.com", password: "Demo$$123456" };
 
@@ -35,6 +38,10 @@ function LoginPageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [tab, setTab] = useState<LoginTab>("customer");
+    // The form only slides when the tab is switched, not on first page load.
+    const [tabTouched, setTabTouched] = useState(false);
+    const reduceMotion = useReducedMotion();
+    const [adminStep, setAdminStep] = useState<AdminStep>("credentials");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [rememberMe, setRememberMe] = useState(false);
@@ -70,18 +77,21 @@ function LoginPageContent() {
     }
 
     const isAdmin = tab === "admin";
+    const onCodeStep = isAdmin && adminStep === "code";
 
     return (
         <AuthShell
-            title={isAdmin ? "Admin sign-in" : "Welcome back"}
+            title={onCodeStep ? "Two-step verification" : isAdmin ? "Admin sign-in" : "Welcome back"}
             subtitle={
-                isAdmin
-                    ? "Password and an authenticator code are both required."
-                    : "Sign in to manage your bookings and tickets."
+                onCodeStep
+                    ? "One more step. Enter the code from your authenticator app."
+                    : isAdmin
+                      ? "Sign in with your staff account."
+                      : "Sign in to manage your bookings and tickets."
             }
             footer={
                 isAdmin ? (
-                    <>Console access is limited to EpicShow staff accounts.</>
+                    <>{onCodeStep ? "Codes refresh every 30 seconds." : "Console access is limited to EpicShow staff accounts."}</>
                 ) : (
                     <>
                         Don&rsquo;t have an account?{" "}
@@ -96,9 +106,17 @@ function LoginPageContent() {
                 )
             }
         >
-            <LoginTabs active={tab} onChange={setTab} />
+            <SmoothHeight>
+            {!onCodeStep && <LoginTabs active={tab} onChange={(next) => { setTab(next); setTabTouched(true); setAdminStep("credentials"); }} />}
 
-            {isAdmin ? <AdminLoginForm /> : (
+            {/* Slides in from the side of the tab that was picked. */}
+            <motion.div
+                key={tab}
+                initial={tabTouched && !reduceMotion ? { opacity: 0, x: isAdmin ? 36 : -36 } : false}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.34, ease: SLIDE_EASE }}
+            >
+            {isAdmin ? <AdminLoginForm onStepChange={setAdminStep} /> : (
             <>
             {error && <AuthError message={error} />}
 
@@ -146,7 +164,7 @@ function LoginPageContent() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                    className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loading ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
                     {loading ? "Signing in..." : "Sign in"}
@@ -156,7 +174,7 @@ function LoginPageContent() {
                     type="button"
                     disabled={loading}
                     onClick={() => void signIn(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password)}
-                    className="auth-demo-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                    className="auth-demo-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     <User size={16} />
                     Use demo account
@@ -164,7 +182,40 @@ function LoginPageContent() {
             </form>
             </>
             )}
+            </motion.div>
+            </SmoothHeight>
         </AuthShell>
+    );
+}
+
+/**
+ * Eases its height when the content changes size. The page is vertically
+ * centred, so without this the tabs jump whenever the two forms differ in height.
+ */
+function SmoothHeight({ children }: { children: ReactNode }) {
+    const innerRef = useRef<HTMLDivElement>(null);
+    const [height, setHeight] = useState<number | "auto">("auto");
+    const reduceMotion = useReducedMotion();
+
+    useEffect(() => {
+        const inner = innerRef.current;
+        if (!inner) return;
+
+        const observer = new ResizeObserver(() => setHeight(inner.offsetHeight));
+        observer.observe(inner);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <motion.div
+            initial={false}
+            animate={{ height }}
+            transition={{ duration: reduceMotion ? 0 : 0.34, ease: SLIDE_EASE }}
+        >
+            <div ref={innerRef} className="flow-root">
+                {children}
+            </div>
+        </motion.div>
     );
 }
 
@@ -183,10 +234,19 @@ function LoginTabs({
 
     return (
         <div
-            className="mb-5 grid grid-cols-2 gap-1 rounded-xl p-1"
+            className="relative mb-5 grid grid-cols-2 gap-1 rounded-xl p-1"
             style={{ background: "var(--auth-tab-track, rgba(120,130,160,0.12))" }}
             role="tablist"
         >
+            {/* One highlight that glides between the tabs. */}
+            <span
+                aria-hidden
+                className="absolute bottom-1 left-1 top-1 w-[calc(50%-6px)] rounded-lg shadow-sm transition-transform duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                style={{
+                    background: "var(--auth-card-bg, #fff)",
+                    transform: active === "admin" ? "translateX(calc(100% + 4px))" : "translateX(0)",
+                }}
+            />
             {tabs.map(({ key, label, icon: Icon }) => {
                 const selected = active === key;
 
@@ -197,13 +257,9 @@ function LoginTabs({
                         role="tab"
                         aria-selected={selected}
                         onClick={() => onChange(key)}
-                        className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-[12.5px] font-bold transition ${selected ? "shadow-sm" : "hover:opacity-80"
+                        className={`relative z-10 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-[12.5px] font-bold transition duration-300 ${selected ? "" : "hover:opacity-80"
                             }`}
-                        style={
-                            selected
-                                ? { background: "var(--auth-card-bg, #fff)", color: "var(--text-primary)" }
-                                : { color: "var(--text-muted)" }
-                        }
+                        style={{ color: selected ? "var(--text-primary)" : "var(--text-muted)" }}
                     >
                         <Icon size={14} />
                         {label}

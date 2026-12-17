@@ -15,6 +15,7 @@ import {
 import PageTransition from "../components/PageTransition";
 import { useThemeStore } from "@/store/themeStore";
 import { useSectionStore } from "@/store/sectionStore";
+import SportsComingSoon from "@/components/sports/SportsComingSoon";
 import SportsHero, { isSportsHeroStyle } from "./components/SportsHero";
 import { SectionBookingBanner, useSectionBooking } from "@/components/section/SectionBookingGate";
 import {
@@ -259,6 +260,8 @@ export default function SportsPage() {
   if (!sectionsLoaded) {
     return <div className="min-h-screen bg-[#f3f5fb] dark:bg-[#070b17]" aria-busy="true" />;
   }
+
+  if (!sportsBooking.live) return <SportsComingSoon />;
 
   return (
     <PageTransition>

@@ -1,81 +1,81 @@
+import { motion } from "framer-motion";
+import { Check } from "lucide-react";
+import { formatRupees, proPrices } from "../data";
 import type { BillingCycle } from "../types";
-import { useThemeStore } from "@/store/themeStore";
+
+const CYCLES: { key: BillingCycle; name: string }[] = [
+  { key: "monthly", name: "Monthly" },
+  { key: "quarterly", name: "Quarterly" },
+  { key: "yearly", name: "Yearly" },
+];
 
 type BillingCycleSelectorProps = {
   cycle: BillingCycle;
   onChange: (cycle: BillingCycle) => void;
-  quarterlySavings: number;
-  yearlySavings: number;
 };
 
-export default function BillingCycleSelector({
-  cycle,
-  onChange,
-  quarterlySavings,
-  yearlySavings,
-}: BillingCycleSelectorProps) {
-  const mode = useThemeStore((state) => state.mode);
-  const dark = mode === "dark";
-  const cycles: BillingCycle[] = ["monthly", "quarterly", "yearly"];
-  const activeIndex = cycles.indexOf(cycle);
-
+/** Three plan lengths as radio rows, with one highlight that glides between them. */
+export default function BillingCycleSelector({ cycle, onChange }: BillingCycleSelectorProps) {
   return (
-    <section
-      className={`select-none rounded-3xl border p-4 shadow-sm sm:p-5 ${dark
-          ? "border-zinc-800 bg-[#18181b]"
-          : "border-gray-200 bg-white"
-        } dark:bg-[#18181b] dark:border-zinc-800`}
-    >
-      <p className={`text-sm font-medium ${dark ? "text-zinc-200" : "text-gray-700"}`}>
-        Billing Cycle
-      </p>
-      <div
-        className={`relative mt-3 grid w-full max-w-xl grid-cols-3 rounded-xl border p-1 ${dark ? "border-zinc-800 bg-zinc-900/90" : "border-gray-200 bg-gray-100"
-          }`}
-      >
-        <span
-          aria-hidden
-          className={`pointer-events-none absolute bottom-1 left-1 top-1 rounded-lg shadow-sm transition-transform duration-300 ease-out ${dark ? "bg-zinc-950 ring-1 ring-zinc-700/70" : "bg-gray-900"
-            }`}
-          style={{
-            width: "calc((100% - 0.5rem) / 3)",
-            transform: `translateX(${activeIndex * 100}%)`,
-          }}
-        />
+    <div role="radiogroup" aria-label="Plan length" className="space-y-2.5">
+      {CYCLES.map(({ key, name }) => {
+        const { amount, months } = proPrices[key];
+        const selected = cycle === key;
+        const perMonth = Math.round(amount / months);
+        const saving = Math.round((1 - amount / (proPrices.monthly.amount * months)) * 100);
 
-        {cycles.map((item) => (
-          <button
-            key={item}
-            onClick={() => onChange(item)}
-            aria-pressed={cycle === item}
-            className={`relative z-10 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium capitalize transition-colors ${cycle === item
-                ? dark
-                  ? "text-zinc-100"
-                  : "text-white"
-                : dark
-                  ? "text-zinc-300 hover:bg-zinc-700/80 hover:text-zinc-100"
-                  : "text-gray-600 hover:bg-white"
-              }`}
+        return (
+          <label
+            key={key}
+            className="relative flex cursor-pointer items-center gap-3.5 rounded-2xl px-4 py-3.5 ring-1 ring-inset ring-white/12 transition-colors hover:bg-white/5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-300"
           >
-            {item}
-          </button>
-        ))}
-      </div>
+            <input
+              type="radio"
+              name="billing-cycle"
+              value={key}
+              checked={selected}
+              onChange={() => onChange(key)}
+              className="sr-only"
+            />
+            {selected && (
+              <motion.span
+                aria-hidden
+                layoutId="billing-cycle-highlight"
+                className="absolute inset-0 bg-indigo-500/20 ring-2 ring-inset ring-indigo-400"
+                style={{ borderRadius: 16 }}
+                transition={{ type: "spring", stiffness: 420, damping: 38 }}
+              />
+            )}
 
-      <div className={`mt-4 flex flex-wrap gap-2 text-xs ${dark ? "text-zinc-300" : "text-gray-600"}`}>
-        <span
-          className={`rounded-full px-3 py-1 ${dark ? "bg-emerald-900/45 text-emerald-300 ring-1 ring-emerald-700/40" : "bg-emerald-50 text-emerald-700"
-            }`}
-        >
-          Quarterly saves ₹{quarterlySavings}/month
-        </span>
-        <span
-          className={`rounded-full px-3 py-1 ${dark ? "bg-indigo-900/45 text-indigo-200 ring-1 ring-indigo-700/40" : "bg-indigo-50 text-gray-700"
-            }`}
-        >
-          Yearly saves ₹{yearlySavings}/month
-        </span>
-      </div>
-    </section>
+            <span
+              aria-hidden
+              className={`relative grid h-5 w-5 shrink-0 place-items-center rounded-full transition-colors ${
+                selected ? "bg-indigo-500 text-white" : "ring-1 ring-inset ring-white/35"
+              }`}
+            >
+              {selected && <Check className="h-3 w-3" strokeWidth={3.5} />}
+            </span>
+
+            <span className="relative min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold text-white">
+                {name}
+                {saving > 0 && (
+                  <span className="rounded-md bg-indigo-400/20 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-200">
+                    Save {saving}%
+                  </span>
+                )}
+              </span>
+              {months > 1 && (
+                <span className="mt-0.5 block text-[13px] text-slate-400">About {formatRupees(perMonth)} a month</span>
+              )}
+            </span>
+
+            <span className="relative text-lg font-semibold tracking-tight text-white tabular-nums">
+              {formatRupees(amount)}
+            </span>
+          </label>
+        );
+      })}
+    </div>
   );
 }

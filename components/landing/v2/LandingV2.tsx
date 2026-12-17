@@ -27,8 +27,8 @@ export default function LandingV2() {
 
         <div className="mx-auto w-full max-w-7xl space-y-24 px-5 pb-24 pt-20 sm:pt-28 sm:space-y-28 sm:px-8 lg:space-y-32 lg:px-6 lg:pb-32">
           <NowShowing movies={nowShowing.slice(0, 10)} loading={nowShowingLoading} />
-          <ComingSoon movies={upcoming} loading={upcomingLoading} />
           <ExperienceGallery movies={nowShowing.slice(0, 10)} upcomingCount={upcoming.length} />
+          <ComingSoon movies={upcoming} loading={upcomingLoading} />
           <PerksSection />
           <ProBand />
           <HomeTestimonials />

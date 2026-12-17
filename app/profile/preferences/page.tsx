@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useThemeStore, type ThemeMode } from "@/store/themeStore";
+import type { ThemeMode } from "@/store/themeStore";
+import { useThemePreference } from "@/hooks/useThemePreference";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
@@ -23,66 +24,12 @@ import type {
 } from "./components/PreferenceTypes";
 
 export default function PreferencesPage() {
-  const mode = useThemeStore((s) => s.mode);
-  const setTheme = useThemeStore((s) => s.setTheme);
-  const setThemeForUser = useThemeStore((s) => s.setThemeForUser);
-  const initializeForUser = useThemeStore((s) => s.initializeForUser);
+  const { mode, isPro, changeTheme } = useThemePreference();
   const { user, updateUser } = useAuth();
   const dark = mode === "dark";
-  const isPro = user?.membership === "pro";
 
-  const persistThemePreference = async (nextMode: ThemeMode) => {
-    const safeMode = !isPro && nextMode === "dark" ? "light" : nextMode;
-
-    if (user?.id) {
-      initializeForUser(user.id);
-    } else {
-      initializeForUser(null);
-    }
-    setTheme(safeMode);
-    setThemeForUser(null, safeMode);
-    if (user?.id) {
-      setThemeForUser(user.id, safeMode);
-    }
-
-    if (!user) return;
-
-    try {
-      const res = await apiFetch("/profile/update-profile", {
-        method: "PUT",
-        body: JSON.stringify({
-          preferences: { darkMode: nextMode === "dark" },
-        }),
-      });
-
-      if (res?.user?.preferences) {
-        updateUser({ preferences: res.user.preferences });
-      }
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Failed to sync theme preference";
-      toast.warning(message);
-    }
-  };
-
-  const handleSetTheme = (nextMode: ThemeMode) => {
-    if (!isPro && nextMode === "dark") {
-      void persistThemePreference("light");
-      return;
-    }
-
-    void persistThemePreference(nextMode);
-  };
-
-  const handleToggleTheme = () => {
-    if (!isPro) {
-      void persistThemePreference("light");
-      return;
-    }
-
-    const nextMode: ThemeMode = mode === "dark" ? "light" : "dark";
-    void persistThemePreference(nextMode);
-  };
+  const handleSetTheme = (nextMode: ThemeMode) => void changeTheme(nextMode);
+  const handleToggleTheme = () => void changeTheme(dark ? "light" : "dark");
 
   const [language, setLanguage] = useState<Language>("english");
   // On unless the user has turned it off.

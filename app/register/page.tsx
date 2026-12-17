@@ -101,7 +101,7 @@ export default function RegisterPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Book movies, matches, gaming events and trains in one place."
+      subtitle="Book movies, matches, events and gaming in one place."
       footer={
         <>
           Already have an account?{" "}
@@ -185,7 +185,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+          className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
           {loading ? "Creating account..." : "Create account"}

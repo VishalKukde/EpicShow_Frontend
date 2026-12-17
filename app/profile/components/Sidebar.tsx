@@ -25,14 +25,13 @@ Bug,
 Crown,
 SlidersHorizontal,
 Heart,TicketPercent,
-TrainFront,
 RotateCcw,
 Bell,
-Share2,
-UserRoundCheck
+Share2
 } from "lucide-react";
 
-import SidebarItem from "./SidebarItem";
+import { motion, MotionConfig } from "framer-motion";
+import SidebarItem, { ActivePill } from "./SidebarItem";
 import Link from "next/link";
 import { usePathname,useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -86,8 +85,10 @@ export default function Sidebar() {
   };
 
   return (
-    <>
-      <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-[250px] bg-white border-r border-gray-200 flex-col select-none dark:bg-[#121214] dark:border-zinc-800">
+    <MotionConfig reducedMotion="user">
+      {/* layoutRoot + layoutScroll: keep the sliding highlight accurate inside a
+          fixed, scrolling sidebar while the page itself scrolls. */}
+      <motion.aside layoutRoot className="hidden lg:flex fixed left-0 top-0 h-screen w-[250px] bg-white border-r border-gray-200 flex-col select-none dark:bg-[#121214] dark:border-zinc-800">
         {/* HEADER */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-zinc-800 cursor-pointer" onClick={() => route.push("/")}>
           <span className="font-semibold text-2xl text-gray-900 dark:text-white tracking-tight">
@@ -96,13 +97,13 @@ export default function Sidebar() {
         </div>
 
         {/* CONTENT */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+        <motion.div layoutScroll className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
 
           {/* USER */}
           <div className="flex items-center gap-3">
             {/* Avatar */}
             <div
-              className={`w-12 h-12 rounded-full overflow-hidden flex items-center justify-center text-lg font-semibold
+              className={`w-12 h-12 shrink-0 rounded-full overflow-hidden flex items-center justify-center text-lg font-semibold
              ${loading ? "bg-gray-200 dark:bg-gray-700 animate-pulse" : "bg-white text-white"}`}
             >
               {loading ? (
@@ -128,7 +129,7 @@ export default function Sidebar() {
             </div>
 
             {/* User Info */}
-            <div>
+            <div className="min-w-0 flex-1">
               {loading ? (
                 <>
                   <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-1"></div>
@@ -174,10 +175,6 @@ export default function Sidebar() {
               <SidebarItem href="/profile/my-coupons" icon={TicketPercent}>
                 My Coupons
               </SidebarItem>
-
-              <SidebarItem href="/profile/saved-passengers" icon={UserRoundCheck}>
-                Saved Passengers
-              </SidebarItem>
             </nav>
           </div>
 
@@ -189,6 +186,7 @@ export default function Sidebar() {
 
             <button
               onClick={() => setOpenBookings(!openBookings)}
+              aria-expanded={openBookings}
               className="flex items-center justify-between w-full px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100 dark:text-zinc-300 dark:hover:bg-zinc-800/60 transition cursor-pointer"
             >
               <div className="flex items-center gap-2 font-semibold">
@@ -197,16 +195,22 @@ export default function Sidebar() {
               </div>
 
               <ChevronDown
-                className={`w-4 h-4 transition-transform ${openBookings ? "rotate-180" : ""
+                className={`w-4 h-4 transition-transform duration-300 ${openBookings ? "rotate-180" : ""
                   }`}
               />
             </button>
 
-            <div
-              className={`overflow-hidden transition-all ${openBookings ? "max-h-96 mt-2" : "max-h-0"
-                }`}
+            <motion.div
+              initial={false}
+              animate={openBookings ? "open" : "closed"}
+              variants={{
+                // Clipped only while moving, so the highlight can slide in from outside.
+                open: { height: "auto", opacity: 1, visibility: "visible", transitionEnd: { overflow: "visible" } },
+                closed: { height: 0, opacity: 0, overflow: "hidden", transitionEnd: { visibility: "hidden" } },
+              }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="ml-6 space-y-1 border-l border-gray-200 dark:border-zinc-800 pl-3">
+              <div className="mt-2 mb-1 ml-6 space-y-1 border-l border-gray-200 dark:border-zinc-800 pl-3">
 
                 <SubLink
                   href="/profile/bookings/movies"
@@ -223,13 +227,6 @@ export default function Sidebar() {
                 />
 
                 <SubLink
-                  href="/profile/bookings/trains"
-                  icon={TrainFront}
-                  label="Trains"
-                  active={isActive("/profile/bookings/trains")}
-                />
-
-                <SubLink
                   href="/profile/bookings/gaming"
                   icon={Gamepad2}
                   label="Gaming"
@@ -243,7 +240,7 @@ export default function Sidebar() {
                   active={isActive("/profile/bookings/events")}
                 />
               </div>
-            </div>
+            </motion.div>
 
             <SidebarItem href="/profile/refunds" icon={RotateCcw}>
               Refunds History
@@ -370,7 +367,7 @@ export default function Sidebar() {
               </button>
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* FOOTER */}
         <div className="px-6 py-4 border-t border-gray-200">
@@ -382,7 +379,7 @@ export default function Sidebar() {
             Logout
           </button>
         </div>
-      </aside>
+      </motion.aside>
 
       {showLogoutConfirm && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -411,7 +408,7 @@ export default function Sidebar() {
           </div>
         </div>
       )}
-    </>
+    </MotionConfig>
   );
 }
 
@@ -430,13 +427,14 @@ function SubLink({
   return (
     <Link
       href={href}
-      className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition ${active
-        ? "bg-indigo-600 text-white font-bold shadow-xs dark:bg-indigo-600 dark:text-white"
+      className={`relative flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition-colors duration-200 ${active
+        ? "text-white font-bold dark:text-white"
         : "text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200"
         }`}
     >
-      <Icon className="w-3.5 h-3.5" />
-      {label}
+      {active && <ActivePill />}
+      <Icon className="relative w-3.5 h-3.5" />
+      <span className="relative">{label}</span>
     </Link>
   );
 }

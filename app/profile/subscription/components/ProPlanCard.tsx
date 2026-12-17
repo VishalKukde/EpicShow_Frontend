@@ -1,116 +1,71 @@
-"use client";
-
-import { BadgeCheck, Crown, Loader2, Rocket, Sparkles, XCircle } from "lucide-react";
-import { useThemeStore } from "@/store/themeStore";
-import type { SubscriptionStatusResponse } from "../types";
+import { ArrowRight } from "lucide-react";
+import { formatPlanDate, formatRupees, proPrices } from "../data";
+import type { BillingCycle } from "../types";
+import BillingCycleSelector from "./BillingCycleSelector";
+import MembershipCard from "./MembershipCard";
+import MidnightPanel from "./MidnightPanel";
 
 type ProPlanCardProps = {
-  amount: number;
-  label: string;
-  features: string[];
-  status: SubscriptionStatusResponse | null;
-  loading: boolean;
-  busyAction: "upgrade" | "cancel" | null;
+  name: string;
+  cycle: BillingCycle;
+  busy: boolean;
+  serifClass: string;
+  /** Set when a cancelled plan still has time left, which a new purchase extends. */
+  extendsFrom?: string;
+  onCycleChange: (cycle: BillingCycle) => void;
   onUpgrade: () => void;
-  onCancel: () => void;
 };
 
-function formatDate(value?: string) {
-  if (!value) return "";
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(value));
-}
-
+/** The offer: the card you get on the left, what it costs on the right. */
 export default function ProPlanCard({
-  amount,
-  label,
-  features,
-  status,
-  loading,
-  busyAction,
+  name,
+  cycle,
+  busy,
+  serifClass,
+  extendsFrom,
+  onCycleChange,
   onUpgrade,
-  onCancel,
 }: ProPlanCardProps) {
-  const mode = useThemeStore((s) => s.mode);
-  const dark = mode === "dark";
-  const isPro = Boolean(status?.isPro);
-  const subscription = status?.subscription;
-  const isCancelled = subscription?.status === "cancelled";
-  const disabled = loading || busyAction !== null;
-
   return (
-    <article
-      className={`rounded-3xl border p-5 shadow-sm ${dark
-          ? "border-indigo-500/30 bg-[#18181b]"
-          : "border-indigo-200 bg-indigo-50"
-        } dark:bg-[#18181b] dark:border-indigo-500/30`}
-    >
-      <div className="flex items-start justify-between gap-3">
+    <MidnightPanel>
+      <div className="grid gap-10 p-6 sm:p-9 xl:grid-cols-[1.1fr_1fr] xl:items-center xl:gap-14 xl:p-12">
         <div>
-          <p className={`text-xs font-medium uppercase tracking-wide ${dark ? "text-indigo-300" : "text-indigo-600"}`}>
-            {isPro ? "Current Plan" : "Recommended"}
+          <h1 className="m-0 max-w-md text-[2.1rem] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[2.75rem]">
+            Every booking, the{" "}
+            <span className={`${serifClass} text-[1.12em] font-normal tracking-normal text-indigo-300`}>Pro</span> way
+          </h1>
+          <p className="m-0 mt-4 max-w-md text-[15px] leading-relaxed text-slate-300">
+            More seats, more time to pay and more reward points each time you book.
           </p>
-          <h2 className={`mt-1 inline-flex items-center gap-2 text-xl font-semibold ${dark ? "text-zinc-100" : "text-gray-900"}`}>
-            Pro
-            <Crown className={`h-5 w-5 ${dark ? "text-indigo-300" : "text-current"}`} />
-          </h2>
+          <MembershipCard
+            name={name}
+            footLabel={extendsFrom ? "Valid until" : "Status"}
+            footValue={extendsFrom ? formatPlanDate(extendsFrom) : "Not active yet"}
+            className="mt-9 xl:-rotate-2"
+          />
         </div>
-        <Sparkles className={`h-5 w-5 ${dark ? "text-indigo-300" : "text-indigo-600"}`} />
+
+        <div>
+          <h2 className="m-0 mb-4 text-base font-semibold text-white">Choose your plan</h2>
+          <BillingCycleSelector cycle={cycle} onChange={onCycleChange} />
+
+          <button
+            type="button"
+            onClick={onUpgrade}
+            disabled={busy}
+            className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Get Pro for {formatRupees(proPrices[cycle].amount)}
+            <ArrowRight aria-hidden className="h-4 w-4" />
+          </button>
+
+          <p className="m-0 mt-4 text-center text-[13px] leading-relaxed text-slate-400">
+            {extendsFrom
+              ? `One payment, no auto-renewal. The new time is added after ${formatPlanDate(extendsFrom)}.`
+              : "One payment, no auto-renewal. You're on the Free plan now."}
+          </p>
+        </div>
       </div>
-
-      <p className={`mt-4 text-3xl font-semibold ${dark ? "text-zinc-100" : "text-gray-900"}`}>₹{amount}</p>
-      <p className={`text-sm ${dark ? "text-zinc-300" : "text-gray-700"}`}>{label}</p>
-      {subscription?.endDate && (
-        <p className={`mt-2 text-sm ${dark ? "text-indigo-200" : "text-indigo-700"}`}>
-          {isCancelled ? "Access ends" : "Renews"} on {formatDate(subscription.endDate)}
-        </p>
-      )}
-
-      <ul className="mt-4 space-y-2">
-        {features.map((feature) => (
-          <li key={feature} className={`flex items-start gap-2 text-sm ${dark ? "text-zinc-200" : "text-gray-800"}`}>
-            <BadgeCheck className={`mt-0.5 h-4 w-4 ${dark ? "text-indigo-300" : "text-indigo-600"}`} />
-            {feature}
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-        <button
-          type="button"
-          disabled={disabled || isPro}
-          onClick={onUpgrade}
-          className={`inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-65 ${dark ? "bg-indigo-500 hover:bg-indigo-400" : "bg-indigo-600 hover:bg-indigo-700"
-            }`}
-        >
-          {busyAction === "upgrade" ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Rocket className="h-4 w-4" />
-          )}
-          {isPro ? "Pro Active" : "Upgrade to Pro"}
-        </button>
-
-        <button
-          type="button"
-          disabled={disabled || !isPro || isCancelled}
-          onClick={onCancel}
-          className={`inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-65 ${dark
-              ? "border-zinc-600 bg-zinc-900 text-zinc-100 hover:bg-zinc-800"
-              : "border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50"
-            }`}
-        >
-          {busyAction === "cancel" ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <XCircle className="h-4 w-4" />
-          )}
-          {isCancelled ? "Cancellation Set" : "Cancel"}
-        </button>
-      </div>
-    </article>
+    </MidnightPanel>
   );
 }

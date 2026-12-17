@@ -37,6 +37,8 @@ export type SportEvent = {
         premium?: number;
         vip?: number;
     };
+    /** Hidden from customers (list, match page and booking). */
+    hidden?: boolean;
 };
 
 const SAMPLE_SPORT_JSON = `{
@@ -99,7 +101,7 @@ export default function AdminAddSportPanel() {
     const loadSports = async () => {
         setStatus("loading");
         try {
-            const data = await apiFetch("/sports", { publicRequest: true });
+            const data = await apiFetch("/sports/admin/all");
             const list = Array.isArray(data) ? data : [];
             setSports(list);
             setStatus("success");

@@ -21,6 +21,7 @@ import {
   useSectionBooking,
 } from "@/components/section/SectionBookingGate";
 import { toast } from "@/lib/toast";
+import SportsComingSoon from "@/components/sports/SportsComingSoon";
 
 type StandTier = "vip" | "premium" | "standard";
 
@@ -209,6 +210,8 @@ export default function SportDetailPage() {
 
   const kickoff = useMemo(() => (match ? parseKickoff(match.date, match.time) : null), [match]);
   const countdown = useCountdown(kickoff);
+
+  if (sportsBooking.loaded && !sportsBooking.live) return <SportsComingSoon />;
 
   if (!match) {
     return (

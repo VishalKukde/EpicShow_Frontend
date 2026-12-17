@@ -1,43 +1,33 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { CalendarDays, ArrowRight, Film, Gamepad2, Trophy, type LucideIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { hasMatchStarted } from "@/app/sports/data";
+import { getTeamVisual } from "@/app/sports/components/teamTheme";
+import { useSectionBooking } from "@/components/section/SectionBookingGate";
 import type { LandingMovie } from "../../shared/useLandingMovies";
 import SectionHeading from "./SectionHeading";
 import styles from "../landingV2.module.css";
 
-type SportMatch = { teamA?: string; teamB?: string; league?: string; date?: string; time?: string; venue?: string; city?: string };
-type GamingShow = { title?: string; city?: string; venue?: string; startDateTime?: string };
+type SportMatch = { teamA?: string; teamB?: string; league?: string; date?: string; time?: string; city?: string };
+type LiveShow = { title?: string; city?: string; startDateTime?: string };
+
+/** Only what is still to come: a landing page should never advertise a past date. */
+type Upcoming<T> = { count: number; next: T | null };
 
 type Previews = {
   loaded: boolean;
-  sportsCount: number;
-  match: SportMatch | null;
-  matchUpcoming: boolean;
-  gamingCount: number;
-  show: GamingShow | null;
-  showUpcoming: boolean;
-  eventCount: number;
-  event: GamingShow | null;
-  eventUpcoming: boolean;
+  sports: Upcoming<SportMatch>;
+  gaming: Upcoming<LiveShow>;
+  events: Upcoming<LiveShow>;
 };
 
-const EMPTY_PREVIEWS: Previews = {
-  loaded: false,
-  sportsCount: 0,
-  match: null,
-  matchUpcoming: false,
-  gamingCount: 0,
-  show: null,
-  showUpcoming: false,
-  eventCount: 0,
-  event: null,
-  eventUpcoming: false,
-};
+const NONE = { count: 0, next: null };
+const EMPTY_PREVIEWS: Previews = { loaded: false, sports: NONE, gaming: NONE, events: NONE };
 
 const toList = <T,>(data: unknown): T[] => {
   if (Array.isArray(data)) return data as T[];
@@ -51,20 +41,19 @@ const fetchList = <T,>(path: string) =>
     .then((d) => toList<T>(d))
     .catch(() => [] as T[]);
 
-// Nearest upcoming item, otherwise the most recent one.
-const pickFeatured = <T,>(items: T[], getDate: (item: T) => string | undefined) => {
-  const now = Date.now();
-  const dated = items
-    .map((item) => ({ item, t: new Date(getDate(item) ?? "").getTime() }))
-    .filter((x) => !Number.isNaN(x.t));
-  const upcoming = dated.filter((x) => x.t >= now).sort((a, b) => a.t - b.t);
-  if (upcoming.length) return { item: upcoming[0].item, upcoming: true };
-  const past = dated.sort((a, b) => b.t - a.t);
-  if (past.length) return { item: past[0].item, upcoming: false };
-  return { item: items[0] ?? null, upcoming: false };
+const upcomingShows = (shows: LiveShow[]): Upcoming<LiveShow> => {
+  const startOf = (show: LiveShow) => new Date(show.startDateTime ?? "").getTime();
+  const ahead = shows.filter((show) => startOf(show) > Date.now()).sort((a, b) => startOf(a) - startOf(b));
+  return { count: ahead.length, next: ahead[0] ?? null };
 };
 
-/** Real sports / gaming data for the tile previews. */
+const upcomingMatches = (matches: SportMatch[]): Upcoming<SportMatch> => {
+  const ahead = matches
+    .filter((match) => match.date && !hasMatchStarted(match.date, match.time))
+    .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
+  return { count: ahead.length, next: ahead[0] ?? null };
+};
+
 function useExperiencePreviews() {
   const [previews, setPreviews] = useState<Previews>(EMPTY_PREVIEWS);
 
@@ -72,24 +61,15 @@ function useExperiencePreviews() {
     let active = true;
     Promise.all([
       fetchList<SportMatch>("/sports"),
-      fetchList<GamingShow>("/gaming"),
-      fetchList<GamingShow>("/events"),
+      fetchList<LiveShow>("/gaming"),
+      fetchList<LiveShow>("/events"),
     ]).then(([sports, gaming, events]) => {
       if (!active) return;
-      const match = pickFeatured(sports, (m) => m.date);
-      const show = pickFeatured(gaming, (g) => g.startDateTime);
-      const event = pickFeatured(events, (e) => e.startDateTime);
       setPreviews({
         loaded: true,
-        sportsCount: sports.length,
-        match: match.item,
-        matchUpcoming: match.upcoming,
-        gamingCount: gaming.length,
-        show: show.item,
-        showUpcoming: show.upcoming,
-        eventCount: events.length,
-        event: event.item,
-        eventUpcoming: event.upcoming,
+        sports: upcomingMatches(sports),
+        gaming: upcomingShows(gaming),
+        events: upcomingShows(events),
       });
     });
     return () => {
@@ -109,22 +89,21 @@ const shortDate = (value?: string) => {
 
 const joinParts = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" · ");
 
-const countLabel = (n: number, one: string, many: string, fallback: string) =>
-  n > 0 ? `${n} ${n === 1 ? one : many}` : fallback;
+type Highlight = { label: string; title: string; detail?: string; teams?: [string, string] };
 
-type CardProps = {
+type CategoryTileProps = {
   index: number;
   title: string;
-  summary: string;
   href: string;
-  action: string;
-  accent: string;
-  Icon: LucideIcon;
-  children: ReactNode;
+  image: string;
+  imagePosition?: string;
+  badge?: string | null;
+  /** null while loading */
+  highlight: Highlight | null;
 };
 
-/** Every category reads the same way: name, one highlight, one button. */
-function CategoryCard({ index, title, summary, href, action, accent, Icon, children }: CardProps) {
+/** Photo tile: category name, plus the next thing you can actually book there. */
+function CategoryTile({ index, title, href, image, imagePosition = "center", badge, highlight }: CategoryTileProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -132,45 +111,80 @@ function CategoryCard({ index, title, summary, href, action, accent, Icon, child
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.6, delay: index * 0.07, ease: [0.2, 0.8, 0.2, 1] }}
     >
-      <Link href={href} className={styles.categoryCard} style={{ ["--category-accent" as string]: accent }}>
-        <span className="flex items-center gap-3">
-          <span className={styles.categoryIcon}>
-            <Icon size={22} />
-          </span>
-          <span className="min-w-0">
-            <span className={`${styles.display} block text-xl font-bold`}>{title}</span>
-            <span className="block text-sm" style={{ color: "var(--lx-muted)" }}>
-              {summary}
-            </span>
+      <Link href={href} className={styles.expTile}>
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw"
+          className={styles.expImage}
+          style={{ objectPosition: imagePosition }}
+        />
+        <span className={styles.expShade} aria-hidden="true" />
+
+        <span className="relative flex items-start justify-between gap-3">
+          {badge ? <span className={styles.expBadge}>{badge}</span> : <span />}
+          <span className={styles.expArrow} aria-hidden="true">
+            <ArrowUpRight size={18} />
           </span>
         </span>
 
-        <span className="flex min-h-32 flex-1 flex-col justify-center gap-1.5">{children}</span>
+        <span className="relative mt-auto block">
+          <span className={`${styles.display} block text-[1.75rem] font-bold leading-none`}>{title}</span>
 
-        <span className={styles.categoryAction}>
-          {action}
-          <ArrowRight size={16} />
+          <span className={styles.expInfo}>
+            {highlight ? (
+              <>
+                <span className="block truncate text-xs font-medium text-white/65">{highlight.label}</span>
+                {highlight.teams ? (
+                  <span className="flex items-center gap-2 text-xs font-bold">
+                    {highlight.teams.map((team, i) => {
+                      const visual = getTeamVisual(team);
+                      return (
+                        <span key={team} className="contents">
+                          {i === 1 && <span className="font-medium text-white/65">vs</span>}
+                          <span
+                            className="rounded-md px-2 py-1 leading-none"
+                            style={{ background: visual.backgroundColor, color: visual.color }}
+                          >
+                            <span aria-hidden="true">{visual.shortName}</span>
+                            <span className="sr-only">{team}</span>
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </span>
+                ) : (
+                  <span className="block truncate text-[15px] font-bold">{highlight.title}</span>
+                )}
+                {highlight.detail && (
+                  <span className="block truncate text-[13px] text-white/75">{highlight.detail}</span>
+                )}
+              </>
+            ) : (
+              <>
+                <span className={`${styles.bbBone} h-3 w-20`} />
+                <span className={`${styles.bbBone} h-4 w-36`} />
+                <span className={`${styles.bbBone} h-3 w-28`} />
+              </>
+            )}
+          </span>
         </span>
       </Link>
     </motion.div>
   );
 }
 
-function Highlight({ label, title, detail }: { label: string; title: string; detail: string }) {
-  return (
-    <>
-      <span className="text-xs font-semibold" style={{ color: "var(--lx-muted)" }}>
-        {label}
-      </span>
-      <span className="line-clamp-2 text-lg font-bold leading-snug">{title}</span>
-      {detail && (
-        <span className="text-sm" style={{ color: "var(--lx-muted)" }}>
-          {detail}
-        </span>
-      )}
-    </>
-  );
-}
+const showHighlight = (show: LiveShow | null, emptyTitle: string): Highlight =>
+  show
+    ? {
+        label: "Next event",
+        title: show.title ?? "Live event",
+        detail: joinParts(shortDate(show.startDateTime), show.city),
+      }
+    : { label: "Coming up", title: emptyTitle, detail: "New dates are on the way" };
+
+const upcomingBadge = (count: number) => (count > 0 ? `${count} upcoming` : null);
 
 type ExperienceGalleryProps = {
   movies: LandingMovie[];
@@ -178,14 +192,19 @@ type ExperienceGalleryProps = {
 };
 
 export default function ExperienceGallery({ movies, upcomingCount }: ExperienceGalleryProps) {
-  const p = useExperiencePreviews();
-  const posters = movies.filter((m) => m.imageUrl).slice(0, 3);
-  const emptyText = p.loaded ? "Nothing scheduled yet." : "Loading…";
-  const empty = (
-    <span className="text-sm" style={{ color: "var(--lx-muted)" }}>
-      {emptyText}
-    </span>
-  );
+  const { loaded, sports, gaming, events } = useExperiencePreviews();
+  const latest = movies[0];
+  const match = sports.next;
+  const sportsLive = useSectionBooking("sports").live;
+
+  const matchHighlight: Highlight = match
+    ? {
+        label: joinParts("Next match", match.league),
+        title: `${match.teamA} vs ${match.teamB}`,
+        teams: match.teamA && match.teamB ? [match.teamA, match.teamB] : undefined,
+        detail: joinParts(shortDate(match.date), match.time, match.city),
+      }
+    : { label: "Coming up", title: "Live matches", detail: "New fixtures are on the way" };
 
   return (
     <section>
@@ -199,84 +218,54 @@ export default function ExperienceGallery({ movies, upcomingCount }: ExperienceG
         subtitle="Movies, live matches, gaming and live events. Choose one to start booking."
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <CategoryCard
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        <CategoryTile
           index={0}
           title="Movies"
-          summary={movies.length ? joinParts(`${movies.length} now showing`, upcomingCount ? `${upcomingCount} soon` : null) : "Now showing"}
           href="/movies"
-          action="Browse movies"
-          accent="#818cf8"
-          Icon={Film}
-        >
-          <span className="flex justify-center gap-2.5">
-            {posters.map((movie) => (
-              <span key={movie.id} className="relative block aspect-2/3 w-[30%] max-w-22 overflow-hidden rounded-xl">
-                <Image src={movie.imageUrl as string} alt={movie.title} fill sizes="90px" className="object-cover" />
-              </span>
-            ))}
-          </span>
-        </CategoryCard>
-
-        <CategoryCard
+          image="/assets/category/tiles/movie.webp"
+          badge={upcomingCount > 0 ? `${upcomingCount} coming soon` : null}
+          highlight={
+            latest
+              ? {
+                  label: "Now showing",
+                  title: latest.title,
+                  detail: latest.genre?.slice(0, 2).join(" · ") || "In cinemas now",
+                }
+              : { label: "Now showing", title: "In cinemas now", detail: "Pick a title and choose your seat" }
+          }
+        />
+        <CategoryTile
           index={1}
           title="Sports"
-          summary={countLabel(p.sportsCount, "match", "matches", "Live matches")}
           href="/sports"
-          action="View matches"
-          accent="#10b981"
-          Icon={Trophy}
-        >
-          {p.match ? (
-            <Highlight
-              label={joinParts(p.matchUpcoming ? "Next match" : "Featured match", p.match.league)}
-              title={`${p.match.teamA} vs ${p.match.teamB}`}
-              detail={joinParts(shortDate(p.match.date), p.match.time, p.match.city)}
-            />
-          ) : (
-            empty
-          )}
-        </CategoryCard>
-
-        <CategoryCard
+          image="/assets/category/tiles/sport.webp"
+          badge={sportsLive ? upcomingBadge(sports.count) : "Coming soon"}
+          highlight={
+            sportsLive
+              ? loaded
+                ? matchHighlight
+                : null
+              : { label: "IPL 2027", title: "Fixtures go live soon", detail: "Tap to get notified" }
+          }
+        />
+        <CategoryTile
           index={2}
           title="Gaming"
-          summary={countLabel(p.gamingCount, "event", "events", "Esports events")}
           href="/gaming"
-          action="See events"
-          accent="#f59e0b"
-          Icon={Gamepad2}
-        >
-          {p.show ? (
-            <Highlight
-              label={p.showUpcoming ? "Next event" : "Featured event"}
-              title={p.show.title ?? "Gaming event"}
-              detail={joinParts(shortDate(p.show.startDateTime), p.show.city)}
-            />
-          ) : (
-            empty
-          )}
-        </CategoryCard>
-
-        <CategoryCard
+          image="/assets/category/tiles/gaming.webp"
+          badge={upcomingBadge(gaming.count)}
+          highlight={loaded ? showHighlight(gaming.next, "Esports and LAN events") : null}
+        />
+        <CategoryTile
           index={3}
           title="Events"
-          summary={countLabel(p.eventCount, "event", "events", "Concerts and more")}
           href="/events"
-          action="Explore events"
-          accent="#ec4899"
-          Icon={CalendarDays}
-        >
-          {p.event ? (
-            <Highlight
-              label={p.eventUpcoming ? "Next event" : "Featured event"}
-              title={p.event.title ?? "Live event"}
-              detail={joinParts(shortDate(p.event.startDateTime), p.event.city)}
-            />
-          ) : (
-            empty
-          )}
-        </CategoryCard>
+          image="/assets/category/tiles/concert.webp"
+          imagePosition="62% center"
+          badge={upcomingBadge(events.count)}
+          highlight={loaded ? showHighlight(events.next, "Concerts and live shows") : null}
+        />
       </div>
     </section>
   );
