@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Camera, CameraOff, CheckCircle2, QrCode, ScanLine, XCircle } from "lucide-react";
 import { apiDownload } from "@/lib/api";
-import { Badge, Btn, Empty, Notice, Pager, Spinner, card, errorText, fmtDate, inr, input, td, th } from "@/components/marketplace/ui";
+import { Badge, Btn, Empty, Field, Modal, Notice, Pager, Spinner, card, errorText, fmtDate, inr, input, td, th } from "@/components/marketplace/ui";
 import { useOrganizer } from "./OrganizerContext";
 import { useOrgLoad } from "./useOrgLoad";
 
@@ -31,6 +31,10 @@ export function BookingsPanel({ mode }: { mode: "bookings" | "attendees" | "repo
   const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
+  const [refunding, setRefunding] = useState<Booking | null>(null);
+  const [reason, setReason] = useState("");
+  const [refundBusy, setRefundBusy] = useState(false);
+  const [refundError, setRefundError] = useState("");
 
   const listings = useOrgLoad<{ listings: { _id: string; title: string }[] }>("/organizer/listings?limit=50");
   const filters = new URLSearchParams();
@@ -38,7 +42,7 @@ export function BookingsPanel({ mode }: { mode: "bookings" | "attendees" | "repo
   if (status) filters.set("status", status);
   if (listing) filters.set("listing", listing);
   if (date) filters.set("date", date);
-  const { data, error, loading } = useOrgLoad<{ bookings: Booking[]; total: number; pages: number }>(`/organizer/bookings?${new URLSearchParams({ page: String(page), limit: "20" })}&${filters}`);
+  const { data, error, loading, reload } = useOrgLoad<{ bookings: Booking[]; total: number; pages: number }>(`/organizer/bookings?${new URLSearchParams({ page: String(page), limit: "20" })}&${filters}`);
 
   async function exportCsv() {
     setExporting(true);
@@ -57,7 +61,21 @@ export function BookingsPanel({ mode }: { mode: "bookings" | "attendees" | "repo
       setExporting(false);
     }
   }
-  void orgFetch;
+  async function refund() {
+    if (!refunding) return;
+    setRefundBusy(true);
+    setRefundError("");
+    try {
+      await orgFetch(`/organizer/bookings/${refunding.id}/refund`, { method: "POST", notifyOnError: false, body: JSON.stringify({ reason }) });
+      setRefunding(null);
+      setReason("");
+      reload();
+    } catch (err) {
+      setRefundError(errorText(err));
+    } finally {
+      setRefundBusy(false);
+    }
+  }
 
   const title = mode === "bookings" ? "Orders & bookings" : mode === "attendees" ? "Attendees & customers" : "Reports & export";
   const showAttendees = can("attendee.view");
@@ -85,7 +103,7 @@ export function BookingsPanel({ mode }: { mode: "bookings" | "attendees" | "repo
       <div style={{ ...card, overflowX: "auto" }}>
         {loading && !data ? <Spinner /> : !data?.bookings.length ? <Empty>No bookings match.</Empty> : (
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["Booking", "Listing", "Show", ...(showAttendees ? ["Attendee"] : []), "Tickets", "Amount", "Status", "Entry"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+            <thead><tr>{["Booking", "Listing", "Show", ...(showAttendees ? ["Attendee"] : []), "Tickets", "Amount", "Status", "Entry", ...(mode === "bookings" && can("refund.manage") ? [""] : [])].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
             <tbody>
               {data.bookings.map((b) => (
                 <tr key={b.id}>
@@ -97,6 +115,7 @@ export function BookingsPanel({ mode }: { mode: "bookings" | "attendees" | "repo
                   <td style={td}>{inr(b.amount)}</td>
                   <td style={td}><Badge status={b.status} /></td>
                   <td style={td}>{b.checkedIn ? <Badge tone="green">Checked in</Badge> : b.status === "paid" ? <Badge tone="grey">Not yet</Badge> : "—"}</td>
+                  {mode === "bookings" && can("refund.manage") && <td style={td}>{b.status === "paid" && !b.checkedIn && <Btn variant="danger" onClick={() => { setRefunding(b); setReason(""); setRefundError(""); }}>Refund</Btn>}</td>}
                 </tr>
               ))}
             </tbody>
@@ -104,6 +123,21 @@ export function BookingsPanel({ mode }: { mode: "bookings" | "attendees" | "repo
         )}
         {data && <Pager page={page} pages={data.pages} onPage={setPage} />}
       </div>
+      {refunding && (
+        <Modal title="Cancel and refund this booking?" onClose={() => setRefunding(null)}>
+          <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--admin-text)" }}>
+            {inr(refunding.amount)} will go back to the buyer&apos;s EpicShow wallet and their tickets will stop working. This can&apos;t be undone.
+          </p>
+          <Field label="Reason (the buyer will see this)">
+            <textarea style={{ ...input, minHeight: 70, height: "auto", padding: 10 }} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Duplicate purchase" />
+          </Field>
+          {refundError && <div style={{ marginTop: 10 }}><Notice>{refundError}</Notice></div>}
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 14 }}>
+            <Btn onClick={() => setRefunding(null)}>Keep booking</Btn>
+            <Btn variant="danger" busy={refundBusy} onClick={refund} disabled={reason.trim().length < 3}>Refund {inr(refunding.amount)}</Btn>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { OrganizerProvider, useOrganizer } from "./components/OrganizerContext";
 import { ORG_NAV } from "./components/nav";
 import { Badge, Notice } from "@/components/marketplace/ui";
 import ApplyForm from "./components/ApplyForm";
+import { InstallButton, PwaHead } from "@/components/pwa/Pwa";
 
 const SELECT_CSS = `
 .org-shell select{appearance:none;-webkit-appearance:none;cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.2;height:38px;padding:0 34px 0 12px;border-radius:12px;border:1px solid var(--admin-border);color:var(--admin-text);transition:border-color .15s,box-shadow .15s,background-color .15s;background-color:var(--admin-surface);background-repeat:no-repeat;background-position:right 12px center;background-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2394a3b8%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")}
@@ -102,6 +103,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <Badge status={org.status} />
           </div>
           <div style={{ flex: 1 }} />
+          <InstallButton compact />
           {can("listing.create") && (
             <Link href="/organizer/listings/new" className="hidden items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold text-white transition hover:opacity-90 sm:inline-flex" style={{ background: "var(--admin-primary-strong)", textDecoration: "none" }}>
               <Plus className="h-3.5 w-3.5" />New listing
@@ -145,5 +147,5 @@ export default function OrganizerLayout({ children }: { children: React.ReactNod
       </div>
     );
   }
-  return <OrganizerProvider><Shell>{children}</Shell></OrganizerProvider>;
+  return <OrganizerProvider><PwaHead manifest="/organizer.webmanifest" /><Shell>{children}</Shell></OrganizerProvider>;
 }

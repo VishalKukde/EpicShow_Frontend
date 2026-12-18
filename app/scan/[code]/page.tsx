@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { AlertTriangle, Camera, CameraOff, CheckCircle2, KeyRound, LogOut, QrCode, ScanLine, ShieldCheck, XCircle } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
+import { InstallButton, PwaHead } from "@/components/pwa/Pwa";
 
 type Session = { token: string; staff: { name: string; role: string }; organization: { name: string } };
 type Result = { result: "ok" | "duplicate" | "invalid" | "wrong_event"; reason?: string; listing?: string; attendee?: { name: string; email: string }; categories?: { name: string; quantity: number }[]; tickets?: number; seats?: string[]; at?: string; by?: string };
@@ -56,6 +57,7 @@ export default function ScannerPage() {
   if (!ready) return <Shell><div /></Shell>;
   return (
     <Shell>
+      <PwaHead manifest={`/scan/${encodeURIComponent(code)}/manifest.webmanifest`} themeColor="#0b0e1a" />
       {session ? (
         <Scanner session={session} onExpire={(m) => signOut(m)} onSignOut={() => signOut()} />
       ) : (
@@ -124,6 +126,7 @@ function Login({ code, notice, onDone }: { code: string; notice: string; onDone:
         {error && <div role="alert" style={{ padding: "10px 14px", borderRadius: 12, background: "rgba(239,68,68,.12)", color: "#fca5a5", fontSize: 13, fontWeight: 600 }}>{error}</div>}
         <button className="sc-btn" type="submit" disabled={busy || !name.trim() || !staffId.trim()}><KeyRound size={18} />{busy ? "Signing in…" : "Sign in"}</button>
       </form>
+      <div style={{ display: "grid", justifyItems: "center", gap: 8 }}><InstallButton dark /></div>
       <p style={{ margin: 0, textAlign: "center", fontSize: 12, color: THEME.muted, display: "flex", gap: 6, justifyContent: "center", alignItems: "center" }}><ShieldCheck size={14} /> This page can only check tickets in.</p>
     </div>
   );
@@ -133,7 +136,10 @@ function Scanner({ session, onExpire, onSignOut }: { session: Session; onExpire:
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const lastCode = useRef({ value: "", at: 0 });
-  const [scanning, setScanning] = useState(false);
+  // The camera starts on its own and stays on between scans: restarting it was the slowest part.
+  const [scanning, setScanning] = useState(true);
+  const lock = useRef(false);
+  const autoNext = useRef(0);
   const [camError, setCamError] = useState("");
   const [manual, setManual] = useState("");
   const [busy, setBusy] = useState(false);
@@ -159,22 +165,36 @@ function Scanner({ session, onExpire, onSignOut }: { session: Session; onExpire:
   }, [call, event]);
   useEffect(() => { loadStats(); }, [loadStats]);
 
+  const dismiss = useCallback(() => {
+    window.clearTimeout(autoNext.current);
+    setResult(null);
+    lock.current = false;
+  }, []);
+
   const submit = useCallback(async (value: string) => {
     const token = value.trim();
     if (!token) return;
+    lock.current = true; // ignore the camera until this scan is dealt with
     setBusy(true);
     try {
       const { body } = await call("/checkin", { method: "POST", body: JSON.stringify({ token }) });
       const r: Result = body.result ? body : { result: "invalid", reason: body.message || "Could not check this ticket" };
       setResult(r);
-      if (r.result === "ok") { setAdmitted((n) => n + (r.tickets || 1)); loadStats(); }
-      navigator.vibrate?.(r.result === "ok" ? 80 : [120, 60, 120]);
+      navigator.vibrate?.(r.result === "ok" ? 60 : [120, 60, 120]);
+      if (r.result === "ok") {
+        setAdmitted((n) => n + (r.tickets || 1));
+        loadStats();
+        // A good scan clears itself so the next person can be scanned straight away.
+        window.clearTimeout(autoNext.current);
+        autoNext.current = window.setTimeout(dismiss, 1600);
+      }
     } catch (err) {
       if ((err as Error).message !== "session") setResult({ result: "invalid", reason: "No connection. Check your internet and scan again." });
+      else lock.current = false;
     } finally {
       setBusy(false);
     }
-  }, [call, loadStats]);
+  }, [call, loadStats, dismiss]);
 
   useEffect(() => {
     if (!scanning) return;
@@ -183,39 +203,49 @@ function Scanner({ session, onExpire, onSignOut }: { session: Session; onExpire:
     let timer = 0;
     (async () => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false });
         if (stop || !video.current) return;
+        // Ask for continuous autofocus where the phone supports it; harmless elsewhere.
+        await stream.getVideoTracks()[0]?.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => undefined);
         video.current.srcObject = stream;
         await video.current.play();
         const Native = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => Detector }).BarcodeDetector;
         const native = Native ? new Native({ formats: ["qr_code"] }) : null;
         const jsQR = native ? null : (await import("jsqr")).default;
+        const size = 360;
+        const c = (canvas.current ||= document.createElement("canvas"));
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+
+        const next = () => {
+          const v = video.current as (HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }) | null;
+          if (stop || !v) return;
+          if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick);
+          else timer = window.setTimeout(tick, 40);
+        };
         const tick = async () => {
           const v = video.current;
           if (stop || !v) return;
+          if (lock.current || !v.videoWidth) return next();
           let raw = "";
           try {
             if (native) raw = (await native.detect(v))[0]?.rawValue || "";
-            else if (jsQR && v.videoWidth) {
-              const c = (canvas.current ||= document.createElement("canvas"));
-              const w = 480;
-              c.width = w;
-              c.height = Math.round((v.videoHeight / v.videoWidth) * w);
-              const ctx = c.getContext("2d", { willReadFrequently: true });
-              ctx?.drawImage(v, 0, 0, c.width, c.height);
-              const img = ctx?.getImageData(0, 0, c.width, c.height);
-              raw = img ? jsQR(img.data, img.width, img.height)?.data || "" : "";
+            else if (jsQR && ctx) {
+              // Decode only the middle of the picture, where the code sits: far fewer pixels, much quicker.
+              const side = Math.min(v.videoWidth, v.videoHeight) * 0.8;
+              ctx.drawImage(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 0, 0, size, size);
+              const img = ctx.getImageData(0, 0, size, size);
+              raw = jsQR(img.data, size, size, { inversionAttempts: "dontInvert" })?.data || "";
             }
           } catch { /* keep scanning */ }
-          if (raw && !(raw === lastCode.current.value && Date.now() - lastCode.current.at < 4000)) {
+          if (raw && !(raw === lastCode.current.value && Date.now() - lastCode.current.at < 3000)) {
             lastCode.current = { value: raw, at: Date.now() };
-            setScanning(false);
             submit(raw);
-            return;
           }
-          timer = window.setTimeout(tick, 180);
+          next();
         };
-        tick();
+        next();
       } catch {
         setCamError(window.isSecureContext ? "Camera access was blocked. Allow the camera in your browser settings, or enter the code manually." : "The camera needs a secure (https) connection. Enter the code manually instead.");
         setScanning(false);
@@ -255,49 +285,54 @@ function Scanner({ session, onExpire, onSignOut }: { session: Session; onExpire:
         </section>
       )}
 
-      {res && result ? (
-        <section style={{ borderRadius: 24, padding: 22, background: `${res.color}1f`, border: `2px solid ${res.color}`, display: "grid", gap: 14, justifyItems: "center", textAlign: "center" }}>
-          <span style={{ display: "grid", placeItems: "center", width: 76, height: 76, borderRadius: 24, background: res.color, color: "#fff" }}><res.Icon size={42} /></span>
-          <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: "-.02em", color: res.color }}>{res.title}</div>
-          {result.attendee && <div style={{ fontSize: 20, fontWeight: 800 }}>{result.attendee.name}<div style={{ fontSize: 12, fontWeight: 500, color: "#cbd5e1" }}>{result.attendee.email}</div></div>}
-          {!!result.categories?.length && <div style={{ fontSize: 14, fontWeight: 700 }}>{result.categories.map((c) => `${c.name} ×${c.quantity}`).join(", ")}</div>}
-          {result.listing && <div style={{ fontSize: 14, color: "#cbd5e1" }}>{result.listing}</div>}
-          <div style={{ fontSize: 14, color: "#cbd5e1", lineHeight: 1.5 }}>
-            {result.result === "ok" ? `${result.tickets} ticket${(result.tickets || 1) > 1 ? "s" : ""}${result.seats?.length ? ` · ${result.seats.join(", ")}` : ""}` : result.reason}
-            {result.result === "duplicate" && result.at && <><br />Scanned {new Date(result.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}{result.by ? ` by ${result.by}` : ""}</>}
-          </div>
-          <button className="sc-btn" type="button" onClick={() => { setResult(null); setCamError(""); setScanning(true); }}><Camera size={18} />Scan next ticket</button>
-        </section>
-      ) : (
-        <section style={{ display: "grid", gap: 12 }}>
-          <div style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: 24, overflow: "hidden", background: "#070914", border: `1px solid ${THEME.line}`, display: "grid", placeItems: "center" }}>
-            {scanning ? (
-              <>
-                <video ref={video} muted playsInline style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-                <span className="sc-corner" style={{ top: 22, left: 22, borderRight: 0, borderBottom: 0, borderTopLeftRadius: 14 }} />
-                <span className="sc-corner" style={{ top: 22, right: 22, borderLeft: 0, borderBottom: 0, borderTopRightRadius: 14 }} />
-                <span className="sc-corner" style={{ bottom: 22, left: 22, borderRight: 0, borderTop: 0, borderBottomLeftRadius: 14 }} />
-                <span className="sc-corner" style={{ bottom: 22, right: 22, borderLeft: 0, borderTop: 0, borderBottomRightRadius: 14 }} />
-                <span className="sc-line" />
-              </>
-            ) : (
-              <div style={{ display: "grid", justifyItems: "center", gap: 10, padding: 24, textAlign: "center" }}>
-                <span style={{ display: "grid", placeItems: "center", width: 72, height: 72, borderRadius: 22, background: "rgba(99,102,241,.16)", color: "#a5b4fc" }}>{busy ? <ScanLine size={32} /> : <QrCode size={32} />}</span>
-                <strong style={{ fontSize: 16 }}>{busy ? "Checking ticket…" : "Ready to scan"}</strong>
-                <span style={{ fontSize: 13, color: THEME.muted, lineHeight: 1.5 }}>Start the camera and hold the ticket QR inside the frame.</span>
+      <section style={{ display: "grid", gap: 12 }}>
+        <div style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: 24, overflow: "hidden", background: "#070914", border: `1px solid ${THEME.line}`, display: "grid", placeItems: "center" }}>
+          {scanning ? (
+            <>
+              <video ref={video} muted playsInline style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+              <span className="sc-corner" style={{ top: 22, left: 22, borderRight: 0, borderBottom: 0, borderTopLeftRadius: 14 }} />
+              <span className="sc-corner" style={{ top: 22, right: 22, borderLeft: 0, borderBottom: 0, borderTopRightRadius: 14 }} />
+              <span className="sc-corner" style={{ bottom: 22, left: 22, borderRight: 0, borderTop: 0, borderBottomLeftRadius: 14 }} />
+              <span className="sc-corner" style={{ bottom: 22, right: 22, borderLeft: 0, borderTop: 0, borderBottomRightRadius: 14 }} />
+              {!result && <span className="sc-line" />}
+            </>
+          ) : (
+            <div style={{ display: "grid", justifyItems: "center", gap: 10, padding: 24, textAlign: "center" }}>
+              <span style={{ display: "grid", placeItems: "center", width: 72, height: 72, borderRadius: 22, background: "rgba(99,102,241,.16)", color: "#a5b4fc" }}><QrCode size={32} /></span>
+              <strong style={{ fontSize: 16 }}>Camera is off</strong>
+              <span style={{ fontSize: 13, color: THEME.muted, lineHeight: 1.5 }}>Start the camera to scan, or paste a ticket link below.</span>
+            </div>
+          )}
+
+          {busy && !result && (
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 14, display: "flex", justifyContent: "center" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 999, background: "rgba(15,23,42,.92)", border: `1px solid ${THEME.line}`, fontSize: 14, fontWeight: 700 }}><ScanLine size={16} />Checking ticket…</span>
+            </div>
+          )}
+
+          {res && result && (
+            <div onClick={dismiss} style={{ position: "absolute", inset: 0, display: "grid", alignContent: "center", justifyItems: "center", gap: 8, padding: 18, textAlign: "center", background: `color-mix(in srgb, ${res.color} 26%, #070914 94%)`, outline: `3px solid ${res.color}`, outlineOffset: -3, overflowY: "auto" }}>
+              <span style={{ display: "grid", placeItems: "center", width: 60, height: 60, borderRadius: 20, background: res.color, color: "#fff" }}><res.Icon size={34} /></span>
+              <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: "-.02em", color: res.color }}>{res.title}</div>
+              {result.attendee && <div style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.2 }}>{result.attendee.name}<div style={{ fontSize: 12, fontWeight: 500, color: "#cbd5e1" }}>{result.attendee.email}</div></div>}
+              {!!result.categories?.length && <div style={{ fontSize: 14, fontWeight: 700 }}>{result.categories.map((c) => `${c.name} ×${c.quantity}`).join(", ")}</div>}
+              <div style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.45 }}>
+                {result.result === "ok" ? `${result.tickets} ticket${(result.tickets || 1) > 1 ? "s" : ""}${result.seats?.length ? ` · ${result.seats.join(", ")}` : ""}` : result.reason}
+                {result.result === "duplicate" && result.at && <><br />Scanned {new Date(result.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}{result.by ? ` by ${result.by}` : ""}</>}
               </div>
-            )}
-          </div>
-          {camError && <div role="alert" style={{ padding: "10px 14px", borderRadius: 12, background: "rgba(245,158,11,.12)", color: "#fcd34d", fontSize: 13, fontWeight: 600 }}>{camError}</div>}
-          <button className={scanning ? "sc-btn sc-ghost" : "sc-btn"} type="button" disabled={busy} onClick={() => { setCamError(""); setScanning((v) => !v); }}>
-            {scanning ? <><CameraOff size={18} />Stop camera</> : <><Camera size={18} />Start camera</>}
-          </button>
-          <form onSubmit={(e) => { e.preventDefault(); const v = manual; setManual(""); submit(v); }} style={{ display: "flex", gap: 8 }}>
-            <input className="sc-input" aria-label="Ticket link or code" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Or paste the ticket link" style={{ flex: 1, minWidth: 0 }} />
-            <button className="sc-btn sc-ghost" type="submit" disabled={busy || !manual.trim()} style={{ width: 96 }}>Check</button>
-          </form>
-        </section>
-      )}
+              <div style={{ marginTop: 4, fontSize: 12, fontWeight: 700, color: "#94a3b8" }}>{result.result === "ok" ? "Tap to scan the next ticket" : "Tap to scan again"}</div>
+            </div>
+          )}
+        </div>
+        {camError && <div role="alert" style={{ padding: "10px 14px", borderRadius: 12, background: "rgba(245,158,11,.12)", color: "#fcd34d", fontSize: 13, fontWeight: 600 }}>{camError}</div>}
+        <button className={scanning ? "sc-btn sc-ghost" : "sc-btn"} type="button" onClick={() => { setCamError(""); dismiss(); setScanning((v) => !v); }}>
+          {scanning ? <><CameraOff size={18} />Stop camera</> : <><Camera size={18} />Start camera</>}
+        </button>
+        <form onSubmit={(e) => { e.preventDefault(); const v = manual; setManual(""); submit(v); }} style={{ display: "flex", gap: 8 }}>
+          <input className="sc-input" aria-label="Ticket link or code" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Or paste the ticket link" style={{ flex: 1, minWidth: 0 }} />
+          <button className="sc-btn sc-ghost" type="submit" disabled={busy || !manual.trim()} style={{ width: 96 }}>Check</button>
+        </form>
+      </section>
 
       <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         <div style={{ padding: 16, borderRadius: 18, background: THEME.panel, border: `1px solid ${THEME.line}` }}>

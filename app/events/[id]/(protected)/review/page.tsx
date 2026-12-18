@@ -265,6 +265,7 @@ const TicketReview = () => {
             onClose={() => setShowCoupon(false)}
             appliedCoupon={appliedCoupon}
             bookingType="event"
+            itemId={item?._id}
             amount={totalPrice}
             onApply={(coupon) => {
               setError(null);

@@ -39,7 +39,7 @@ export const ORG_NAV: { label: string; items: OrgNavItem[] }[] = [
   {
     label: "Marketing & Growth",
     items: [
-      { slug: "coupons", label: "Coupons & Offers", icon: Gift, perm: "analytics.view", soon: true },
+      { slug: "coupons", label: "Coupons & Offers", icon: Gift, perm: "coupon.manage" },
       { slug: "segments", label: "Customer Segments", icon: UsersRound, perm: "analytics.view", soon: true },
       { slug: "promotions", label: "Promotions & Announcements", icon: Megaphone, perm: "analytics.view", soon: true },
     ],

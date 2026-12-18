@@ -64,9 +64,10 @@ function ReviewModal({ id, onClose, onChanged }: { id: string; onClose: () => vo
     setBusy(action);
     setMessage(null);
     try {
-      await apiFetch(`/admin/marketplace/listings/${id}/review`, { method: "POST", notifyOnError: false, body: JSON.stringify({ action, comment }) });
+      const res = await apiFetch<{ refunds?: { total: number; refunded: number; failed: number; amount: number } | null }>(`/admin/marketplace/listings/${id}/review`, { method: "POST", notifyOnError: false, body: JSON.stringify({ action, comment }) });
       setComment("");
-      setMessage({ tone: "green", text: "Decision saved and recorded in the audit log." });
+      const r = res?.refunds;
+      setMessage({ tone: r?.failed ? "red" : "green", text: r ? `Listing cancelled. ${r.refunded} of ${r.total} bookings were refunded to buyers' wallets (₹${r.amount}).${r.failed ? ` ${r.failed} failed. Retry from the listing.` : ""}` : "Decision saved and recorded in the audit log." });
       reload();
       onChanged();
     } catch (err) {

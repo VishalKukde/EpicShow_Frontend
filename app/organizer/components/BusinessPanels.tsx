@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { IndianRupee, ShoppingBag, Ticket, Wallet, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { Badge, Empty, Notice, Spinner, Stat, TrendBars, card, fmtDate, inr, input, td, th } from "@/components/marketplace/ui";
+import { Badge, Btn, Empty, Notice, Spinner, Stat, TrendBars, card, errorText, fmtDate, inr, input, td, th } from "@/components/marketplace/ui";
+import { openInvoice } from "@/components/marketplace/invoice";
 import { useOrganizer } from "./OrganizerContext";
 import { useOrgLoad } from "./useOrgLoad";
 
@@ -202,18 +203,22 @@ type Earnings = {
   earnings: {
     commissionRate: number; grossSales: number; bookings: number; tickets: number; unsettledGross: number; estimatedUnsettledNet: number;
     pending: number; processing: number; paid: number; failed: number;
-    payouts: { _id: string; periodStart: string; periodEnd: string; grossSales: number; refundAdjustments: number; commission: number; commissionRate: number; deductions: number; netPayable: number; status: string; reference: string }[];
+    payouts: { _id: string; periodStart: string; periodEnd: string; grossSales: number; refundAdjustments: number; commission: number; commissionRate: number; deductions: number; netPayable: number; status: string; reference: string; invoiceNumber?: string }[];
   };
 };
 
 export function EarningsPanel() {
   const { data, error, loading } = useOrgLoad<Earnings>("/organizer/earnings");
+  const { active } = useOrganizer();
+  const [invoiceError, setInvoiceError] = useState("");
+  const invoice = (id: string) => openInvoice(`/organizer/payouts/${id}/invoice`, { "x-organization-id": active?.organization.id || "" }).catch((err) => setInvoiceError(errorText(err)));
   const e = data?.earnings;
   return (
     <div style={{ display: "grid", gap: 14, paddingBottom: 32 }}>
       <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "var(--admin-text)" }}>Earnings & payouts</h1>
       <p style={{ margin: 0, color: "var(--admin-text-secondary)", fontSize: 12.5, fontWeight: 600 }}>EpicShow collects payments and settles to you. Settlements are created and paid by EpicShow; you can see their status here but not change it.</p>
       {error && <Notice>{error}</Notice>}
+      {invoiceError && <Notice>{invoiceError}</Notice>}
       {loading && !e ? <Spinner /> : e && (
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 10 }}>
@@ -227,9 +232,9 @@ export function EarningsPanel() {
           <div style={{ ...card, overflowX: "auto" }}>
             {!e.payouts.length ? <Empty>No settlements yet.</Empty> : (
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead><tr>{["Period", "Gross", "Refund adj.", "Commission", "Deductions", "Net payable", "Status", "Reference"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+                <thead><tr>{["Period", "Gross", "Refund adj.", "Commission", "Deductions", "Net payable", "Status", "Reference", "Invoice"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
                 <tbody>{e.payouts.map((p) => (
-                  <tr key={p._id}><td style={td}>{fmtDate(p.periodStart, false)} – {fmtDate(p.periodEnd, false)}</td><td style={td}>{inr(p.grossSales)}</td><td style={td}>−{inr(p.refundAdjustments)}</td><td style={td}>−{inr(p.commission)} ({p.commissionRate}%)</td><td style={td}>−{inr(p.deductions)}</td><td style={{ ...td, fontWeight: 800 }}>{inr(p.netPayable)}</td><td style={td}><Badge status={p.status} /></td><td style={td}>{p.reference || "—"}</td></tr>
+                  <tr key={p._id}><td style={td}>{fmtDate(p.periodStart, false)} – {fmtDate(p.periodEnd, false)}</td><td style={td}>{inr(p.grossSales)}</td><td style={td}>−{inr(p.refundAdjustments)}</td><td style={td}>−{inr(p.commission)} ({p.commissionRate}%)</td><td style={td}>−{inr(p.deductions)}</td><td style={{ ...td, fontWeight: 800 }}>{inr(p.netPayable)}</td><td style={td}><Badge status={p.status} /></td><td style={td}>{p.reference || "—"}</td><td style={td}><Btn onClick={() => invoice(p._id)}>{p.invoiceNumber || "Invoice"}</Btn></td></tr>
                 ))}</tbody>
               </table>
             )}

@@ -19,6 +19,8 @@ type CouponModalProps = {
   appliedCoupon: AppliedCoupon | null;
   bookingType: OfferBookingType;
   amount: number;
+  /** The event being bought, so organizer coupons can be matched to it. */
+  itemId?: string;
 };
 
 const CouponModal = ({
@@ -28,6 +30,7 @@ const CouponModal = ({
   appliedCoupon,
   bookingType,
   amount,
+  itemId,
 }: CouponModalProps) => {
   const router = useRouter();
   const { user } = useAuth();
@@ -36,6 +39,10 @@ const CouponModal = ({
   const [coupons, setCoupons] = useState<UserCoupon[]>([]);
   const [loading, setLoading] = useState(Boolean(user));
   const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [claiming, setClaiming] = useState(false);
+  const [claimMsg, setClaimMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   useEscapeKey(true, onClose);
 
   useEffect(() => {
@@ -55,7 +62,7 @@ const CouponModal = ({
         const response = await apiFetch(
           `/my-coupons/eligible?bookingType=${encodeURIComponent(
             bookingType
-          )}&amount=${encodeURIComponent(amount.toFixed(2))}`
+          )}&amount=${encodeURIComponent(amount.toFixed(2))}${itemId ? `&itemId=${encodeURIComponent(itemId)}` : ""}`
         );
 
         if (cancelled) return;
@@ -75,7 +82,24 @@ const CouponModal = ({
     return () => {
       cancelled = true;
     };
-  }, [user, bookingType, amount]);
+  }, [user, bookingType, amount, itemId, reloadKey]);
+
+  const claim = async () => {
+    const value = code.trim();
+    if (!value) return;
+    setClaiming(true);
+    setClaimMsg(null);
+    try {
+      await apiFetch("/my-coupons/claim", { method: "POST", body: JSON.stringify({ code: value }), notifyOnError: false });
+      setClaimMsg({ ok: true, text: "Coupon added to your wallet." });
+      setCode("");
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setClaimMsg({ ok: false, text: err instanceof Error ? err.message : "Could not add that code" });
+    } finally {
+      setClaiming(false);
+    }
+  };
 
   const handleApply = (coupon: UserCoupon) => {
     onApply(toAppliedCoupon(coupon));
@@ -145,6 +169,29 @@ const CouponModal = ({
         </div>
 
         <div className="max-h-[65vh] overflow-y-auto px-6 py-5">
+          {user && (
+            <div className="mb-4">
+              <div className="flex gap-2">
+                <input
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  onKeyDown={(e) => e.key === "Enter" && claim()}
+                  placeholder="Have a code? Enter it here"
+                  maxLength={20}
+                  aria-label="Coupon code"
+                  className={`min-w-0 flex-1 rounded-2xl border px-4 py-2.5 text-sm uppercase tracking-wide outline-none ${dark ? "border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:normal-case placeholder:text-zinc-500" : "border-slate-200 bg-white text-slate-900 placeholder:normal-case placeholder:text-slate-400"}`}
+                />
+                <button
+                  onClick={claim}
+                  disabled={claiming || !code.trim()}
+                  className={`rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${dark ? "bg-zinc-100 text-zinc-900 hover:bg-white" : "bg-slate-900 text-white hover:bg-black"}`}
+                >
+                  {claiming ? "Adding…" : "Add"}
+                </button>
+              </div>
+              {claimMsg && <p className={`mt-2 text-xs font-medium ${claimMsg.ok ? "text-emerald-500" : "text-red-500"}`}>{claimMsg.text}</p>}
+            </div>
+          )}
           {!user ? (
             <div
               className={`rounded-3xl border px-5 py-8 text-center ${

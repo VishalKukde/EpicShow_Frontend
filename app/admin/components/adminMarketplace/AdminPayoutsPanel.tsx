@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { openInvoice } from "@/components/marketplace/invoice";
 import { Badge, Btn, Empty, Field, Modal, Notice, Pager, Spinner, Stat, card, errorText, fmtDate, inr, input, td, th, useLoad } from "@/components/marketplace/ui";
 
 type Payout = {
@@ -159,6 +160,7 @@ export default function AdminPayoutsPanel() {
                   <td style={td}>{p.reference || "—"}</td>
                   <td style={{ ...td, display: "flex", gap: 6 }}>
                     <Btn onClick={() => setDetail(p)}>History</Btn>
+                    <Btn onClick={() => openInvoice(`/admin/marketplace/payouts/${p._id}/invoice`).catch(() => {})}>Invoice</Btn>
                     {NEXT[p.status].map((s) => <Btn key={s} variant={s === "paid" ? "success" : s === "failed" || s === "cancelled" ? "danger" : "primary"} onClick={() => setMoving({ payout: p, status: s })}>{s === "processing" ? (p.status === "failed" ? "Retry" : "Start") : s === "paid" ? "Mark paid" : s === "failed" ? "Mark failed" : "Cancel"}</Btn>)}
                   </td>
                 </tr>

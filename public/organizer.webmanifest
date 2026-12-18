@@ -1,0 +1,17 @@
+{
+  "name": "EpicShow Organizer",
+  "short_name": "Organizer",
+  "description": "Manage your events, bookings, check-in and payouts.",
+  "id": "/organizer",
+  "start_url": "/organizer",
+  "scope": "/organizer",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0e1a",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
