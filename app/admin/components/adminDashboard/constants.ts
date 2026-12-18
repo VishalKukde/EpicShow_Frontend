@@ -1,4 +1,8 @@
 import {
+  Building2,
+  ClipboardCheck,
+  Landmark,
+  ScrollText,
   BarChart3,
   Bell,
   CalendarDays,
@@ -25,6 +29,8 @@ type NavItem = {
   label: string;
   icon: LucideIcon;
   badge?: string;
+  /** Other pages that belong to this entry (e.g. its bookings view), so it stays highlighted. */
+  also?: ActivePage[];
 };
 
 export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
@@ -33,53 +39,44 @@ export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
     items: [{ key: "dashboard", label: "Overview", icon: LayoutDashboard }],
   },
   {
-    label: "Bookings",
+    // Each category keeps its catalogue and its bookings together on one screen.
+    label: "Marketplace Management",
     items: [
-      { key: "movies", label: "Movies", icon: Film },
-      { key: "sports", label: "Sports", icon: Trophy },
-      { key: "gaming", label: "Gaming & Esports", icon: Gamepad2 },
-      { key: "events", label: "Events", icon: CalendarDays },
-    ],
-  },
-  {
-    label: "Catalog & Add Content",
-    items: [
-      { key: "add-movie", label: "Manage Movie", icon: Film, badge: "TMDB" },
-      { key: "add-sport", label: "Manage Sports", icon: Trophy },
-      { key: "add-gaming", label: "Manage Gaming", icon: Gamepad2 },
-      { key: "add-event", label: "Manage Events", icon: CalendarDays },
+      { key: "add-movie", label: "Movies & Screenings", icon: Film, badge: "TMDB", also: ["movies"] },
+      { key: "add-sport", label: "Sports", icon: Trophy, also: ["sports"] },
+      { key: "add-gaming", label: "Gaming & Esports", icon: Gamepad2, also: ["gaming"] },
+      { key: "add-event", label: "Events & Concerts", icon: CalendarDays, also: ["events"] },
+      { key: "approvals", label: "Listing Approvals", icon: ClipboardCheck },
+      { key: "organizers", label: "Organizer Management", icon: Building2 },
     ],
   },
   {
     label: "Operations",
     items: [
-      { key: "orders", label: "Orders", icon: ReceiptText },
+      { key: "orders", label: "All Orders", icon: ReceiptText },
       { key: "venues", label: "Venues & Seats", icon: WalletCards },
       { key: "refunds", label: "Refunds & Claims", icon: RefreshCcw },
       { key: "customers", label: "Customers", icon: Users },
     ],
   },
   {
-    label: "Marketing & Growth",
+    label: "Growth & Finance",
     items: [
       { key: "coupons", label: "Coupons & Offers", icon: Gift },
       { key: "segments", label: "Customer Segments", icon: UsersRound },
-    ],
-  },
-  {
-    label: "Financial Analytics",
-    items: [
       { key: "revenue", label: "Revenue Intelligence", icon: BarChart3 },
+      { key: "payouts", label: "Organizer Payouts", icon: Landmark },
       { key: "reporting", label: "Reports & Export", icon: FileSpreadsheet },
     ],
   },
   {
-    label: "System & Security",
+    label: "Platform & Security",
     items: [
-      { key: "staff", label: "Staff Access", icon: ShieldCheck },
-      { key: "chat", label: "Support Chat", icon: MessagesSquare },
+      { key: "staff", label: "Staff Access & Roles", icon: ShieldCheck },
+      { key: "chat", label: "Support Management", icon: MessagesSquare },
       { key: "notifications", label: "Push Broadcast", icon: Bell },
-      { key: "settings", label: "Portal Settings", icon: Settings },
+      { key: "audit", label: "Audit Logs", icon: ScrollText },
+      { key: "settings", label: "Platform Settings", icon: Settings },
     ],
   },
 ];
@@ -106,6 +103,10 @@ export const ACTIVE_PAGES = new Set<string>([
   "segments",
   "revenue",
   "reporting",
+  "approvals",
+  "organizers",
+  "payouts",
+  "audit",
   "staff",
   "chat",
   "notifications",
@@ -163,6 +164,10 @@ export const ADMIN_PAGE_ROUTES: Record<ActivePage, string> = {
   segments: "/admin/marketing/segments",
   revenue: "/admin/analytics/revenue",
   reporting: "/admin/analytics/reporting",
+  approvals: "/admin/marketplace/approvals",
+  organizers: "/admin/marketplace/organizers",
+  payouts: "/admin/analytics/payouts",
+  audit: "/admin/system/audit",
   staff: "/admin/system/staff",
   chat: "/admin/system/chat",
   notifications: "/admin/system/notifications",
@@ -201,6 +206,10 @@ export function getActivePageFromPath(pathname: string): ActivePage {
     if (leaf === "customer" || leaf === "customers") return "customers";
   }
 
+  if (section === "marketplace") {
+    if (leaf === "approvals") return "approvals";
+    if (leaf === "organizers") return "organizers";
+  }
   if (section === "marketing") {
     if (leaf === "coupons") return "coupons";
     if (leaf === "segments") return "segments";
@@ -208,12 +217,14 @@ export function getActivePageFromPath(pathname: string): ActivePage {
   if (section === "analytics") {
     if (leaf === "revenue") return "revenue";
     if (leaf === "reporting" || leaf === "reports") return "reporting";
+    if (leaf === "payouts") return "payouts";
   }
   if (section === "system") {
     if (leaf === "staff") return "staff";
     if (leaf === "chat") return "chat";
     if (leaf === "notifications") return "notifications";
     if (leaf === "settings") return "settings";
+    if (leaf === "audit") return "audit";
   }
 
   return "dashboard";
@@ -226,9 +237,9 @@ export function isBookingType(value: ActivePage): value is BookingType {
 export function getActiveArea(activeItem: ActivePage) {
   if (activeItem === "dashboard") return "Overview";
   if (["movies", "sports", "gaming", "trains", "events"].includes(activeItem)) return "Bookings";
-  if (["add-movie", "add-sport", "add-gaming", "add-train", "add-event"].includes(activeItem)) return "Catalog";
+  if (["add-movie", "add-sport", "add-gaming", "add-train", "add-event", "approvals", "organizers"].includes(activeItem)) return "Marketplace";
   if (["orders", "venues", "refunds", "customers"].includes(activeItem)) return "Operations";
   if (["coupons", "segments"].includes(activeItem)) return "Marketing";
-  if (["revenue", "reporting"].includes(activeItem)) return "Analytics";
+  if (["revenue", "reporting", "payouts"].includes(activeItem)) return "Growth & Finance";
   return "System";
 }

@@ -35,11 +35,13 @@ const AdminStaffPanel = dynamic(() => import("./components/adminSystem/staff/Adm
 const AdminChatPanel = dynamic(() => import("./components/adminSystem/chat/AdminChatPanel"), { loading: PanelLoading });
 const AdminNotificationsPanel = dynamic(() => import("./components/adminSystem/notifications/AdminNotificationsPanel"), { loading: PanelLoading });
 const AdminSettingsPanel = dynamic(() => import("./components/adminSystem/settings/AdminSettingsPanel"), { loading: PanelLoading });
-const AdminAddMoviePanel = dynamic(() => import("./components/adminCatalog/AdminAddMoviePanel"), { loading: PanelLoading });
-const AdminAddSportPanel = dynamic(() => import("./components/adminCatalog/AdminAddSportPanel"), { loading: PanelLoading });
-const AdminAddGamingPanel = dynamic(() => import("./components/adminCatalog/AdminAddGamingPanel"), { loading: PanelLoading });
-const AdminEventsPanel = dynamic(() => import("./components/adminCatalog/events/AdminEventsPanel"), { loading: PanelLoading });
 const AdminAddTrainPanel = dynamic(() => import("./components/adminCatalog/AdminAddTrainPanel"), { loading: PanelLoading });
+const AdminCategoryWorkspace = dynamic(() => import("./components/adminMarketplace/AdminCategoryWorkspace"), { loading: PanelLoading });
+const AdminApprovalsPanel = dynamic(() => import("./components/adminMarketplace/AdminApprovalsPanel"), { loading: PanelLoading });
+const AdminOrganizersPanel = dynamic(() => import("./components/adminMarketplace/AdminOrganizersPanel"), { loading: PanelLoading });
+const AdminPayoutsPanel = dynamic(() => import("./components/adminMarketplace/AdminPayoutsPanel"), { loading: PanelLoading });
+const AdminAuditPanel = dynamic(() => import("./components/adminMarketplace/AdminAuditPanel"), { loading: PanelLoading });
+const AdminMarketplaceOverview = dynamic(() => import("./components/adminMarketplace/AdminMarketplaceOverview"), { loading: PanelLoading });
 const AdminComingSoonPanel = dynamic(() => import("./components/adminDashboard/AdminComingSoonPanel"), { loading: PanelLoading });
 
 export default function Dashboard() {
@@ -108,7 +110,7 @@ export default function Dashboard() {
           }}
         >
           {/* Data screens skip the heading: the top bar already names them. */}
-          {!isChatPage && activeItem !== "dashboard" && !["orders", "refunds", "customers", "reporting", "staff", "notifications", "settings", "venues", "add-event"].includes(activeItem) && !isBookingType(activeItem) && (
+          {!isChatPage && activeItem !== "dashboard" && !["orders", "refunds", "customers", "reporting", "staff", "notifications", "settings", "venues", "add-event", "add-movie", "add-sport", "add-gaming", "approvals", "organizers", "payouts", "audit"].includes(activeItem) && !isBookingType(activeItem) && (
             <AdminPageTitle activeItem={activeItem} activeLabel={activeLabel} />
           )}
 
@@ -129,20 +131,33 @@ export default function Dashboard() {
           )}
 
           {activeItem === "dashboard" ? (
-            <DashboardOverview dashboard={dashboard} loading={loading} />
+            <>
+              <DashboardOverview dashboard={dashboard} loading={loading} />
+              <AdminMarketplaceOverview />
+            </>
+          ) : isBookingType(activeItem) && activeItem !== "trains" ? (
+            <AdminCategoryWorkspace category={activeItem} tab="bookings" dashboard={dashboard} loading={loading} onOpen={handleSelect} />
+          ) : activeItem === "add-movie" || activeItem === "add-sport" || activeItem === "add-gaming" || activeItem === "add-event" ? (
+            <AdminCategoryWorkspace
+              category={({ "add-movie": "movies", "add-sport": "sports", "add-gaming": "gaming", "add-event": "events" } as const)[activeItem]}
+              tab="catalog"
+              dashboard={dashboard}
+              loading={loading}
+              onOpen={handleSelect}
+            />
           ) : isBookingType(activeItem) ? (
             <>
               <RouteOverview activeItem={activeItem} dashboard={dashboard} loading={loading} />
               <AdminBookingTable key={activeItem} type={activeItem} />
             </>
-          ) : activeItem === "add-movie" ? (
-            <AdminAddMoviePanel />
-          ) : activeItem === "add-sport" ? (
-            <AdminAddSportPanel />
-          ) : activeItem === "add-event" ? (
-            <AdminEventsPanel />
-          ) : activeItem === "add-gaming" ? (
-            <AdminAddGamingPanel />
+          ) : activeItem === "approvals" ? (
+            <AdminApprovalsPanel />
+          ) : activeItem === "organizers" ? (
+            <AdminOrganizersPanel />
+          ) : activeItem === "payouts" ? (
+            <AdminPayoutsPanel />
+          ) : activeItem === "audit" ? (
+            <AdminAuditPanel />
           ) : activeItem === "add-train" ? (
             <AdminAddTrainPanel />
           ) : activeItem === "orders" ? (

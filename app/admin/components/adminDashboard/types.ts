@@ -25,6 +25,11 @@ export type ActivePage =
   // Financial Analytics
   | "revenue"
   | "reporting"
+  | "payouts"
+  // Marketplace
+  | "approvals"
+  | "organizers"
+  | "audit"
   // System & Security
   | "staff"
   | "chat"

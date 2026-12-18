@@ -19,12 +19,16 @@ export function formatActiveLabel(item: string) {
   if (item === "gaming") return "Gaming & Esports Booking";
   if (item === "trains") return "Transit & Trains Booking";
   if (item === "events") return "Event Bookings";
-  if (item === "add-event") return "Manage Events";
-  if (item === "add-movie") return "Manage Movie (Catalog & TMDB)";
-  if (item === "add-sport") return "Manage Sports Catalog";
-  if (item === "add-gaming") return "Manage Gaming Catalog";
+  if (item === "add-event") return "Events & Concerts";
+  if (item === "add-movie") return "Movies & Screenings";
+  if (item === "add-sport") return "Sports";
+  if (item === "add-gaming") return "Gaming & Esports";
+  if (item === "approvals") return "Listing Approvals";
+  if (item === "organizers") return "Organizer Management";
+  if (item === "payouts") return "Organizer Payouts";
+  if (item === "audit") return "Audit Logs";
   if (item === "add-train") return "Manage Trains & Routes Catalog";
-  if (item === "orders") return "Orders & Invoices";
+  if (item === "orders") return "All Orders";
   if (item === "venues") return "Venues & Seat Layouts";
   if (item === "refunds") return "Refunds & Claims";
   if (item === "customers") return "Customer Directory";
@@ -32,9 +36,9 @@ export function formatActiveLabel(item: string) {
   if (item === "segments") return "Customer Segments";
   if (item === "revenue") return "Revenue Intelligence";
   if (item === "reporting") return "Reports & Data Export";
-  if (item === "staff") return "Staff Access Control";
-  if (item === "chat") return "Support Chat";
+  if (item === "staff") return "Staff Access & Roles";
+  if (item === "chat") return "Support Management";
   if (item === "notifications") return "Push Broadcast Center";
-  if (item === "settings") return "Portal Settings";
+  if (item === "settings") return "Platform Settings";
   return item.charAt(0).toUpperCase() + item.slice(1);
 }

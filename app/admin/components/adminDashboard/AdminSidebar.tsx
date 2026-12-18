@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, LogOut, ShieldCheck, PlusCircle } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState, type ComponentType, type UIEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type UIEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { ACTIVE_PAGES, NAV_SECTIONS } from "./constants";
 import type { ActivePage } from "./types";
 
@@ -18,20 +19,9 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
   const router = useRouter();
   const { logout } = useAuth();
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [openBookings, setOpenBookings] = useState(true);
-  const [openCatalog, setOpenCatalog] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [counts, setCounts] = useState<Record<string, number>>({});
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-
-  const dashboardSection = NAV_SECTIONS.find((section) => section.label === "Dashboard");
-  const bookingSection = NAV_SECTIONS.find((section) => section.label === "Bookings");
-  const catalogSection = NAV_SECTIONS.find((section) => section.label === "Catalog & Add Content");
-  const otherSections = NAV_SECTIONS.filter(
-    (section) =>
-      section.label !== "Dashboard" &&
-      section.label !== "Bookings" &&
-      section.label !== "Catalog & Add Content"
-  );
 
   async function handleConfirmLogout() {
     if (loggingOut) return;
@@ -55,6 +45,23 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
   function handleSidebarScroll(event: UIEvent<HTMLDivElement>) {
     window.sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(event.currentTarget.scrollTop));
   }
+
+  // Pending work for the admin: listing approvals, organizer applications, payouts.
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      apiFetch<{ approvals: number; organizers: number; payouts: number }>("/admin/marketplace/counts", { notifyOnError: false })
+        .then((c) => alive && setCounts({ approvals: c.approvals, organizers: c.organizers, payouts: c.payouts }))
+        .catch(() => undefined);
+    load();
+    const timer = window.setInterval(load, 45000);
+    window.addEventListener("focus", load);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", load);
+    };
+  }, [activeItem]);
 
   useLayoutEffect(() => {
     const scrollContainer = scrollRef.current;
@@ -85,93 +92,7 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
         onScroll={handleSidebarScroll}
         className="flex-1 space-y-5 overflow-y-auto px-4 py-5"
       >
-        {/* Dashboard Section */}
-        <div>
-          <p className="mb-1.5 px-2 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Dashboard
-          </p>
-          <nav className="space-y-[1px]">
-            {dashboardSection?.items.map((item) => (
-              <AdminNavItem
-                key={item.key}
-                active={item.key === activeItem}
-                disabled={!ACTIVE_PAGES.has(item.key)}
-                icon={item.icon}
-                label={item.label}
-                badge={item.badge}
-                onClick={() => handleSelect(item.key as ActivePage)}
-              />
-            ))}
-          </nav>
-        </div>
-
-        {/* Booking Center (Collapsible Group) */}
-        <div>
-          <button
-            type="button"
-            onClick={() => setOpenBookings((current) => !current)}
-            className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-xs font-black uppercase tracking-wider text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60"
-          >
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-              <span>Booking Center</span>
-            </div>
-            <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${openBookings ? "rotate-180" : ""}`}
-            />
-          </button>
-
-          <div className={`overflow-hidden transition-all duration-200 ${openBookings ? "mt-1 max-h-96" : "max-h-0"}`}>
-            <div className="ml-3.5 grid grid-cols-1 gap-[1px] border-l-2 border-slate-200 pl-2 dark:border-slate-800">
-              {bookingSection?.items.map((item) => (
-                <AdminSubItem
-                  key={item.key}
-                  active={item.key === activeItem}
-                  disabled={!ACTIVE_PAGES.has(item.key)}
-                  icon={item.icon}
-                  label={item.label}
-                  onClick={() => handleSelect(item.key as ActivePage)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Catalog & Add Content (Collapsible Group) */}
-        <div>
-          <button
-            type="button"
-            onClick={() => setOpenCatalog((current) => !current)}
-            className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-3 text-xs font-black uppercase tracking-wider text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60"
-          >
-            <div className="flex items-center gap-2">
-              <PlusCircle className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-              <span>Catalog Center</span>
-            </div>
-            <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${openCatalog ? "rotate-180" : ""}`}
-            />
-          </button>
-
-          <div className={`overflow-hidden transition-all duration-200 ${openCatalog ? "mt-1 max-h-96" : "max-h-0"}`}>
-            <div className="ml-3.5 grid grid-cols-1 gap-[1px] border-l-2 border-slate-200 pl-2 dark:border-slate-800">
-              {catalogSection?.items.map((item) => (
-                <AdminSubItem
-                  key={item.key}
-                  active={item.key === activeItem}
-                  disabled={!ACTIVE_PAGES.has(item.key)}
-                  icon={item.icon}
-                  label={item.label}
-                  badge={item.badge}
-                  onClick={() => handleSelect(item.key as ActivePage)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Remaining Enterprise Sections */}
-        {otherSections.map((section) => (
+        {NAV_SECTIONS.map((section) => (
           <div key={section.label}>
             <p className="mb-1.5 px-2 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
               {section.label}
@@ -180,11 +101,12 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
               {section.items.map((item) => (
                 <AdminNavItem
                   key={item.key}
-                  active={item.key === activeItem}
+                  active={item.key === activeItem || Boolean(item.also?.includes(activeItem))}
                   disabled={!ACTIVE_PAGES.has(item.key)}
                   icon={item.icon}
                   label={item.label}
                   badge={item.badge}
+                  count={counts[item.key]}
                   onClick={() => handleSelect(item.key as ActivePage)}
                 />
               ))}
@@ -246,6 +168,7 @@ function AdminNavItem({
   icon: Icon,
   label,
   badge,
+  count,
   onClick,
 }: {
   active: boolean;
@@ -253,6 +176,7 @@ function AdminNavItem({
   icon: ComponentType<{ className?: string }>;
   label: string;
   badge?: string;
+  count?: number;
   onClick: () => void;
 }) {
   return (
@@ -270,53 +194,14 @@ function AdminNavItem({
       <div className="flex items-center gap-2.5 min-w-0">
         <Icon className={`h-4 w-4 shrink-0 ${active ? "text-white dark:text-white" : "text-slate-400 dark:text-slate-400"}`} />
         <span className="truncate">{label}</span>
-      </div>
-      {badge && (
-        <span
-          className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${active
-            ? "bg-white/20 text-white"
-            : badge === "TMDB"
-              ? "bg-indigo-500/20 text-indigo-500 dark:text-indigo-400"
-              : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-            }`}
-        >
-          {badge}
-        </span>
-      )}
-    </button>
-  );
-}
-
-function AdminSubItem({
-  active,
-  disabled,
-  icon: Icon,
-  label,
-  badge,
-  onClick,
-}: {
-  active: boolean;
-  disabled: boolean;
-  icon: ComponentType<{ className?: string }>;
-  label: string;
-  badge?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-all duration-150 ${active
-        ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30 border border-indigo-500/40 dark:bg-indigo-600 dark:text-white dark:border-indigo-400/50 dark:shadow-lg dark:shadow-indigo-500/40"
-        : disabled
-          ? "cursor-not-allowed opacity-40"
-          : "cursor-pointer text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80"
-        }`}
-    >
-      <div className="flex items-center gap-2 min-w-0">
-        <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white dark:text-white" : "text-slate-400 dark:text-slate-400"}`} />
-        <span className="truncate">{label}</span>
+        {!!count && (
+          <span
+            aria-label={`${count} waiting`}
+            className={`grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-1.5 text-[10px] font-black leading-none ${active ? "bg-white text-indigo-600" : "bg-rose-500 text-white"}`}
+          >
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
       </div>
       {badge && (
         <span

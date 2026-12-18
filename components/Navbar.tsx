@@ -76,7 +76,7 @@ export default function Navbar() {
     router.replace("/");
   };
 
-  const hiddenRoutes = ["/profile", "/my-coupons", "/payment", "/review", "/admin"];
+  const hiddenRoutes = ["/profile", "/my-coupons", "/payment", "/review", "/admin", "/organizer", "/scan/"];
   const isAuthEntryPage = ["/login", "/register", "/forgot-password", "/reset-password"].includes(pathname);
   const hideNavbar = hiddenRoutes.some((route) => pathname.includes(route));
   const showSeatTimer = pathname.includes("/seat-layout");

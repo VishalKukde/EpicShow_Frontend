@@ -13,7 +13,7 @@ export interface User {
   phone?: string;
   avatar?: string;
 
-  role: "user" | "admin";
+  role: "user" | "organizer" | "admin";
   membership: "free" | "pro";
   status?: string;
 

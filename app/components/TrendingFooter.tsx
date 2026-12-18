@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { OrganizerCta } from "@/components/marketplace/OrganizerCta";
 import { useThemeStore } from "@/store/themeStore";
 
 export default function TrendingFooter() {
@@ -61,6 +62,9 @@ export default function TrendingFooter() {
             >
               Profile
             </Link>
+            <OrganizerCta
+              className={`rounded-full border px-3 py-1 font-semibold transition ${dark ? "border-indigo-400/40 text-indigo-300 hover:bg-indigo-400/10" : "border-indigo-300 text-indigo-600 hover:bg-indigo-50"}`}
+            />
           </nav>
         </div>
 

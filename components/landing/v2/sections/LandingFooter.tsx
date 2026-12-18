@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Crown, Heart, ShieldCheck, Armchair, Ticket } from "lucide-react";
+import { OrganizerCta } from "@/components/marketplace/OrganizerCta";
 import { useAuth } from "@/context/AuthContext";
 import styles from "../landingV2.module.css";
 
@@ -96,6 +97,9 @@ export default function LandingFooter() {
                 <Crown size={13} />
                 {isPro ? "Your Pro membership" : "EpicShow Pro"}
               </Link>
+              <div className="mt-3">
+                <OrganizerCta className={styles.footerProLink} style={{ color: "var(--lx-accent)", borderColor: "color-mix(in srgb, var(--lx-accent) 40%, transparent)", background: "color-mix(in srgb, var(--lx-accent) 10%, transparent)", cursor: "pointer" }} />
+              </div>
             </div>
           </div>
         </div>
