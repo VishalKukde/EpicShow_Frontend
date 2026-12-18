@@ -138,6 +138,11 @@ export async function apiFetch<T = any>(path: string, options: ApiRequestOptions
         } catch {
           setToken(null);
 
+          // The door-staff scanner page has its own sign-in and must never be redirected.
+          if (typeof window !== "undefined" && window.location.pathname.startsWith("/scan/")) {
+            throw new Error("Not signed in");
+          }
+
           if (
             typeof window !== "undefined" &&
             !window.location.pathname.startsWith("/login")
@@ -223,6 +228,11 @@ export async function apiDownload(path: string, options: ApiRequestOptions = {})
           token = refreshData.accessToken;
         } catch {
           setToken(null);
+
+          // The door-staff scanner page has its own sign-in and must never be redirected.
+          if (typeof window !== "undefined" && window.location.pathname.startsWith("/scan/")) {
+            throw new Error("Not signed in");
+          }
 
           if (
             typeof window !== "undefined" &&

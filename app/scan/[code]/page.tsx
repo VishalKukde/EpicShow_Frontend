@@ -242,6 +242,19 @@ function Scanner({ session, onExpire, onSignOut }: { session: Session; onExpire:
         <button type="button" onClick={onSignOut} aria-label="Sign out" style={{ display: "grid", placeItems: "center", width: 40, height: 40, borderRadius: 12, background: "rgba(255,255,255,.06)", border: `1px solid ${THEME.line}`, color: THEME.muted, cursor: "pointer" }}><LogOut size={17} /></button>
       </header>
 
+      {stats && (
+        <section style={{ padding: "14px 16px", borderRadius: 18, background: "linear-gradient(135deg, rgba(99,102,241,.22), rgba(99,102,241,.08))", border: `1px solid rgba(129,140,248,.35)` }}>
+          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "#a5b4fc" }}>{stats.listings.length > 1 ? "Scanning for these events" : "Scanning for"}</div>
+          {stats.listings.length ? (
+            <div style={{ display: "grid", gap: 4, marginTop: 6 }}>
+              {stats.listings.map((l) => <div key={l.id} style={{ fontSize: stats.listings.length > 1 ? 15 : 20, fontWeight: 800, lineHeight: 1.25, letterSpacing: "-.01em" }}>{l.title}</div>)}
+            </div>
+          ) : (
+            <div style={{ marginTop: 6, fontSize: 14, color: "#fcd34d", fontWeight: 600 }}>No events are assigned to you yet. Ask your organizer.</div>
+          )}
+        </section>
+      )}
+
       {res && result ? (
         <section style={{ borderRadius: 24, padding: 22, background: `${res.color}1f`, border: `2px solid ${res.color}`, display: "grid", gap: 14, justifyItems: "center", textAlign: "center" }}>
           <span style={{ display: "grid", placeItems: "center", width: 76, height: 76, borderRadius: 24, background: res.color, color: "#fff" }}><res.Icon size={42} /></span>

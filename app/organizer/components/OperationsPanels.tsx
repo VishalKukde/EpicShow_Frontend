@@ -222,26 +222,26 @@ export function CheckInPanel() {
   const res = last ? R[last.result as keyof typeof R] || R.invalid : null;
 
   return (
-    <div style={{ display: "grid", gap: 18, paddingBottom: 40, maxWidth: 1240 }}>
+    <div style={{ display: "grid", gap: 14, paddingBottom: 32 }}>
       <style>{`
-        .ci-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+        .ci-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
         @media(max-width:960px){.ci-grid{grid-template-columns:1fr}}
-        .ci-frame{position:relative;aspect-ratio:4/3;border-radius:18px;background:#0b1020;overflow:hidden;display:grid;place-items:center}
+        .ci-frame{position:relative;aspect-ratio:16/9;max-height:230px;width:100%;border-radius:14px;background:#0b1020;overflow:hidden;display:grid;place-items:center}
         .ci-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-        .ci-corner{position:absolute;width:34px;height:34px;border:3px solid var(--admin-primary);opacity:.95}
+        .ci-corner{position:absolute;width:24px;height:24px;border:3px solid var(--admin-primary);opacity:.95}
         .ci-line{position:absolute;left:12%;right:12%;height:2px;background:linear-gradient(90deg,transparent,var(--admin-primary),transparent);animation:ciscan 2.2s ease-in-out infinite}
         @keyframes ciscan{0%,100%{top:18%}50%{top:80%}}
-        .ci-input{height:44px!important;border-radius:12px!important;font-size:13px!important;padding:0 14px!important}
-        .ci-bar{height:8px;border-radius:99px;background:var(--admin-soft);overflow:hidden}.ci-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--admin-primary),var(--admin-secondary))}
+        .ci-input{height:38px!important;border-radius:10px!important;font-size:12.5px!important;padding:0 12px!important}
+        .ci-bar{height:6px;border-radius:99px;background:var(--admin-soft);overflow:hidden}.ci-bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--admin-primary),var(--admin-secondary))}
       `}</style>
 
       <div>
-        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, letterSpacing: "-.02em", color: "var(--admin-text)" }}>QR check-in</h1>
-        <p style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 500, color: "var(--admin-text-secondary)" }}>Every scan is verified on our servers. A ticket works once, and only for listings assigned to you.</p>
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "var(--admin-text)" }}>QR check-in</h1>
+        <p style={{ margin: "4px 0 0", fontSize: 12.5, fontWeight: 600, color: "var(--admin-text-secondary)" }}>Every scan is verified on our servers. A ticket works once, and only for listings assigned to you.</p>
       </div>
 
       <div className="ci-grid">
-        <section style={{ ...card, padding: 22, borderRadius: 22, display: "grid", gap: 16 }}>
+        <section style={{ ...card, padding: 16, borderRadius: 16, display: "grid", gap: 12 }}>
           <div className="ci-frame">
             {scanning ? (
               <>
@@ -253,33 +253,33 @@ export function CheckInPanel() {
                 <span className="ci-line" />
               </>
             ) : (
-              <div style={{ display: "grid", justifyItems: "center", gap: 10, padding: 20, textAlign: "center", color: "#cbd5e1" }}>
-                <span style={{ display: "grid", placeItems: "center", width: 64, height: 64, borderRadius: 20, background: "rgba(129,140,248,.16)", color: "#a5b4fc" }}><QrCode size={30} /></span>
-                <strong style={{ fontSize: 14, color: "#f1f5f9" }}>{supported ? "Ready to scan" : "Camera scanning is not supported here"}</strong>
-                <span style={{ fontSize: 12, maxWidth: 280, lineHeight: 1.5 }}>{supported ? "Start the camera and hold the ticket QR inside the frame." : "Use a barcode scanner or paste the ticket link below."}</span>
+              <div style={{ display: "grid", justifyItems: "center", gap: 6, padding: 14, textAlign: "center", color: "#cbd5e1" }}>
+                <span style={{ display: "grid", placeItems: "center", width: 46, height: 46, borderRadius: 14, background: "rgba(129,140,248,.16)", color: "#a5b4fc" }}><QrCode size={22} /></span>
+                <strong style={{ fontSize: 13, color: "#f1f5f9" }}>{supported ? "Ready to scan" : "Camera scanning is not supported here"}</strong>
+                <span style={{ fontSize: 11.5, maxWidth: 260, lineHeight: 1.45 }}>{supported ? "Start the camera and hold the ticket QR inside the frame." : "Use a barcode scanner or paste the ticket link below."}</span>
               </div>
             )}
           </div>
           {supported && (
-            <Btn variant={scanning ? "danger" : "primary"} onClick={() => setScanning((v) => !v)} style={{ height: 44, borderRadius: 12, fontSize: 13, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            <Btn variant={scanning ? "danger" : "primary"} onClick={() => setScanning((v) => !v)} style={{ height: 38, borderRadius: 10, fontSize: 12.5, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
               {scanning ? <><CameraOff size={16} /> Stop camera</> : <><Camera size={16} /> Start camera scan</>}
             </Btn>
           )}
-          <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--admin-text-muted)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 10, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--admin-text-muted)" }}>
             <span style={{ flex: 1, height: 1, background: "var(--admin-border)" }} />or enter manually<span style={{ flex: 1, height: 1, background: "var(--admin-border)" }} />
           </div>
           <form onSubmit={(e) => { e.preventDefault(); submit(token); }} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <input aria-label="Ticket code or link" className="ci-input" style={{ ...input, flex: 1, minWidth: 200 }} placeholder="Paste ticket link or scan with a barcode scanner" value={token} onChange={(e) => setToken(e.target.value)} autoFocus />
-            <Btn type="submit" variant="primary" busy={busy} style={{ height: 44, padding: "0 22px", borderRadius: 12, fontSize: 13 }}>Check in</Btn>
+            <Btn type="submit" variant="primary" busy={busy} style={{ height: 38, padding: "0 18px", borderRadius: 10, fontSize: 12.5 }}>Check in</Btn>
           </form>
         </section>
 
-        <div style={{ display: "grid", gap: 18 }}>
+        <div style={{ display: "grid", gap: 14 }}>
           {last && res ? (
-            <section style={{ borderRadius: 22, padding: 22, background: res.bg, border: `1px solid ${res.color}`, display: "flex", gap: 16, alignItems: "flex-start" }}>
-              <span style={{ display: "grid", placeItems: "center", flexShrink: 0, width: 52, height: 52, borderRadius: 16, color: "#fff", background: res.color }}><res.Icon size={28} /></span>
+            <section style={{ borderRadius: 16, padding: 16, background: res.bg, border: `1px solid ${res.color}`, display: "flex", gap: 16, alignItems: "flex-start" }}>
+              <span style={{ display: "grid", placeItems: "center", flexShrink: 0, width: 40, height: 40, borderRadius: 12, color: "#fff", background: res.color }}><res.Icon size={22} /></span>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: "-.02em", color: res.color }}>{res.title}</div>
+                <div style={{ fontSize: 17, fontWeight: 900, color: res.color }}>{res.title}</div>
                 {last.attendee && <div style={{ marginTop: 6, fontSize: 16, fontWeight: 800, color: "var(--admin-text)" }}>{last.attendee.name} <span style={{ fontSize: 12, fontWeight: 500, color: "var(--admin-text-muted)" }}>{last.attendee.email}</span></div>}
                 {last.listing && <div style={{ marginTop: 4, fontSize: 14, fontWeight: 700, color: "var(--admin-text)" }}>{last.listing}{last.categories?.length ? ` · ${last.categories.map((c) => `${c.name} ×${c.quantity}`).join(", ")}` : ""}</div>}
                 <div style={{ marginTop: 4, fontSize: 13, fontWeight: 500, lineHeight: 1.5, color: "var(--admin-text-secondary)" }}>
@@ -289,28 +289,28 @@ export function CheckInPanel() {
               </div>
             </section>
           ) : (
-            <section style={{ ...card, borderRadius: 22, padding: 22, display: "flex", gap: 14, alignItems: "center", borderStyle: "dashed" }}>
-              <span style={{ display: "grid", placeItems: "center", width: 44, height: 44, borderRadius: 14, color: "var(--admin-primary)", background: "var(--admin-primary-soft)" }}><ScanLine size={22} /></span>
+            <section style={{ ...card, borderRadius: 16, padding: 16, display: "flex", gap: 14, alignItems: "center", borderStyle: "dashed" }}>
+              <span style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 11, color: "var(--admin-primary)", background: "var(--admin-primary-soft)" }}><ScanLine size={18} /></span>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "var(--admin-text)" }}>Waiting for a scan</div>
-                <div style={{ fontSize: 12.5, color: "var(--admin-text-secondary)" }}>The result of your latest scan will appear here.</div>
+                <div style={{ fontSize: 13, fontWeight: 800, color: "var(--admin-text)" }}>Waiting for a scan</div>
+                <div style={{ fontSize: 12, color: "var(--admin-text-secondary)" }}>The result of your latest scan will appear here.</div>
               </div>
             </section>
           )}
 
-          <section style={{ ...card, borderRadius: 22, padding: 22, display: "grid", gap: 16 }}>
+          <section style={{ ...card, borderRadius: 16, padding: 16, display: "grid", gap: 16 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: "var(--admin-text)" }}>Check-in progress</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "var(--admin-text)" }}>Check-in progress</div>
                 <div style={{ fontSize: 12, color: "var(--admin-text-muted)" }}>Across your assigned listings</div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: 24, fontWeight: 900, letterSpacing: "-.02em", color: "var(--admin-text)" }}>{totals.checked}<span style={{ fontSize: 14, fontWeight: 700, color: "var(--admin-text-muted)" }}> / {totals.tickets}</span></div>
+                <div style={{ fontSize: 20, fontWeight: 900, color: "var(--admin-text)" }}>{totals.checked}<span style={{ fontSize: 14, fontWeight: 700, color: "var(--admin-text-muted)" }}> / {totals.tickets}</span></div>
                 <div style={{ fontSize: 11, fontWeight: 600, color: "var(--admin-text-muted)" }}>tickets checked in</div>
               </div>
             </div>
             {stats.loading && !stats.data ? <Spinner /> : !rows.length ? <Empty>No assigned listings yet.</Empty> : (
-              <div style={{ display: "grid", gap: 14 }}>
+              <div style={{ display: "grid", gap: 10 }}>
                 {rows.map((l) => {
                   const pct = l.tickets ? Math.round((l.checkedInTickets / l.tickets) * 100) : 0;
                   return (
@@ -330,10 +330,10 @@ export function CheckInPanel() {
         </div>
       </div>
 
-      <section style={{ ...card, borderRadius: 22, padding: 22, display: "grid", gap: 18 }}>
+      <section style={{ ...card, borderRadius: 16, padding: 16, display: "grid", gap: 18 }}>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
           <div style={{ flex: "1 1 220px" }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: "var(--admin-text)" }}>Entry report</div>
+            <div style={{ fontSize: 14, fontWeight: 800, color: "var(--admin-text)" }}>Entry report</div>
             <div style={{ fontSize: 12, color: "var(--admin-text-muted)" }}>Who has come in, by event and ticket category</div>
           </div>
           <select aria-label="Event" value={ev} onChange={(e) => { setEv(e.target.value); setCat(""); setPage(1); }} style={{ maxWidth: 260 }}>
@@ -360,17 +360,17 @@ export function CheckInPanel() {
           <div key={l.id} style={{ display: "grid", gap: 10 }}>
             {!ev && <strong style={{ fontSize: 13, color: "var(--admin-text)" }}>{l.title}</strong>}
             {!l.categories.length ? <span style={{ fontSize: 12.5, color: "var(--admin-text-muted)" }}>No tickets sold yet.</span> : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 8 }}>
                 {l.categories.map((c) => {
                   const pct = c.sold ? Math.round((c.checkedIn / c.sold) * 100) : 0;
                   const on = cat === c.key && ev === l.id;
                   return (
                     <button key={c.key} type="button" onClick={() => { setEv(l.id); setCat(on ? "" : c.key); setPage(1); }}
-                      style={{ textAlign: "left", padding: 14, borderRadius: 14, cursor: "pointer", color: "inherit", font: "inherit", background: on ? "var(--admin-primary-soft)" : "var(--admin-soft)", border: `1px solid ${on ? "var(--admin-primary)" : "var(--admin-border)"}` }}>
+                      style={{ textAlign: "left", padding: 12, borderRadius: 12, cursor: "pointer", color: "inherit", font: "inherit", background: on ? "var(--admin-primary-soft)" : "var(--admin-soft)", border: `1px solid ${on ? "var(--admin-primary)" : "var(--admin-border)"}` }}>
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, fontWeight: 800, color: "var(--admin-text)" }}>
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</span><span>{pct}%</span>
                       </div>
-                      <div style={{ marginTop: 6, fontSize: 22, fontWeight: 900, letterSpacing: "-.02em", color: "var(--admin-text)" }}>{c.checkedIn}<span style={{ fontSize: 13, fontWeight: 700, color: "var(--admin-text-muted)" }}> / {c.sold} in</span></div>
+                      <div style={{ marginTop: 6, fontSize: 18, fontWeight: 900, color: "var(--admin-text)" }}>{c.checkedIn}<span style={{ fontSize: 13, fontWeight: 700, color: "var(--admin-text-muted)" }}> / {c.sold} in</span></div>
                       <div className="ci-bar" style={{ marginTop: 8 }}><i style={{ width: `${pct}%` }} /></div>
                       <div style={{ marginTop: 6, fontSize: 11.5, color: "var(--admin-text-muted)" }}>{c.sold - c.checkedIn} still to arrive</div>
                     </button>
@@ -382,7 +382,7 @@ export function CheckInPanel() {
         ))}
 
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", paddingTop: 6, borderTop: "1px solid var(--admin-border)" }}>
-          <strong style={{ fontSize: 14, color: "var(--admin-text)" }}>Entries{entries.data ? ` (${entries.data.total})` : ""}</strong>
+          <strong style={{ fontSize: 13, color: "var(--admin-text)" }}>Entries{entries.data ? ` (${entries.data.total})` : ""}</strong>
           {cat && <Badge tone="blue">{(rows.find((l) => l.id === ev)?.categories.find((c) => c.key === cat)?.name) || cat}</Badge>}
           {cat && <Btn onClick={() => { setCat(""); setPage(1); }}>Clear category</Btn>}
           <form onSubmit={(e) => { e.preventDefault(); setQApplied(qText.trim()); setPage(1); }} style={{ marginLeft: "auto", display: "flex", gap: 8 }}>

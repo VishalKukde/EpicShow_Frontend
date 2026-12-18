@@ -1,6 +1,7 @@
 "use client";
 
-import { BadgePercent,Compass,Heart,Home,User2 } from "lucide-react";
+import { Compass, Heart, Home, User2 } from "lucide-react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -11,7 +12,6 @@ const items = [
   { href: "/", label: "Home", icon: Home },
   { href: "/explore", label: "Search", icon: Compass },
   { href: "/profile/favorite", label: "Favorites", icon: Heart },
-  { href: "/offers", label: "Offers", icon: BadgePercent },
   { href: "/profile/menu", label: "Profile", icon: User2 },
 ];
 
@@ -31,12 +31,23 @@ export default function MobileBottomNav() {
     pathname === "/reset-password" ||
     (isProfileRoute && !pathname.startsWith("/profile/menu")) ||
     pathname.startsWith("/my-coupons") ||
+    pathname.startsWith("/scan/") ||
     pathname.includes("/seat-layout") ||
     // Event ticket selection has its own bottom bar.
     /^\/events\/[^/]+\/tickets/.test(pathname) ||
     (!isProfileRoute && (pathname.includes("/payment") || pathname.includes("/review")));
 
-  if (loading || shouldHide) {
+  const visible = !loading && !shouldHide;
+
+  // Reserve room under the page content so nothing ends up behind the fixed bar.
+  // Profile pages manage their own bottom spacing.
+  useEffect(() => {
+    const reserve = visible && !isProfileRoute;
+    document.body.classList.toggle("has-bottom-nav", reserve);
+    return () => document.body.classList.remove("has-bottom-nav");
+  }, [visible, isProfileRoute]);
+
+  if (!visible) {
     return null;
   }
 
@@ -47,7 +58,7 @@ export default function MobileBottomNav() {
   const navItems = user
     ? items
     : [
-        ...items.slice(0, 4),
+        ...items.slice(0, 3),
         { href: "/login", label: "Login", icon: User2 },
       ];
 
@@ -59,7 +70,7 @@ export default function MobileBottomNav() {
     >
       <div className={`${showNav ? "pointer-events-auto" : "pointer-events-none"} w-full`}>
         <div
-          className={`relative grid grid-cols-5 border-t px-2 py-2 shadow-[0_-12px_30px_rgba(15,23,42,0.18)] backdrop-blur-2xl ${
+          className={`relative grid grid-cols-4 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(15,23,42,0.18)] backdrop-blur-2xl ${
             dark ? "border-[#1b2540]/80" : "border-[#cfdaf6]/95"
           }`}
           style={{ backgroundColor: navBackgroundColor }}

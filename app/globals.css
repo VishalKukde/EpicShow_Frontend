@@ -1640,3 +1640,10 @@ html.theme-dark .admin-modal {
 }
 
 .admin-modal-head .text-slate-200 { color: var(--admin-text-secondary) !important; }
+
+/* Mobile: keep page content clear of the fixed bottom navigation bar. */
+@media (max-width: 1023px) {
+  body.has-bottom-nav {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
