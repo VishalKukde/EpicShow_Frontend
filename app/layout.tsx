@@ -113,7 +113,9 @@ const themeInitScript = `
   // means the page underneath never flashes. A normal browser tab never gets the class.
   try {
     const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    if (installed && !sessionStorage.getItem("epicshow:splashed")) document.documentElement.classList.add("pwa-splash");
+    // The door scanner is a separate app with its own splash; every other page gets the EpicShow one.
+    const scanner = location.pathname.indexOf("/scan/") === 0;
+    if (installed && !sessionStorage.getItem(scanner ? "epicshow:scan-splashed" : "epicshow:splashed")) document.documentElement.classList.add(scanner ? "scan-splash" : "pwa-splash");
   } catch {}
 })();
 `;

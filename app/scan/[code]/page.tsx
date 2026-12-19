@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { AlertTriangle, Camera, CameraOff, CheckCircle2, KeyRound, LogOut, QrCode, RefreshCw, ScanLine, ShieldCheck, WifiOff, XCircle } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
 import { InstallButton, PwaHead } from "@/components/pwa/Pwa";
+import ScannerSplash from "@/components/pwa/ScannerSplash";
 import { dropQueued, fingerprint, listQueue, loadPack, queueScan, savePack, tokenOf, type PackTicket, type QueuedScan } from "@/lib/offlineScan";
 
 type Session = { token: string; staff: { name: string; role: string }; organization: { name: string } };
@@ -59,6 +60,11 @@ export default function ScannerPage() {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [code]);
 
+  // The site adds its own Home Screen icon to every page; on the scanner that must be the scanner's icon.
+  useEffect(() => {
+    document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-icon"]').forEach((l) => { l.href = "/icons/scanner-apple-touch.png"; });
+  }, []);
+
   const signOut = useCallback((message = "") => {
     window.localStorage.removeItem(KEY(code));
     setSession(null);
@@ -68,7 +74,8 @@ export default function ScannerPage() {
   if (!ready) return <Shell><div /></Shell>;
   return (
     <Shell>
-      <PwaHead manifest={`/scan/${encodeURIComponent(code)}/manifest.webmanifest`} themeColor="#0b0e1a" />
+      <PwaHead manifest={`/scan/${encodeURIComponent(code)}/manifest.webmanifest`} themeColor="#0b0e1a" appleIcon="/icons/scanner-apple-touch.png" appTitle="Scanner" />
+      <ScannerSplash />
       {session ? (
         <Scanner session={session} onExpire={(m) => signOut(m)} onSignOut={() => signOut()} />
       ) : (

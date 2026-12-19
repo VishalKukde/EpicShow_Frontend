@@ -2,7 +2,7 @@
    workspace and door scanner), gives it an offline screen that also lists the customer's saved tickets
    (kept in IndexedDB by the app, never here), and shows phone push notifications. It never caches API
    responses or signed-in data, and it never touches requests to other origins (the API lives on another origin). */
-const VERSION = "epicshow-pwa-v3";
+const VERSION = "epicshow-pwa-v4";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
 const IMAGE_CACHE = VERSION + "-images";
@@ -33,6 +33,23 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // the API lives on another origin: never touched
+
+  // The door scanner must open with no signal at the gate: keep its page after it loads once online, and use
+  // that copy when the network is gone. (The tickets it checks come from the phone's own offline list.)
+  if (request.mode === "navigate" && url.pathname.startsWith("/scan/")) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((cache) => cache.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request).then((hit) => hit || caches.match(OFFLINE_URL)))
+    );
+    return;
+  }
 
   // Pages: always try the network, fall back to the offline screen.
   if (request.mode === "navigate") {
