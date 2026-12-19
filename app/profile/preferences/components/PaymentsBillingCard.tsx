@@ -1,3 +1,4 @@
+import { CreditCard } from "lucide-react";
 import type { PaymentMethod } from "./PreferenceTypes";
 import { ComingSoonChip } from "./ComingSoonChip";
 
@@ -18,81 +19,58 @@ export function PaymentsBillingCard({
 }: PaymentsBillingCardProps) {
   return (
     <article
-      className={`rounded-3xl border p-5 shadow-sm ${dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"} dark:bg-[#18181b] dark:border-zinc-800`}
+      className={`rounded-3xl border p-5 ${dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className={`text-base font-semibold ${dark ? "text-zinc-100" : "text-gray-900"}`}>Payments Preferences</h2>
-          <p className={`mt-1 text-xs ${dark ? "text-zinc-400" : "text-gray-600"}`}>
-            Keep checkout preferences ready for faster payments.
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+              dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-100 text-indigo-600"
+            }`}
+          >
+            <CreditCard className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <h2 className={`text-sm font-semibold ${dark ? "text-zinc-50" : "text-slate-900"}`}>Payments Preferences</h2>
+            <p className={`text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
+              Keep checkout preferences ready for faster payments.
+            </p>
+          </div>
         </div>
         <ComingSoonChip dark={dark} label={isPro ? "Pro" : "Pro only"} />
       </div>
 
-      <div className="mt-4 space-y-3">
-        <div
-          className={`rounded-xl border px-3 py-2.5 sm:px-4 ${dark ? "border-zinc-700 bg-zinc-900" : "border-gray-200 bg-white"
-            }`}
-        >
-          <p className={`text-sm font-medium ${dark ? "text-zinc-100" : "text-gray-900"}`}>
-            Preferred Payment Method
-          </p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {(["upi", "card", "wallet"] as const).map((method) => {
-              const isDisabled = disabledPaymentMethods[method];
+      <div className="mt-4">
+        <p className={`mb-2 text-[11px] font-semibold ${dark ? "text-zinc-400" : "text-slate-500"}`}>
+          Preferred Payment Method
+        </p>
+        <div className={`flex gap-1 rounded-2xl border p-1 ${dark ? "border-white/10" : "border-slate-200"}`}>
+          {(["upi", "card", "wallet"] as const).map((method) => {
+            const isDisabled = disabledPaymentMethods[method];
+            const selected = preferredPaymentMethod === method;
 
-              return (
-                <button
-                  key={method}
-                  type="button"
-                  disabled={isDisabled || !isPro}
-                  onClick={() => setPreferredPaymentMethod(method)}
-                  className={`rounded-lg border px-2 py-2 text-xs font-medium uppercase transition ${isDisabled || !isPro
-                      ? dark
-                        ? "cursor-not-allowed border-zinc-700 bg-zinc-800 text-zinc-500 opacity-70"
-                        : "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 opacity-80"
-                      : preferredPaymentMethod === method
-                        ? dark
-                          ? "cursor-pointer border-indigo-400 bg-zinc-900 text-zinc-100"
-                          : "cursor-pointer border-gray-900 bg-gray-900 text-white"
-                        : dark
-                          ? "cursor-pointer border-zinc-700 bg-zinc-700 text-zinc-300 hover:bg-zinc-800"
-                          : "cursor-pointer border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
-                    }`}
-                  title={isDisabled ? "Enable this method from Manage Payment first" : undefined}
-                >
-                  {method}
-                </button>
-              );
-            })}
-          </div>
+            return (
+              <button
+                key={method}
+                type="button"
+                disabled={isDisabled || !isPro}
+                onClick={() => setPreferredPaymentMethod(method)}
+                className={`flex-1 rounded-xl px-2 py-2 text-xs font-semibold uppercase transition ${
+                  isDisabled || !isPro
+                    ? `cursor-not-allowed opacity-50 ${selected ? "bg-indigo-600 text-white" : dark ? "text-zinc-500" : "text-slate-400"}`
+                    : selected
+                      ? "cursor-pointer bg-indigo-600 text-white"
+                      : dark
+                        ? "cursor-pointer text-zinc-300 hover:bg-white/8"
+                        : "cursor-pointer text-slate-600 hover:bg-slate-100"
+                }`}
+                title={isDisabled ? "Enable this method from Manage Payment first" : undefined}
+              >
+                {method}
+              </button>
+            );
+          })}
         </div>
-
-        {/* <ToggleRow
-          dark={dark}
-          title="Ask confirmation before payment"
-          subtitle="Show final payment confirmation popup"
-          checked={requirePayConfirm}
-          onToggle={onToggleRequirePayConfirm}
-          icon={<CreditCard className="h-4 w-4" />}
-        />
-        <ToggleRow
-          dark={dark}
-          title="Save billing details"
-          subtitle="Reuse billing info in future bookings"
-          checked={saveBillingDetails}
-          onToggle={onToggleSaveBillingDetails}
-          icon={<Receipt className="h-4 w-4" />}
-        />
-        <ToggleRow
-          dark={dark}
-          title="Enable GST invoice by default"
-          subtitle="Generate invoice details at checkout"
-          checked={gstInvoice}
-          onToggle={onToggleGstInvoice}
-          icon={<Receipt className="h-4 w-4" />}
-        /> */}
       </div>
     </article>
   );

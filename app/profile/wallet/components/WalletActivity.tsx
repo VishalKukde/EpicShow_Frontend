@@ -22,74 +22,63 @@ export default function WalletActivity({
 }: WalletActivityProps) {
   const isDark = mode === "dark";
 
+  const strong = isDark ? "text-zinc-50" : "text-slate-900";
+  const muted = isDark ? "text-zinc-400" : "text-slate-500";
+
   return (
-    <section className={`overflow-hidden rounded-2xl border p-4 shadow-sm sm:p-5 ${isDark ? "dark:border-zinc-800 dark:bg-[#18181b]" : "border-gray-200 bg-white"}`}>
+    <section className={`flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border p-4 sm:p-5 ${isDark ? "border-white/10 bg-gradient-to-b from-zinc-900 to-zinc-950" : "border-slate-200 bg-white"}`}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h2 className={`text-lg font-semibold ${isDark ? "text-zinc-100" : "text-foreground"}`}>Wallet Activity</h2>
-          <p className={`text-sm ${isDark ? "text-zinc-400" : "text-muted-foreground"}`}>
-            Latest credit and debit records
-          </p>
+          <h2 className={`text-base font-semibold ${strong}`}>Wallet activity</h2>
+          <p className={`text-xs ${muted}`}>Latest credits and debits</p>
         </div>
         {onRefresh && (
           <button
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-              isDark
-                ? "border-zinc-700/70 bg-[#18181b] text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm disabled:opacity-50"
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
+              isDark ? "bg-white/8 text-zinc-200 hover:bg-white/12" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
             title="Refresh transactions"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
+            Refresh
           </button>
         )}
       </div>
 
-      <div className="space-y-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5">
         {loading && (
-          <div className="max-h-[52vh] space-y-3 overflow-y-auto pr-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-gray-300 dark:scrollbar-thumb-zinc-700 sm:max-h-[60vh] lg:max-h-[540px]">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <article
-                key={`wallet-txn-skeleton-${index}`}
-                className="animate-pulse rounded-xl border border-gray-200 bg-muted/30 p-4 dark:border-zinc-800/80 dark:bg-zinc-900/50"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="h-8 w-8 rounded-lg bg-gray-200 dark:bg-zinc-800" />
-                    <div className="space-y-2">
-                      <div className="h-3 w-44 rounded bg-gray-200 dark:bg-zinc-800" />
-                      <div className="h-2.5 w-32 rounded bg-gray-200 dark:bg-zinc-800" />
-                    </div>
-                  </div>
-                  <div className="h-6 w-20 rounded-full bg-gray-200 dark:bg-zinc-800" />
+          <div className="space-y-2.5">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={`wallet-txn-skeleton-${index}`} className={`flex animate-pulse items-center gap-3 rounded-2xl border p-3.5 ${isDark ? "border-white/8" : "border-slate-100"}`}>
+                <div className={`h-10 w-10 rounded-xl ${isDark ? "bg-zinc-800" : "bg-slate-200"}`} />
+                <div className="flex-1 space-y-2">
+                  <div className={`h-3 w-2/3 rounded ${isDark ? "bg-zinc-800" : "bg-slate-200"}`} />
+                  <div className={`h-2.5 w-1/3 rounded ${isDark ? "bg-zinc-800" : "bg-slate-200"}`} />
                 </div>
-              </article>
+                <div className={`h-5 w-16 rounded-full ${isDark ? "bg-zinc-800" : "bg-slate-200"}`} />
+              </div>
             ))}
           </div>
         )}
 
         {!loading && transactions.length === 0 && (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-muted/30 p-6 text-center text-sm text-muted-foreground dark:border-zinc-700/60 dark:bg-zinc-900/40">
-            <p className={`font-semibold ${isDark ? "text-zinc-200" : "text-foreground"}`}>No wallet transactions yet.</p>
-            <p className={`mt-1 text-xs ${isDark ? "text-zinc-400" : "text-muted-foreground"}`}>
-              If your recent transaction hasn&apos;t appeared yet, click below to reload.
-            </p>
+          <div className={`flex flex-col items-center rounded-2xl border border-dashed px-4 py-12 text-center ${isDark ? "border-white/10" : "border-slate-200"}`}>
+            <span className={`grid h-12 w-12 place-items-center rounded-2xl ${isDark ? "bg-white/5 text-indigo-300" : "bg-indigo-50 text-indigo-600"}`}>
+              <ArrowDownLeft className="h-5 w-5" />
+            </span>
+            <p className={`mt-3 text-sm font-semibold ${strong}`}>No transactions yet</p>
+            <p className={`mt-1 text-xs ${muted}`}>Top-ups, refunds and payments will show up here.</p>
             {onRefresh && (
               <button
                 type="button"
                 onClick={onRefresh}
-                className={`mt-3.5 inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  isDark
-                    ? "border-zinc-700/70 bg-[#18181b] text-zinc-200 hover:bg-zinc-800"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm"
-                }`}
+                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>Reload Transactions</span>
+                Reload
               </button>
             )}
           </div>
@@ -97,59 +86,38 @@ export default function WalletActivity({
 
         {!loading && transactions.length > 0 && (
           <>
-            <div className="max-h-[52vh] space-y-3 overflow-y-auto pr-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-gray-300 dark:scrollbar-thumb-zinc-700 sm:max-h-[60vh] lg:max-h-[540px]">
+            <div className="max-h-[60vh] min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1 lg:max-h-none">
               {transactions.map((txn) => {
                 const isCredit = txn.type === "credit";
-
                 return (
                   <article
                     key={txn.id}
-                    className="rounded-xl border border-gray-200 bg-muted/40 p-4 dark:border-zinc-800/80 dark:bg-zinc-900/60"
+                    className={`flex items-center gap-3.5 rounded-2xl border p-3.5 transition ${
+                      isDark ? "border-white/8 bg-white/[0.03] hover:bg-white/[0.05]" : "border-slate-100 bg-slate-50/60 hover:bg-white hover:shadow-sm"
+                    }`}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`rounded-lg p-2 ${
-                            isCredit
-                              ? isDark ? "bg-emerald-500/15" : "bg-emerald-100"
-                              : isDark ? "bg-amber-500/15" : "bg-amber-100"
-                          }`}
-                        >
-                          {isCredit ? (
-                            <ArrowDownLeft
-                              className={`h-4 w-4 ${
-                                isDark ? "text-emerald-400" : "text-emerald-700"
-                              }`}
-                            />
-                          ) : (
-                            <ArrowUpRight
-                              className={`h-4 w-4 ${
-                                isDark ? "text-amber-400" : "text-amber-700"
-                              }`}
-                            />
-                          )}
-                        </div>
-                        <div>
-                          <p className={`font-medium ${isDark ? "text-zinc-100" : "text-foreground"}`}>{txn.title}</p>
-                          <p className={`text-xs ${isDark ? "text-zinc-400" : "text-muted-foreground"}`}>
-                            {txn.id} • {txn.date}
-                          </p>
-                        </div>
-                      </div>
-                      <p
-                        className={`inline-flex min-w-[92px] items-center justify-center rounded-full border px-2.5 py-1 text-center text-xs font-semibold leading-none tabular-nums ${
-                          isCredit
-                            ? isDark
-                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                              : "border-emerald-300 bg-emerald-100 text-emerald-800"
-                            : isDark
-                              ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                              : "border-amber-300 bg-amber-100 text-amber-800"
-                        }`}
-                      >
-                        {isCredit ? "+" : "-"}₹{txn.amount.toFixed(2)}
+                    <span
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                        isCredit
+                          ? isDark ? "bg-emerald-500/15 text-emerald-300" : "bg-emerald-100 text-emerald-700"
+                          : isDark ? "bg-white/8 text-zinc-300" : "bg-slate-200/70 text-slate-600"
+                      }`}
+                    >
+                      {isCredit ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className={`truncate text-sm font-semibold ${strong}`}>{txn.title}</p>
+                      <p className={`mt-0.5 truncate text-[11px] ${muted}`}>
+                        {txn.date} · {txn.id}
                       </p>
                     </div>
+                    <p
+                      className={`shrink-0 text-sm font-bold tabular-nums ${
+                        isCredit ? (isDark ? "text-emerald-300" : "text-emerald-600") : strong
+                      }`}
+                    >
+                      {isCredit ? "+" : "−"}₹{txn.amount.toFixed(2)}
+                    </p>
                   </article>
                 );
               })}
@@ -161,16 +129,17 @@ export default function WalletActivity({
                   <button
                     type="button"
                     onClick={onLoadMore}
-                    className="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-300 bg-white px-6 py-2 text-sm font-semibold text-gray-900 shadow-sm transition hover:border-gray-400 hover:bg-gray-50 dark:border-zinc-700/70 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+                    className={`cursor-pointer rounded-full px-6 py-2 text-xs font-semibold transition ${
+                      isDark ? "bg-white/8 text-zinc-100 hover:bg-white/12" : "bg-slate-900 text-white hover:bg-black"
+                    }`}
                   >
-                    Load More
+                    Load more
                   </button>
                 ) : null}
-
                 {loadingMore ? (
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-gray-700 shadow-sm dark:bg-[#18181b] dark:text-zinc-200 dark:border dark:border-zinc-800">
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700 dark:border-zinc-600 dark:border-t-zinc-200" />
-                    Loading more activity...
+                  <div className={`inline-flex items-center gap-2 text-xs font-medium ${muted}`}>
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-500" />
+                    Loading more activity…
                   </div>
                 ) : null}
               </div>

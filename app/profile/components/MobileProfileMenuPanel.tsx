@@ -28,7 +28,7 @@ User,
 Wallet,
 Heart
 } from "lucide-react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, LayoutDashboard } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useNotificationStore } from "@/store/notificationStore";
@@ -225,7 +225,10 @@ export default function MobileProfileMenuPanel() {
         </div>
       </div>
 
-      {menuSections.map((section) => (
+      {(user?.role === "admin" || user?.role === "organizer"
+        ? [{ title: "Workspace", items: [{ href: user.role === "admin" ? "/admin" : "/organizer", icon: LayoutDashboard, label: user.role === "admin" ? "Admin dashboard" : "Organizer dashboard" }] } as MenuSection, ...menuSections]
+        : menuSections
+      ).map((section) => (
         <div
           key={section.title}
           className="profile-menu-section space-y-2 rounded-2xl border p-3"

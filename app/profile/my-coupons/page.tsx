@@ -1,19 +1,17 @@
 "use client";
 
+import ProfilePageHeader from "../components/ProfilePageHeader";
+
 import Link from "next/link";
 import { useEffect,useState } from "react";
 import {
-Clock3,
-Sparkles,
 MoreVertical,
 Copy,
 Check,
 Calendar,
 TicketPercent,
-Tag,
 X,
-ShieldCheck,ArrowRight,Layers,
-Scissors
+ShieldCheck,ArrowRight,Layers
 } from "lucide-react";
 import { useThemeStore } from "@/store/themeStore";
 import { apiFetch } from "@/lib/api";
@@ -77,88 +75,54 @@ function MyCouponsContent() {
   const coupons = data?.grouped?.[filter] || [];
 
   return (
-    <div className="space-y-5 px-3 py-2 pb-8 select-none sm:px-4 lg:px-0">
-      {/* Top Admin-Style Header Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b pb-4 border-slate-200 dark:border-zinc-800">
-        <div>
-          <h1 className={`text-xl sm:text-2xl font-black tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"}`}>
-            My Coupons
-          </h1>
-          <p className={`text-xs font-medium mt-0.5 ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-            Active vouchers allocated to your wallet. Directly applicable at checkout.
-          </p>
-        </div>
-
-        {/* Action Controls: Tabs & Explore Offers */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Filter Tabs */}
-          <section className="flex flex-wrap items-center gap-2">
-            {(["ACTIVE", "USED", "EXPIRED"] as CouponFilter[]).map((status) => {
-              const count =
-                status === "ACTIVE"
-                  ? data?.counts.active ?? 0
-                  : status === "USED"
-                    ? data?.counts.used ?? 0
-                    : data?.counts.expired ?? 0;
-
-              const isSelected = filter === status;
-
-              return (
-                <button
-                  key={status}
-                  onClick={() => setFilter(status)}
-                  className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    isSelected
-                      ? dark
-                        ? "border-zinc-700/70 bg-[#18181b] text-zinc-100 shadow-sm"
-                        : "border-slate-900 bg-slate-900 text-white shadow-md shadow-slate-900/20"
-                      : dark
-                        ? "border-zinc-800 bg-[#18181b]/50 text-zinc-400 hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-200"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+    <div className="space-y-3 px-3 py-1 pb-4 select-none sm:px-4 lg:px-0">
+      <ProfilePageHeader icon={TicketPercent} title="My coupons" subtitle="Vouchers in your account, ready to apply at checkout." />
+      <section>
+        {/* Segmented filter */}
+        <div
+          role="tablist"
+          aria-label="Coupon status"
+          className={`relative inline-flex rounded-2xl border p-1 ${dark ? "border-white/10 bg-black/30" : "border-slate-200 bg-slate-100/80"}`}
+        >
+          {(["ACTIVE", "USED", "EXPIRED"] as CouponFilter[]).map((status) => {
+            const count =
+              status === "ACTIVE" ? data?.counts.active ?? 0 : status === "USED" ? data?.counts.used ?? 0 : data?.counts.expired ?? 0;
+            const isSelected = filter === status;
+            return (
+              <button
+                key={status}
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setFilter(status)}
+                className={`flex cursor-pointer items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition ${
+                  isSelected
+                    ? "bg-indigo-600 text-white shadow-md"
+                    : dark
+                      ? "text-zinc-400 hover:text-zinc-100"
+                      : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                {status === "ACTIVE" ? "Active" : status === "USED" ? "Redeemed" : "Expired"}
+                <span
+                  className={`rounded-full px-1.5 text-[10px] font-bold ${
+                    isSelected ? "bg-white/20 text-white" : dark ? "bg-white/8 text-zinc-400" : "bg-white text-slate-500"
                   }`}
                 >
-                  <span>
-                    {status === "ACTIVE" ? "Active" : status === "USED" ? "Redeemed" : "Expired"}
-                  </span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-extrabold ${
-                      isSelected
-                        ? dark
-                          ? "bg-zinc-800 text-zinc-200"
-                          : "bg-white/20 text-white"
-                        : dark
-                          ? "bg-zinc-800/80 text-zinc-400"
-                          : "bg-slate-100 text-slate-500"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </section>
-
-          <Link
-            href="/offers"
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer shadow-sm ${
-              dark
-                ? "border border-zinc-700/70 bg-[#18181b] text-zinc-100 hover:bg-zinc-800"
-                : "bg-slate-900 text-white hover:bg-slate-800"
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-            <span>Explore Offers</span>
-          </Link>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </section>
 
       {/* Loading Skeleton */}
       {loading ? (
-        <section className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2, 3, 4, 5, 6, 7].map((index) => (
             <div
               key={index}
-              className={`h-36 animate-pulse rounded-xl border ${
+              className={`h-40 animate-pulse rounded-2xl border ${
                 dark ? "border-zinc-800 bg-[#18181b]" : "border-slate-200 bg-white"
               }`}
             />
@@ -174,8 +138,8 @@ function MyCouponsContent() {
         </section>
       ) : coupons.length === 0 ? (
         <section
-          className={`rounded-[1.75rem] border px-6 py-14 text-center ${
-            dark ? "border-zinc-800 bg-[#18181b]" : "border-slate-200 bg-white"
+          className={`rounded-3xl border border-dashed px-6 py-16 text-center ${
+            dark ? "border-white/10 bg-white/[0.02]" : "border-slate-200 bg-white"
           }`}
         >
           <div
@@ -198,7 +162,7 @@ function MyCouponsContent() {
         </section>
       ) : (
         /* Coupons Grid */
-        <section className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {coupons.map((coupon) => (
             <CouponCard
               key={coupon._id}
@@ -243,160 +207,104 @@ function CouponCard({
   const isUsed = coupon.status === "USED";
   const isActive = coupon.status === "ACTIVE";
 
+  const discount =
+    coupon.discountLabel || (coupon.discountType === "PERCENT" ? `${coupon.value}% OFF` : `₹${coupon.value} OFF`);
+
+  const stub = isActive
+    ? "bg-gradient-to-br from-indigo-600 to-violet-700 text-white"
+    : dark
+      ? "bg-zinc-800 text-zinc-400"
+      : "bg-slate-200 text-slate-500";
+
   const statusTone = isActive
-    ? dark
-      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-      : "bg-emerald-50 text-emerald-700 border-emerald-200"
+    ? dark ? "bg-emerald-500/15 text-emerald-300" : "bg-emerald-50 text-emerald-700"
     : isUsed
-      ? dark
-        ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
-        : "bg-sky-50 text-sky-700 border-sky-200"
-      : dark
-        ? "bg-zinc-800 text-zinc-400 border-zinc-700"
-        : "bg-slate-100 text-slate-600 border-slate-200";
+      ? dark ? "bg-sky-500/15 text-sky-300" : "bg-sky-50 text-sky-700"
+      : dark ? "bg-zinc-800 text-zinc-400" : "bg-slate-100 text-slate-600";
+
+  const surface = dark ? "border-white/10 bg-gradient-to-b from-zinc-900 to-zinc-950" : "border-slate-200 bg-white";
+  const notch = dark ? "bg-[#09090b]" : "bg-[#f7f8fa]";
 
   return (
     <article
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-2.5 sm:p-3 transition duration-200 shadow-sm hover:shadow-md ${
-        dark
-          ? "border-zinc-800 bg-[#18181b] hover:border-zinc-700/80"
-          : "border-slate-200 bg-white hover:border-slate-300"
-      } ${isExpired ? "opacity-75" : ""}`}
+      className={`group relative flex overflow-hidden rounded-2xl border transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-20px_rgba(79,70,229,0.5)] ${surface} ${isExpired ? "opacity-70" : ""}`}
     >
-      <div>
-        {/* Top Ribbon: Category, Status & Three-Dots */}
-        <div className="flex items-center justify-between gap-1.5">
-          <div className="flex items-center gap-1 min-w-0">
-            {/* Category Pill */}
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wider truncate ${
-                dark ? "bg-zinc-800 text-zinc-300" : "bg-slate-100 text-slate-700"
-              }`}
-            >
-              <Tag size={8.5} className="shrink-0" />
-              <span className="truncate">{coupon.categoryTitle || "General"}</span>
-            </span>
+      {/* Discount stub */}
+      <div className={`relative flex w-28 shrink-0 flex-col items-center justify-center px-2 py-4 text-center ${stub}`}>
+        <p className="text-[9px] font-bold uppercase tracking-[0.18em] opacity-80">{isActive ? "Save" : isUsed ? "Redeemed" : "Expired"}</p>
+        <p className="mt-1 text-xl font-bold leading-tight tracking-tight">{discount}</p>
+        <p className="mt-1.5 line-clamp-1 text-[10px] font-semibold opacity-80">{coupon.categoryTitle || "General"}</p>
+      </div>
 
-            {/* Status Badge */}
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wider shrink-0 ${statusTone}`}
-            >
-              {isActive && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />}
-              {coupon.status === "ACTIVE" ? "Active" : coupon.status === "USED" ? "Used" : "Expired"}
-            </span>
+      {/* Perforation */}
+      <div aria-hidden className="relative w-0 shrink-0 border-l-2 border-dashed border-slate-300/60 dark:border-white/10">
+        <span className={`absolute -left-2.5 -top-2.5 h-5 w-5 rounded-full ${notch}`} />
+        <span className={`absolute -bottom-2.5 -left-2.5 h-5 w-5 rounded-full ${notch}`} />
+      </div>
+
+      {/* Details */}
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className={`truncate text-sm font-semibold ${dark ? "text-zinc-50" : "text-slate-900"}`} title={coupon.title}>
+              {coupon.title}
+            </h3>
+            {coupon.description && (
+              <p className={`mt-0.5 line-clamp-1 text-[11px] ${dark ? "text-zinc-400" : "text-slate-500"}`} title={coupon.description}>
+                {coupon.description}
+              </p>
+            )}
           </div>
-
-          {/* Three-Dots Menu Button */}
-          <button
-            type="button"
-            onClick={onOpenDetails}
-            className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border transition cursor-pointer ${
-              dark
-                ? "border-zinc-700/60 bg-[#18181b] hover:bg-zinc-800 text-zinc-300 hover:text-white"
-                : "border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900"
-            }`}
-            title="View Coupon Details"
-            aria-label="View Coupon Details"
-          >
-            <MoreVertical size={13} />
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${statusTone}`}>
+              {isActive && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />}
+              {isActive ? "Active" : isUsed ? "Used" : "Expired"}
+            </span>
+            <button
+              type="button"
+              onClick={onOpenDetails}
+              className={`grid h-6 w-6 cursor-pointer place-items-center rounded-full transition ${
+                dark ? "text-zinc-400 hover:bg-white/8 hover:text-white" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+              title="View coupon details"
+              aria-label="View coupon details"
+            >
+              <MoreVertical size={14} />
+            </button>
+          </div>
         </div>
 
-        {/* Main Discount & Title */}
-        <div className="mt-2">
-          <span
-            className={`font-black text-lg sm:text-xl tracking-tight leading-none ${
-              dark
-                ? "bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent"
-                : "bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent"
-            }`}
-          >
-            {coupon.discountLabel || (coupon.discountType === "PERCENT" ? `${coupon.value}% OFF` : `₹${coupon.value} OFF`)}
+        {/* Code + copy */}
+        <div className={`flex items-center justify-between gap-2 rounded-xl border border-dashed px-3 py-1.5 ${dark ? "border-white/15 bg-white/[0.03]" : "border-slate-300 bg-slate-50"}`}>
+          <span className={`truncate font-mono text-xs font-bold uppercase tracking-wider select-all ${dark ? "text-zinc-100" : "text-slate-800"}`}>
+            {coupon.code}
           </span>
-          <h3
-            className={`mt-0.5 text-xs font-bold tracking-tight truncate ${
-              dark ? "text-zinc-100" : "text-slate-900"
-            }`}
-            title={coupon.title}
-          >
-            {coupon.title}
-          </h3>
-          {coupon.description && (
-            <p
-              className={`mt-0.5 text-[10px] font-medium line-clamp-1 leading-normal ${
-                dark ? "text-zinc-400" : "text-slate-500"
-              }`}
-              title={coupon.description}
-            >
-              {coupon.description}
-            </p>
-          )}
-        </div>
-
-        {/* Voucher Code Box with 1-Click Copy */}
-        <div
-          className={`mt-2 flex items-center justify-between gap-1.5 rounded-lg border border-dashed px-2 py-1 ${
-            dark ? "border-zinc-700/70 bg-[#18181b]" : "border-slate-300 bg-slate-50"
-          }`}
-        >
-          <div className="flex items-center gap-1.5 min-w-0">
-            <Scissors size={11} className={`shrink-0 ${dark ? "text-zinc-400" : "text-slate-400"}`} />
-            <span className="font-mono text-[10.5px] font-black tracking-wider uppercase truncate select-all">
-              {coupon.code}
-            </span>
-          </div>
-
           <button
             type="button"
             onClick={onCopy}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[9.5px] font-bold transition cursor-pointer ${
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold transition ${
               isCopied
                 ? "bg-emerald-600 text-white"
-                : dark
-                  ? "border border-zinc-700/60 bg-[#18181b] text-zinc-200 hover:bg-zinc-800"
-                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                : dark ? "bg-white/8 text-zinc-100 hover:bg-white/12" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
             }`}
-            title="Copy Coupon Code"
+            title="Copy coupon code"
           >
-            {isCopied ? (
-              <>
-                <Check size={10} strokeWidth={3} />
-                <span>Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy size={10} />
-                <span>Copy</span>
-              </>
-            )}
+            {isCopied ? (<><Check size={11} strokeWidth={3} />Copied</>) : (<><Copy size={11} />Copy</>)}
           </button>
         </div>
-      </div>
 
-      {/* Footer Info Row */}
-      <div className="mt-2 pt-1.5 border-t border-dashed flex items-center justify-between gap-2 text-[9.5px] font-semibold border-slate-200 dark:border-zinc-800">
-        <span className={dark ? "text-zinc-400" : "text-slate-500"}>
-          {coupon.minAmount > 0 ? `Min: ₹${coupon.minAmount}` : "No min"}
-          {coupon.maxDiscount ? ` • Cap: ₹${coupon.maxDiscount}` : ""}
-        </span>
-
-        <span className={`inline-flex items-center gap-1 shrink-0 ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-          <Calendar size={9.5} />
-          {formatOfferDate(coupon.validTill)}
-        </span>
-      </div>
-
-      {/* Used Timestamp footer (if used) */}
-      {coupon.usedAt && (
-        <div
-          className={`mt-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[9px] font-semibold ${
-            dark ? "bg-sky-500/10 text-sky-400" : "bg-sky-50 text-sky-700"
-          }`}
-        >
-          <Clock3 size={10} />
-          <span>Used on {formatOfferDate(coupon.usedAt)}</span>
+        {/* Footer */}
+        <div className={`flex items-center justify-between gap-2 text-[10.5px] font-medium ${dark ? "text-zinc-400" : "text-slate-500"}`}>
+          <span className="truncate">
+            {coupon.minAmount > 0 ? `Min ₹${coupon.minAmount}` : "No minimum"}
+            {coupon.maxDiscount ? ` · Cap ₹${coupon.maxDiscount}` : ""}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1">
+            <Calendar size={11} />
+            {coupon.usedAt ? `Used ${formatOfferDate(coupon.usedAt)}` : formatOfferDate(coupon.validTill)}
+          </span>
         </div>
-      )}
+      </div>
     </article>
   );
 }

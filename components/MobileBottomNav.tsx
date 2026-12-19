@@ -32,6 +32,8 @@ export default function MobileBottomNav() {
     (isProfileRoute && !pathname.startsWith("/profile/menu")) ||
     pathname.startsWith("/my-coupons") ||
     pathname.startsWith("/scan/") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/organizer") ||
     pathname.includes("/seat-layout") ||
     // Event ticket selection has its own bottom bar.
     /^\/events\/[^/]+\/tickets/.test(pathname) ||

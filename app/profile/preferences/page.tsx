@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useState } from "react";
 import type { ThemeMode } from "@/store/themeStore";
 import { useThemePreference } from "@/hooks/useThemePreference";
@@ -15,6 +16,7 @@ import { AppearanceCard } from "./components/AppearanceCard";
 import { BookingDefaultsCard } from "./components/BookingDefaultsCard";
 import { LanguageCard } from "./components/LanguageCard";
 import { NotificationCard } from "./components/NotificationCard";
+import { AppOfflineCard } from "./components/AppOfflineCard";
 import { PaymentsBillingCard } from "./components/PaymentsBillingCard";
 import type {
   Language,
@@ -137,18 +139,7 @@ export default function PreferencesPage() {
   };
 
   return (
-    <div className="select-none space-y-5 px-3 py-2 pb-6 sm:px-4 lg:px-0">
-      {/* Admin-Style Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b pb-4 border-slate-200 dark:border-zinc-800">
-        <div>
-          <h1 className={`text-xl sm:text-2xl font-black tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"} dark:text-white`}>
-            Preferences
-          </h1>
-          <p className={`text-xs font-medium mt-0.5 ${dark ? "text-zinc-400" : "text-slate-500"} dark:text-zinc-400`}>
-            Personalize your app appearance, default seats, notifications, and language.
-          </p>
-        </div>
-      </div>
+    <div className="select-none space-y-3 px-3 py-1 pb-4 sm:px-4 lg:px-0">
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <AppearanceCard dark={dark} isPro={isPro} setTheme={handleSetTheme} toggleTheme={handleToggleTheme} />
@@ -193,6 +184,8 @@ export default function PreferencesPage() {
             onToggleEmailUpdates={() => setEmailUpdates((v) => !v)}
             onToggleOfferAlerts={() => setOfferAlerts((v) => !v)}
           />
+
+          <AppOfflineCard dark={dark} />
         </div>
 
         {/* <TicketRefundCard

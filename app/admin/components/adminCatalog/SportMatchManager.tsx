@@ -5,12 +5,10 @@ import {
   CalendarClock,
   CalendarPlus,
   CheckCircle2,
-  Clock,
   Database,
   Eye,
   EyeOff,
   Loader2,
-  MapPin,
   Pencil,
   Search,
   Trash2,
@@ -19,6 +17,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { hasMatchStarted } from "@/app/sports/data";
+import { getTeamVisual } from "@/app/sports/components/teamTheme";
 import type { SportEvent } from "./AdminAddSportPanel";
 
 type Filter = "UPCOMING" | "COMPLETED" | "HIDDEN" | "ALL";
@@ -432,103 +431,91 @@ export default function SportMatchManager({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }} className="overflow-x-auto shadow-sm">
+  <table className="w-full min-w-[820px] text-left text-xs" style={{ color: "var(--admin-text)", borderCollapse: "collapse" }}>
+    <thead>
+      <tr style={{ color: "var(--admin-text-secondary)" }}>
+        <th className="px-3 py-2 font-bold">Match</th>
+        <th className="px-3 py-2 font-bold">When</th>
+        <th className="px-3 py-2 font-bold">Venue</th>
+        <th className="px-3 py-2 font-bold">Ticket rates</th>
+        <th className="px-3 py-2 font-bold">Status</th>
+        <th className="px-3 py-2"><span className="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
           {visible.map((item) => {
             const status = statusOf(item.date, item.time);
             const done = hasMatchStarted(item.date, item.time);
             const title = `${item.teamA} vs ${item.teamB}`;
             return (
-              <div
-                key={item._id}
-                style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
-                className={`flex flex-col justify-between gap-2.5 p-3.5 shadow-sm transition hover:border-indigo-500/40 ${done || item.hidden ? "opacity-90" : ""}`}
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2 py-px text-[9.5px] font-black uppercase text-indigo-500">
-                      {item.league}
-                      {item.matchNo ? ` · ${item.matchNo}` : ""}
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1.5">
-                      {item.hidden && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-500/30 bg-slate-500/15 px-2 py-px text-[9.5px] font-black text-slate-400">
-                          <EyeOff size={11} /> Hidden
-                        </span>
-                      )}
-                      <span className={`rounded-full border px-2 py-px text-[9.5px] font-black ${status.tone}`}>{status.label}</span>
-                    </span>
-                  </div>
-
-                  <h3 style={{ color: "var(--admin-text)" }} className="m-0 text-sm font-black leading-snug">
-                    {item.teamA} <span className="text-xs text-indigo-500">VS</span> {item.teamB}
-                  </h3>
-
-                  <div className="space-y-1 text-[11px] font-medium text-slate-400">
-                    <p className="m-0 flex items-center gap-1.5">
-                      <CalendarClock size={14} className="text-indigo-500" />
-                      <span>{prettyDate(item.date)}</span>
-                      {item.time && (
-                        <>
-                          <Clock size={13} className="ml-1 text-slate-400" />
-                          <span>{item.time}</span>
-                        </>
-                      )}
-                    </p>
-                    <p className="m-0 flex items-center gap-1.5">
-                      <MapPin size={14} className="text-indigo-400" />
-                      <span className="truncate">{item.venue}, {item.city}</span>
-                    </p>
-                  </div>
-
-                  {item.prices && (
-                    <div className="flex items-center justify-between border-t border-slate-200 pt-1.5 text-[10.5px] font-mono dark:border-slate-800">
-                      <span style={{ color: "var(--admin-text-secondary)" }}>Ticket rates</span>
-                      <span className="font-bold text-indigo-500 dark:text-indigo-400">
-                        ₹{item.prices.standard ?? 0} – ₹{item.prices.vip ?? 0}
+              <tr key={item._id} style={{ borderTop: "1px solid var(--admin-border)" }} className={item.hidden ? "opacity-70" : ""}>
+                <td className="px-3 py-2">
+                  <p className="m-0 max-w-[260px] truncate text-[13px] font-extrabold" title={title}>
+                    {getTeamVisual(item.teamA).shortName} <span className="text-indigo-500">vs</span> {getTeamVisual(item.teamB).shortName}
+                  </p>
+                  <p className="m-0 max-w-[260px] truncate" style={{ color: "var(--admin-text-secondary)" }}>
+                    {item.league}{item.matchNo ? ` • ${item.matchNo}` : ""}
+                  </p>
+                </td>
+                <td className="whitespace-nowrap px-3 py-2">
+                  {prettyDate(item.date)}
+                  {item.time && <span className="block" style={{ color: "var(--admin-text-secondary)" }}>{item.time}</span>}
+                </td>
+                <td className="px-3 py-2" style={{ color: "var(--admin-text-secondary)" }}>
+                  <span className="block max-w-[200px] truncate">{item.venue}, {item.city}</span>
+                </td>
+                <td className="whitespace-nowrap px-3 py-2 font-extrabold">
+                  {item.prices ? `₹${item.prices.standard ?? 0} – ₹${item.prices.vip ?? 0}` : "—"}
+                </td>
+                <td className="px-3 py-2">
+                  <span className="flex flex-col items-start gap-1">
+                    <span className={`rounded-full border px-2 py-px text-[10px] font-black ${status.tone}`}>{status.label}</span>
+                    {item.hidden && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400">
+                        <EyeOff size={11} /> Hidden
                       </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(item)}
-                    className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl py-1.5 text-[11.5px] font-extrabold transition active:scale-95 ${
-                      done ? "bg-emerald-500 text-white hover:bg-emerald-600" : "bg-indigo-600 text-white hover:bg-indigo-500"
-                    }`}
-                  >
-                    {done ? <CalendarPlus size={13} /> : <Pencil size={13} />}
-                    {done ? "Reschedule" : "Edit"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHidden(item, !item.hidden)}
-                    disabled={togglingId === item._id}
-                    aria-label={item.hidden ? `Show ${title} to customers` : `Hide ${title} from customers`}
-                    title={item.hidden ? "Show to customers" : "Hide from customers"}
-                    className={`grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition disabled:opacity-60 ${
-                      item.hidden
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-600 hover:text-white"
-                        : "border-slate-500/30 bg-slate-500/10 text-slate-400 hover:bg-slate-600 hover:text-white"
-                    }`}
-                  >
-                    {togglingId === item._id ? <Loader2 size={15} className="animate-spin" /> : item.hidden ? <Eye size={15} /> : <EyeOff size={15} />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(item._id, title)}
-                    aria-label={`Delete ${title}`}
-                    title="Delete match"
-                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-500 transition hover:bg-rose-600 hover:text-white"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              </div>
+                    )}
+                  </span>
+                </td>
+                <td className="px-3 py-2">
+                  <div className="flex justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(item)}
+                      title={done ? "Reschedule" : "Edit"}
+                      aria-label={`${done ? "Reschedule" : "Edit"} ${title}`}
+                      className={`grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-50 ${done ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-600 hover:text-white" : "border-indigo-500/30 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-600 hover:text-white"}`}
+                    >
+                      {done ? <CalendarPlus size={14} /> : <Pencil size={14} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHidden(item, !item.hidden)}
+                      disabled={togglingId === item._id}
+                      aria-label={item.hidden ? `Show ${title} to customers` : `Hide ${title} from customers`}
+                      title={item.hidden ? "Show to customers" : "Hide from customers"}
+                      className={`grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-50 ${item.hidden ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-600 hover:text-white" : "border-slate-500/30 bg-slate-500/10 text-slate-400 hover:bg-slate-600 hover:text-white"}`}
+                    >
+                      {togglingId === item._id ? <Loader2 size={14} className="animate-spin" /> : item.hidden ? <Eye size={14} /> : <EyeOff size={14} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(item._id, title)}
+                      aria-label={`Delete ${title}`}
+                      title="Delete match"
+                      className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-50 border-rose-500/30 bg-rose-500/10 text-rose-500 hover:bg-rose-600 hover:text-white"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
             );
           })}
-        </div>
+    </tbody>
+  </table>
+</div>
       )}
 
       {editing && (

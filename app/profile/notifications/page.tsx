@@ -1,5 +1,7 @@
 "use client";
 
+import ProfilePageHeader from "../components/ProfilePageHeader";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -56,6 +58,7 @@ export default function NotificationsPage() {
   const [markingAll, setMarkingAll] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState<"all" | "unread">("all");
 
   useEffect(() => {
     let cancelled = false;
@@ -166,228 +169,158 @@ export default function NotificationsPage() {
   };
 
   const unreadItemsCount = notifications.filter((n) => !n.readAt).length;
+  const visible = filter === "unread" ? notifications.filter((n) => !n.readAt) : notifications;
+  const strong = dark ? "text-zinc-50" : "text-slate-900";
+  const muted = dark ? "text-zinc-400" : "text-slate-500";
 
   return (
-    <div className="space-y-5 px-3 py-2 pb-6 select-none sm:px-4 lg:px-0">
-      {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b pb-4 border-slate-200 dark:border-zinc-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1
-              className={`text-xl sm:text-2xl font-black tracking-tight ${
-                dark ? "text-zinc-50" : "text-slate-900"
-              } dark:text-white`}
-            >
-              Notifications
-            </h1>
-            {unreadItemsCount > 0 && (
-              <span className="inline-flex items-center rounded-full bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-[11px] font-black text-rose-500">
-                {unreadItemsCount} new
-              </span>
-            )}
-          </div>
-          <p
-            className={`text-xs font-medium mt-0.5 ${
-              dark ? "text-zinc-400" : "text-slate-500"
-            } dark:text-zinc-400`}
-          >
-            Stay updated with refund credits, announcements, special offers, and booking alerts. Notifications are auto-deleted after 20 days.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {unreadItemsCount > 0 && (
+    <div className="space-y-3 px-3 py-1 pb-4 select-none sm:px-4 lg:px-0">
+      <ProfilePageHeader
+        icon={Bell}
+        title="Notifications"
+        subtitle="Refunds, offers and booking alerts. Cleared automatically after 20 days."
+        actions={
+          unreadItemsCount > 0 ? (
             <button
               onClick={handleMarkAllRead}
               disabled={markingAll}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
             >
               <CheckCheck className="h-3.5 w-3.5" />
-              <span>{markingAll ? "Marking..." : "Mark all as read"}</span>
+              {markingAll ? "Marking…" : "Mark all as read"}
             </button>
-          )}
-
-          <span
-            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
-              dark
-                ? "bg-zinc-800 text-zinc-300 border border-zinc-700/60"
-                : "bg-slate-100 text-slate-700"
-            }`}
-          >
-            {notifications.length} {notifications.length === 1 ? "update" : "updates"}
-          </span>
+          ) : null
+        }
+      />
+      <section>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Filter notifications"
+          className={`relative inline-flex rounded-2xl border p-1 ${dark ? "border-white/10 bg-black/30" : "border-slate-200 bg-slate-100/80"}`}
+        >
+          {(["all", "unread"] as const).map((key) => {
+            const selected = filter === key;
+            const count = key === "all" ? notifications.length : unreadItemsCount;
+            return (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setFilter(key)}
+                className={`flex cursor-pointer items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition ${
+                  selected ? "bg-indigo-600 text-white shadow-md" : dark ? "text-zinc-400 hover:text-zinc-100" : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                {key === "all" ? "All" : "Unread"}
+                <span className={`rounded-full px-1.5 text-[10px] font-bold ${selected ? "bg-white/20 text-white" : dark ? "bg-white/8 text-zinc-400" : "bg-white text-slate-500"}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+        </div>
+      </section>
 
-      <section
-        className={`rounded-2xl border p-5 shadow-sm ${
-          dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"
-        } dark:bg-[#18181b] dark:border-zinc-800`}
-      >
+      <section className={`overflow-hidden rounded-3xl border ${dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"}`}>
         {loading ? (
-          <p
-            className={`py-10 text-center text-sm ${
-              dark ? "text-zinc-400" : "text-gray-500"
-            } dark:text-zinc-400`}
-          >
-            Loading notifications...
-          </p>
+          <div className="divide-y divide-slate-100 dark:divide-white/8">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex animate-pulse items-start gap-3 px-5 py-4">
+                <div className={`h-10 w-10 rounded-xl ${dark ? "bg-zinc-800" : "bg-slate-200"}`} />
+                <div className="flex-1 space-y-2">
+                  <div className={`h-3.5 w-1/3 rounded ${dark ? "bg-zinc-800" : "bg-slate-200"}`} />
+                  <div className={`h-3 w-3/4 rounded ${dark ? "bg-zinc-800" : "bg-slate-200"}`} />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : error ? (
-          <p className="py-10 text-center text-sm text-red-500">{error}</p>
-        ) : notifications.length === 0 ? (
-          <div className="py-12 text-center">
-            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-indigo-500/10 text-indigo-500">
+          <p className="px-5 py-10 text-center text-sm text-red-500">{error}</p>
+        ) : visible.length === 0 ? (
+          <div className="flex flex-col items-center px-5 py-14 text-center">
+            <span className={`grid h-14 w-14 place-items-center rounded-2xl ${dark ? "bg-white/5 text-indigo-300" : "bg-indigo-50 text-indigo-600"}`}>
               <Bell className="h-6 w-6" />
-            </div>
-            <p
-              className={`text-sm font-semibold ${
-                dark ? "text-zinc-300" : "text-slate-700"
-              }`}
-            >
-              No notifications yet
-            </p>
-            <p
-              className={`mt-1 text-xs ${
-                dark ? "text-zinc-500" : "text-slate-400"
-              }`}
-            >
-              Broadcast messages, refund credits, and account updates will appear here.
+            </span>
+            <p className={`mt-4 text-sm font-semibold ${strong}`}>{filter === "unread" ? "You're all caught up" : "No notifications yet"}</p>
+            <p className={`mt-1 max-w-sm text-xs ${muted}`}>
+              {filter === "unread" ? "Nothing unread right now." : "Refund credits, announcements and account updates will appear here."}
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {notifications.map((item) => {
+          <ul className="divide-y divide-slate-100 dark:divide-white/8">
+            {visible.map((item) => {
               const isRefund = item.type === "wallet_refund";
-              const isBroadcast =
-                item.type === "broadcast" || item.type === "admin_broadcast";
+              const isBroadcast = item.type === "broadcast" || item.type === "admin_broadcast";
               const isUnread = !item.readAt;
+              const tone = isRefund
+                ? dark ? "bg-emerald-500/15 text-emerald-300" : "bg-emerald-50 text-emerald-600"
+                : isBroadcast
+                  ? dark ? "bg-violet-500/15 text-violet-300" : "bg-violet-50 text-violet-600"
+                  : dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-50 text-indigo-600";
 
               return (
-                <article
+                <li
                   key={item.id}
-                  className={`relative rounded-xl border p-4 transition-all ${
-                    isUnread
-                      ? dark
-                        ? "border-indigo-500/40 bg-indigo-950/20 shadow-xs"
-                        : "border-indigo-200 bg-indigo-50/40 shadow-xs"
-                      : dark
-                      ? "border-zinc-800 bg-zinc-900/60"
-                      : "border-gray-200 bg-gray-50/80"
-                  } dark:border-zinc-800`}
+                  className={`group relative flex items-start gap-2.5 px-3 py-2 transition sm:gap-3 sm:px-4 sm:py-2.5 ${
+                    isUnread ? (dark ? "bg-indigo-500/[0.06]" : "bg-indigo-50/50") : ""
+                  } ${dark ? "hover:bg-white/[0.03]" : "hover:bg-slate-50/70"}`}
                 >
-                  {/* Unread indicator dot */}
-                  {isUnread && (
-                    <span
-                      className="absolute left-2 top-2 h-2 w-2 rounded-full bg-rose-500"
-                      title="Unread notification"
-                    />
-                  )}
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg sm:h-8 sm:w-8 ${tone}`}>
+                    {isRefund ? <Wallet className="h-3.5 w-3.5" /> : isBroadcast ? <Radio className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+                  </span>
 
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <div
-                        className={`rounded-lg p-2 border ${
-                          isRefund
-                            ? "text-emerald-700 border-emerald-500 dark:text-emerald-400 dark:border-emerald-800/60 dark:bg-emerald-950/40"
-                            : isBroadcast
-                            ? "text-purple-700 border-purple-500 dark:text-purple-300 dark:border-purple-800/60 dark:bg-purple-950/40"
-                            : "text-indigo-700 border-indigo-500 dark:text-indigo-300 dark:border-indigo-800/60 dark:bg-indigo-950/40"
-                        }`}
-                      >
-                        {isRefund ? (
-                          <Wallet className="h-4 w-4" />
-                        ) : isBroadcast ? (
-                          <Radio className="h-4 w-4 animate-pulse" />
-                        ) : (
-                          <Bell className="h-4 w-4" />
-                        )}
-                      </div>
-
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p
-                            className={`font-semibold ${
-                              dark ? "text-zinc-100" : "text-gray-900"
-                            } dark:text-white`}
-                          >
-                            {item.title}
-                          </p>
-
-                          {isBroadcast && (
-                            <span className="rounded-full bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-[10px] font-extrabold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
-                              Broadcast
-                            </span>
-                          )}
-
-                          {isRefund && typeof item.amount === "number" && (
-                            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
-                              +₹{item.amount.toFixed(2)}
-                            </span>
-                          )}
-                        </div>
-
-                        <p
-                          className={`mt-1 text-sm ${
-                            dark ? "text-zinc-400" : "text-gray-600"
-                          } dark:text-zinc-400`}
-                        >
-                          {item.message}
-                        </p>
-
-                        {/* Deep link if available */}
-                        {item.metadata?.deepLink && (
-                          <div className="mt-2.5">
-                            <Link
-                              href={item.metadata.deepLink}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
-                            >
-                              <span>Explore Now</span>
-                              <ExternalLink className="h-3 w-3" />
-                            </Link>
-                          </div>
-                        )}
-                      </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className={`text-[12.5px] font-semibold sm:text-[13px] ${strong}`}>{item.title}</p>
+                      {isUnread && <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500" title="Unread" aria-label="Unread" />}
+                      {isBroadcast && (
+                        <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${dark ? "bg-violet-500/15 text-violet-300" : "bg-violet-50 text-violet-700"}`}>Broadcast</span>
+                      )}
+                      {isRefund && typeof item.amount === "number" && (
+                        <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${dark ? "bg-emerald-500/15 text-emerald-300" : "bg-emerald-50 text-emerald-700"}`}>
+                          +₹{item.amount.toFixed(2)}
+                        </span>
+                      )}
                     </div>
-
-                    <div
-                      className={`flex flex-wrap items-center gap-3 text-xs ${
-                        dark ? "text-zinc-500" : "text-gray-500"
-                      } dark:text-zinc-400`}
-                    >
+                    <p className={`mt-0.5 line-clamp-2 text-[11.5px] leading-snug sm:text-xs ${muted}`}>{item.message}</p>
+                    <div className={`mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0 text-[10px] sm:mt-1 sm:gap-x-3 sm:text-[10.5px] ${dark ? "text-zinc-500" : "text-slate-400"}`}>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock3 className="h-3 w-3" />
+                        {formatDate(item.createdAt)}
+                      </span>
+                      {item.metadata?.deepLink && (
+                        <Link href={item.metadata.deepLink} className="inline-flex items-center gap-1 font-semibold text-indigo-500 hover:underline">
+                          Open <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      )}
                       {isUnread ? (
-                        <button
-                          onClick={() => handleMarkSingleRead(item.id)}
-                          className="cursor-pointer text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-                        >
+                        <button onClick={() => handleMarkSingleRead(item.id)} className="cursor-pointer font-semibold text-indigo-500 hover:underline">
                           Mark as read
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1 text-emerald-500">
+                          <CheckCircle2 className="h-3 w-3" />
                           Read
                         </span>
                       )}
-
-                      <span className="inline-flex items-center gap-1">
-                        <Clock3 className="h-3.5 w-3.5" />
-                        {formatDate(item.createdAt)}
-                      </span>
-
-                      <button
-                        onClick={() => handleDelete(item.id)}
-                        disabled={deletingId === item.id}
-                        title="Delete notification"
-                        aria-label="Delete notification"
-                        className="cursor-pointer rounded-md p-1 text-rose-500 hover:bg-rose-500/10 transition disabled:opacity-50"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
                     </div>
                   </div>
-                </article>
+
+                  <button
+                    onClick={() => handleDelete(item.id)}
+                    disabled={deletingId === item.id}
+                    title="Delete notification"
+                    aria-label="Delete notification"
+                    className="grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-full text-slate-400 sm:h-7 sm:w-7 opacity-60 transition hover:bg-rose-500/10 hover:text-rose-500 group-hover:opacity-100 disabled:opacity-40"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </section>
     </div>

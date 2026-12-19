@@ -35,10 +35,9 @@ export default function AskEpicAiOverlay() {
 
     const syncViewportHeight = () => {
       const nextHeight = window.visualViewport?.height ?? window.innerHeight;
+      const nextTop = window.visualViewport?.offsetTop ?? 0;
       documentElement.style.setProperty("--ask-epic-ai-vh", `${Math.round(nextHeight)}px`);
-      if (window.scrollY > 0) {
-        window.scrollTo(0, 0);
-      }
+      documentElement.style.setProperty("--ask-epic-ai-top", `${Math.round(nextTop)}px`);
     };
     syncViewportHeight();
 
@@ -77,6 +76,7 @@ export default function AskEpicAiOverlay() {
       body.style.overflow = previousBodyOverflow;
       documentElement.style.overflow = previousHtmlOverflow;
       documentElement.style.removeProperty("--ask-epic-ai-vh");
+      documentElement.style.removeProperty("--ask-epic-ai-top");
       mobileHistoryMarker.current = false;
     };
   }, [isOpen, close, requestClose]);
@@ -85,8 +85,8 @@ export default function AskEpicAiOverlay() {
     <AnimatePresence>
       {isOpen ? (
         <div
-          className="fixed inset-x-0 top-0 z-[110]"
-          style={{ height: "var(--ask-epic-ai-vh, 100dvh)" }}
+          className="fixed inset-x-0 z-[110]"
+          style={{ height: "var(--ask-epic-ai-vh, 100dvh)", top: "var(--ask-epic-ai-top, 0px)" }}
         >
           <motion.button
             type="button"
@@ -100,7 +100,7 @@ export default function AskEpicAiOverlay() {
           />
 
           <div
-            className="absolute inset-0 lg:inset-auto lg:bottom-6 lg:right-6 lg:h-[min(620px,calc(var(--ask-epic-ai-vh,100dvh)-3rem))] lg:w-[392px]"
+            className="absolute inset-0 lg:inset-auto lg:bottom-6 lg:right-6 lg:h-[min(500px,calc(var(--ask-epic-ai-vh,100dvh)-3rem))] lg:w-[372px]"
             onClick={(event) => event.stopPropagation()}
           >
             <motion.div

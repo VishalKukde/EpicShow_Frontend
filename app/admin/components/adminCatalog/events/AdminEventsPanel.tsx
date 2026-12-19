@@ -2,7 +2,6 @@
 
 import SectionAvailabilityControl from "../../shared/SectionAvailabilityControl";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { CalendarDays, Copy, Edit3, ExternalLink, Eye, EyeOff, Loader2, PlusCircle, Search, Trash2 } from "lucide-react";
 import AdminDeleteConfirmModal from "../../shared/AdminDeleteConfirmModal";
 import SlideGroup from "../../shared/SlideGroup";
@@ -130,13 +129,6 @@ export default function AdminEventsPanel() {
         </div>
         <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
           <SectionAvailabilityControl section="events" />
-          <Link
-            href="/admin/bookings/events"
-            className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[11.5px] font-bold"
-            style={{ border: "1px solid var(--admin-border)", color: "var(--admin-text)" }}
-          >
-            View bookings
-          </Link>
           <button
             type="button"
             onClick={() => setEditor({ event: null })}

@@ -457,69 +457,60 @@ export default function AdminAddMoviePanel() {
                             </p>
                         </div>
                     ) : dbMovies.length > 0 ? (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                        <div style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }} className="overflow-x-auto shadow-sm">
+  <table className="w-full min-w-[560px] text-left text-xs" style={{ color: "var(--admin-text)", borderCollapse: "collapse" }}>
+    <thead>
+      <tr style={{ color: "var(--admin-text-secondary)" }}>
+        <th className="px-3 py-2 font-bold">Movie</th>
+        <th className="px-3 py-2 font-bold">Release date</th>
+        <th className="px-3 py-2 font-bold">Status</th>
+        <th className="px-3 py-2"><span className="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
                             {dbMovies.map((movie) => {
-                                const isDeleting = deletingId === movie._id;
-                                const isUpcoming = movie.releaseDate
-                                    ? new Date(movie.releaseDate).getTime() > Date.now()
-                                    : false;
-
+                                const isUpcoming = movie.releaseDate ? new Date(movie.releaseDate).getTime() > Date.now() : false;
                                 return (
-                                    <div
-                                        key={movie._id}
-                                        style={{
-                                            background: "var(--admin-surface)",
-                                            border: "1px solid var(--admin-border)",
-                                            borderRadius: 14,
-                                        }}
-                                        className="overflow-hidden shadow-sm flex flex-col justify-between transition hover:border-indigo-500/40 relative group"
-                                    >
-                                        <div>
-                                            {/* Poster Image */}
-                                            <div className="relative h-44 w-full bg-slate-900 overflow-hidden">
+                                    <tr key={movie._id} style={{ borderTop: "1px solid var(--admin-border)" }}>
+                                        <td className="px-3 py-2">
+                                            <div className="flex items-center gap-3">
                                                 {movie.imageUrl ? (
-                                                    <img
-                                                        src={movie.imageUrl}
-                                                        alt={movie.name}
-                                                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                                                    />
+                                                    // eslint-disable-next-line @next/next/no-img-element
+                                                    <img src={movie.imageUrl} alt="" className="h-12 w-9 shrink-0 rounded-md object-cover" />
                                                 ) : (
-                                                    <div className="grid h-full place-items-center text-slate-500 text-xs font-bold">
-                                                        No Poster Image
-                                                    </div>
-                                                )}                                                {isUpcoming ? (
-                                                    <div className="absolute top-3 right-3 rounded-full bg-amber-500 backdrop-blur-md px-2.5 py-1 text-[10px] font-black text-slate-950 shadow-md">
-                                                        UPCOMING
-                                                    </div>
-                                                ) : (
-                                                    <div className="absolute top-3 right-3 rounded-full bg-emerald-600/90 backdrop-blur-md px-2.5 py-1 text-[10px] font-black text-white shadow-md">
-                                                        RELEASED
-                                                    </div>
+                                                    <span className="grid h-12 w-9 shrink-0 place-items-center rounded-md bg-slate-800 text-[9px] font-bold text-slate-500">N/A</span>
                                                 )}
+                                                <p className="m-0 max-w-[320px] truncate text-[13px] font-extrabold">{movie.name}</p>
                                             </div>
-
-                                            {/* Details */}
-                                            <div className="p-3">
-                                                <h3 style={{ color: "var(--admin-text)" }} className="text-[13px] font-bold leading-snug m-0 line-clamp-2">
-                                                    {movie.name}
-                                                </h3>
+                                        </td>
+                                        <td className="whitespace-nowrap px-3 py-2" style={{ color: "var(--admin-text-secondary)" }}>
+                                            {movie.releaseDate ? new Date(movie.releaseDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                                        </td>
+                                        <td className="px-3 py-2">
+                                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-bold">
+                                                <span className={`h-2 w-2 rounded-full ${isUpcoming ? "bg-amber-500" : "bg-emerald-500"}`} />
+                                                {isUpcoming ? "Upcoming" : "Released"}
+                                            </span>
+                                        </td>
+                                        <td className="px-3 py-2">
+                                            <div className="flex justify-end">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDeleteTarget({ id: movie._id, name: movie.name })}
+                                                    title="Delete from database"
+                                                    aria-label={`Delete ${movie.name}`}
+                                                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-50 border-rose-500/30 bg-rose-500/10 text-rose-500 hover:bg-rose-600 hover:text-white"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
                                             </div>
-                                        </div>
-
-                                        {/* Action Button: Delete from DB with In-Card Confirmation */}
-                                        <div className="p-3 pt-0">
-                                            <button
-                                                type="button"
-                                                onClick={() => setDeleteTarget({ id: movie._id, name: movie.name })}
-                                                className="w-full flex items-center justify-center gap-2 rounded-lg py-2 text-[11.5px] font-bold transition cursor-pointer bg-rose-600 hover:bg-rose-700 text-white active:scale-95"
-                                            >
-                                                <Trash2 size={14} /> Delete
-                                            </button>
-                                        </div>
-                                    </div>
+                                        </td>
+                                    </tr>
                                 );
                             })}
-                        </div>
+    </tbody>
+  </table>
+</div>
                     ) : (
                         <div
                             style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
@@ -749,7 +740,7 @@ export default function AdminAddMoviePanel() {
                     >
                         {/* Language / Industry Filter */}
                         <div className="flex items-center gap-2">
-                            <Rocket size={18} className="text-amber-500 shrink-0 dark:text-amber-400" />
+                            <Rocket size={18} className="text-indigo-500 shrink-0 dark:text-indigo-400" />
                             <span style={{ color: "var(--admin-text)" }} className="text-xs font-bold">
                                 Upcoming Industry:
                             </span>
@@ -760,7 +751,7 @@ export default function AdminAddMoviePanel() {
                                         type="button"
                                         onClick={() => setUpcomingLanguage(opt.value)}
                                         className={`rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${upcomingLanguage === opt.value
-                                            ? "bg-amber-500 text-slate-950 shadow-xs font-black"
+                                            ? "bg-indigo-600 text-white shadow-xs"
                                             : "border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
                                             }`}
                                     >
@@ -786,19 +777,19 @@ export default function AdminAddMoviePanel() {
                                         border: "1px solid var(--admin-border)",
                                         color: "var(--admin-text)",
                                     }}
-                                    className="w-16 rounded-xl px-2.5 py-1.5 text-xs font-mono text-center outline-none focus:border-amber-500"
+                                    className="w-16 rounded-xl px-2.5 py-1.5 text-xs font-mono text-center outline-none focus:border-indigo-500"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setUpcomingPage((p) => Math.max(1, p - 1))}
-                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-amber-500 cursor-pointer dark:text-amber-400"
+                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-indigo-500 cursor-pointer dark:hover:text-indigo-400"
                                 >
                                     <ChevronLeft size={16} />
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setUpcomingPage((p) => p + 1)}
-                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-amber-500 cursor-pointer dark:text-amber-400"
+                                    className="rounded-xl border border-slate-200 dark:border-slate-800 p-1.5 text-slate-400 hover:text-indigo-500 cursor-pointer dark:hover:text-indigo-400"
                                 >
                                     <ChevronRight size={16} />
                                 </button>
@@ -808,7 +799,7 @@ export default function AdminAddMoviePanel() {
                                 type="button"
                                 onClick={loadUpcomingMovies}
                                 disabled={upcomingStatus === "loading"}
-                                className="flex cursor-pointer items-center gap-2 rounded-xl bg-amber-500 px-5 py-2 text-xs font-black text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-400 active:scale-95 disabled:opacity-50"
+                                className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white transition hover:bg-indigo-700 active:scale-95 disabled:opacity-50"
                             >
                                 <Rocket size={15} />
                                 <span>{upcomingStatus === "loading" ? "Fetching Upcoming..." : "Fetch Upcoming Movies"}</span>
@@ -854,7 +845,7 @@ export default function AdminAddMoviePanel() {
                                             border: "1px solid var(--admin-border)",
                                             borderRadius: 14,
                                         }}
-                                        className="overflow-hidden shadow-sm flex flex-col justify-between transition hover:border-amber-500/40"
+                                        className="overflow-hidden shadow-sm flex flex-col justify-between transition hover:border-indigo-500/40"
                                     >
                                         {/* Poster Header */}
                                         <div>
@@ -870,7 +861,7 @@ export default function AdminAddMoviePanel() {
                                                         No Poster Image
                                                     </div>
                                                 )}
-                                                <div className="absolute top-3 left-3 rounded-full bg-amber-500 backdrop-blur-md px-2.5 py-1 text-[10px] font-black uppercase text-slate-950 flex items-center gap-1 shadow-md">
+                                                <div className="absolute top-3 left-3 rounded-full bg-indigo-600/90 backdrop-blur-md px-2.5 py-1 text-[10px] font-black uppercase text-white flex items-center gap-1 shadow-md">
                                                     <Rocket size={11} /> UPCOMING
                                                 </div>
                                             </div>
@@ -893,19 +884,19 @@ export default function AdminAddMoviePanel() {
                                                 className={`w-full flex items-center justify-center gap-2 rounded-lg py-2 text-[11.5px] font-bold transition cursor-pointer ${curState === "success"
                                                     ? "bg-indigo-600 text-white"
                                                     : curState === "saving"
-                                                        ? "bg-amber-500/50 text-slate-950 cursor-wait"
-                                                        : "bg-amber-500 hover:bg-amber-400 text-slate-950 font-black active:scale-95"
+                                                        ? "bg-indigo-500/50 text-white cursor-wait"
+                                                        : "bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95"
                                                     }`}
                                             >
                                                 {curState === "success" ? (
                                                     <>
-                                                        <Check size={16} /> Added to Movie Collection
+                                                        <Check size={14} /> Added
                                                     </>
                                                 ) : curState === "saving" ? (
-                                                    "Adding to Collection..."
+                                                    "Adding…"
                                                 ) : (
                                                     <>
-                                                        <PlusCircle size={16} /> Add to Movie Collection
+                                                        <PlusCircle size={14} /> Add
                                                     </>
                                                 )}
                                             </button>
@@ -924,7 +915,7 @@ export default function AdminAddMoviePanel() {
                                 style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
                                 className="p-8 text-center space-y-3"
                             >
-                                <Rocket className="mx-auto text-amber-500 animate-bounce dark:text-amber-400" size={32} />
+                                <Rocket className="mx-auto text-indigo-500 animate-bounce dark:text-indigo-400" size={32} />
                                 <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black m-0">
                                     Ready to Fetch Upcoming Movies
                                 </h3>

@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useEffect,useMemo,useRef,useState } from "react";
+import { Fragment,useEffect,useMemo,useRef,useState } from "react";
 import Link from "next/link";
 import {
 ArrowLeft,
@@ -17,6 +17,9 @@ Globe,
 Linkedin,
 Mail,
 MapPin,
+Mic,
+Volume2,
+VolumeX,
 RotateCcw,
 SendHorizontal,
 Sparkles,
@@ -28,6 +31,7 @@ X,
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useAskEpicAiStore } from "@/store/askEpicAiStore";
+import { speakReply, speechOutputSupported, stopSpeaking, useVoiceInput } from "@/hooks/useVoiceInput";
 import { useThemeStore } from "@/store/themeStore";
 import { getApiBaseUrl } from "@/lib/api";
 import { getToken } from "@/lib/tokenStore";
@@ -37,8 +41,47 @@ export type AskMessage = {
   role: "assistant" | "user";
   text: string;
   time: string;
+  /** ISO timestamp; used to keep chats for 3 days and to group them by date. */
+  createdAt?: string;
   quickReplies?: Array<{ label: string; action?: string; href?: string }>;
 };
+
+const CHAT_RETENTION_MS = 3 * 24 * 60 * 60 * 1000;
+const CHAT_MAX_STORED = 150;
+
+function chatStorageKey(userId?: string | null) {
+  return `epicshow:ask-ai:chat:${userId || "guest"}`;
+}
+
+function pruneChat(items: AskMessage[]): AskMessage[] {
+  const cutoff = Date.now() - CHAT_RETENTION_MS;
+  return items
+    .filter((m) => m.id !== "welcome_message" && m.text.trim() && m.createdAt && new Date(m.createdAt).getTime() >= cutoff)
+    .slice(-CHAT_MAX_STORED);
+}
+
+function loadChat(key: string): AskMessage[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? pruneChat(parsed as AskMessage[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function dayLabel(iso?: string) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diffDays = Math.round((startOf(new Date()) - startOf(d)) / 86400000);
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+}
 
 type AskEpicAiPanelProps = {
   className?: string;
@@ -876,7 +919,35 @@ export default function AskEpicAiPanel({
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
+  // Voice: talk to Epic AI (mic) and, if turned on, hear its replies read aloud.
+  const sendRef = useRef<(text: string) => void>(() => undefined);
+  const [speakOn, setSpeakOn] = useState(() => {
+    try { return typeof window !== "undefined" && window.localStorage.getItem("epicshow:ask-ai:speak") === "on"; } catch { return false; }
+  });
+  const wasStreaming = useRef(false);
+  const voice = useVoiceInput({ onInterim: (text) => setInput(text), onFinal: (text) => sendRef.current(text) });
   const [messages, setMessages] = useState<AskMessage[]>([]);
+  const storageKey = chatStorageKey(user?.id);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+
+  // Restore the last 3 days of this account's chat.
+  useEffect(() => {
+    setMessages(loadChat(storageKey));
+    setLoadedKey(storageKey);
+    requestAnimationFrame(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight }));
+  }, [storageKey]);
+
+  // Save once a reply has finished streaming.
+  useEffect(() => {
+    if (loadedKey !== storageKey || isStreaming || isTyping) return;
+    try {
+      const kept = pruneChat(messages);
+      if (kept.length) window.localStorage.setItem(storageKey, JSON.stringify(kept));
+      else window.localStorage.removeItem(storageKey);
+    } catch {
+      // Storage full or unavailable — chat still works, it just won't persist.
+    }
+  }, [messages, isStreaming, isTyping, loadedKey, storageKey]);
 
   const panelTone = useMemo(
     () =>
@@ -916,6 +987,7 @@ export default function AskEpicAiPanel({
     role: "assistant",
     text: `Hi${user?.name ? ` ${user.name}` : ""}! I am your EpicShow AI assistant.\nAsk me about movies, events, sports, gaming, cancellation rules, or your own tickets, wallet and payments!`,
     time: formatTime(),
+    createdAt: new Date().toISOString(),
     quickReplies: [],
   });
 
@@ -955,6 +1027,7 @@ export default function AskEpicAiPanel({
   const sendMessage = async (raw?: string) => {
     const value = (raw ?? input).trim();
     if (!value || isStreaming) return;
+    stopSpeaking();
 
     // Handle quick client actions
     const normalized = value.toLowerCase();
@@ -969,6 +1042,7 @@ export default function AskEpicAiPanel({
       role: "user",
       text: value,
       time: formatTime(),
+    createdAt: new Date().toISOString(),
     };
 
     const assistantMsgId = createId();
@@ -1053,6 +1127,7 @@ export default function AskEpicAiPanel({
                     role: "assistant",
                     text: parsed.chunk,
                     time: formatTime(),
+    createdAt: new Date().toISOString(),
                   },
                 ]);
               } else {
@@ -1095,6 +1170,7 @@ export default function AskEpicAiPanel({
               role: "assistant",
               text: "I am currently having trouble retrieving that information. Please try asking again in a moment.",
               time: formatTime(),
+    createdAt: new Date().toISOString(),
             },
           ];
         });
@@ -1105,6 +1181,32 @@ export default function AskEpicAiPanel({
       abortControllerRef.current = null;
       requestAnimationFrame(() => scrollToBottom("smooth"));
     }
+  };
+
+  useEffect(() => { sendRef.current = (text) => void sendMessage(text); });
+
+  // When a reply finishes streaming, read it aloud if the speaker is on.
+  useEffect(() => {
+    if (wasStreaming.current && !isStreaming && speakOn) {
+      const last = [...messages].reverse().find((m) => m.role === "assistant" && m.text.trim());
+      if (last) speakReply(last.text);
+    }
+    wasStreaming.current = isStreaming;
+  }, [isStreaming, messages, speakOn]);
+
+  useEffect(() => () => stopSpeaking(), []);
+
+  const toggleSpeak = () => {
+    const next = !speakOn;
+    setSpeakOn(next);
+    if (!next) stopSpeaking();
+    try { window.localStorage.setItem("epicshow:ask-ai:speak", next ? "on" : "off"); } catch { /* private mode */ }
+  };
+
+  const onMic = () => {
+    stopSpeaking();
+    if (voice.listening) voice.stop();
+    else voice.start();
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -1127,7 +1229,7 @@ export default function AskEpicAiPanel({
     >
       {/* Header */}
       <header
-        className={`sticky top-0 z-30 flex shrink-0 items-center gap-2.5 border-b px-3 pt-[calc(env(safe-area-inset-top)+0.6rem)] pb-3 text-white sm:px-4 ${panelTone.header}`}
+        className={`sticky top-0 z-30 flex shrink-0 items-center gap-2.5 border-b px-3 pt-[calc(env(safe-area-inset-top)+0.4rem)] pb-2 text-white sm:px-3.5 ${panelTone.header}`}
       >
         {showMobileBack ? (
           onMobileBack ? (
@@ -1150,7 +1252,7 @@ export default function AskEpicAiPanel({
           )
         ) : null}
 
-        <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400/40 to-violet-400/30 ring-1 ring-white/25">
+        <span className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-400/40 to-violet-400/30 ring-1 ring-white/25">
           <Bot className="h-4 w-4" />
           <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-900" />
         </span>
@@ -1159,7 +1261,7 @@ export default function AskEpicAiPanel({
           <p className="flex items-center gap-1.5 truncate text-sm font-semibold tracking-tight">
             Epic AI <Sparkles className="h-3.5 w-3.5 text-amber-300" />
           </p>
-          <p className="truncate text-[11px] text-indigo-100/70">Movies, events, sports &amp; your bookings</p>
+          <p className="truncate text-[10.5px] text-indigo-100/70">Movies, events, sports &amp; your bookings</p>
         </div>
 
         <div className="ml-auto flex items-center gap-1">
@@ -1168,7 +1270,7 @@ export default function AskEpicAiPanel({
             type="button"
             onClick={resetConversation}
             title="Reset Conversation"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
             aria-label="Reset Conversation"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -1179,7 +1281,7 @@ export default function AskEpicAiPanel({
               <button
                 type="button"
                 onClick={onDesktopClose}
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
@@ -1200,7 +1302,7 @@ export default function AskEpicAiPanel({
       {/* Message List */}
       <div
         ref={listRef}
-        className={`chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-3.5 sm:px-4 ${panelTone.chatBg}`}
+        className={`chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-2.5 ${panelTone.chatBg}`}
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center px-4 py-8 select-none">
@@ -1218,20 +1320,30 @@ export default function AskEpicAiPanel({
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {messages
               .filter(
                 (message) =>
                   message.text.trim().length > 0 ||
                   (message.quickReplies && message.quickReplies.length > 0)
               )
-              .map((message) => {
+              .map((message, index, visibleMessages) => {
                 const isUser = message.role === "user";
+                const label = dayLabel(message.createdAt);
+                const showDay = Boolean(label) && (index === 0 || dayLabel(visibleMessages[index - 1].createdAt) !== label);
                 return (
-                  <div key={message.id} className={`flex w-full ${isUser ? "justify-end" : "justify-start"}`}>
+                  <Fragment key={message.id}>
+                  {showDay ? (
+                    <div className="flex items-center gap-2 py-1" role="separator" aria-label={label}>
+                      <span className="h-px flex-1 bg-slate-300/50 dark:bg-white/10" />
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${dark ? "bg-white/8 text-zinc-300" : "bg-slate-200/70 text-slate-600"}`}>{label}</span>
+                      <span className="h-px flex-1 bg-slate-300/50 dark:bg-white/10" />
+                    </div>
+                  ) : null}
+                  <div className={`flex w-full ${isUser ? "justify-end" : "justify-start"}`}>
                     <div className={`flex max-w-[92%] sm:max-w-[88%] flex-col ${isUser ? "items-end" : "items-start"}`}>
                       <article
-                        className={`w-fit rounded-2xl px-3.5 py-2.5 text-sm leading-6 shadow-xs ${
+                        className={`w-fit rounded-2xl px-3 py-2 text-[13px] leading-[1.35rem] shadow-xs ${
                           isUser
                             ? `rounded-br-md ${panelTone.userBubble}`
                             : `rounded-bl-md ${panelTone.botBubble}`
@@ -1248,13 +1360,13 @@ export default function AskEpicAiPanel({
 
                         {/* Quick Suggestions Chips */}
                         {!isUser && message.quickReplies?.length ? (
-                          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-indigo-500/15 pt-2">
+                          <div className="mt-2 flex flex-wrap gap-1.5 border-t border-indigo-500/15 pt-1.5">
                             {message.quickReplies.map((reply) => (
                               <button
                                 key={`${message.id}_${reply.label}`}
                                 type="button"
                                 onClick={() => sendMessage(reply.label)}
-                                className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition ${panelTone.quick}`}
+                                className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${panelTone.quick}`}
                               >
                                 {reply.label}
                               </button>
@@ -1262,9 +1374,10 @@ export default function AskEpicAiPanel({
                           </div>
                         ) : null}
                       </article>
-                      <p className={`mt-1 px-1 text-[10px] ${panelTone.meta}`}>{message.time}</p>
+                      <p className={`mt-0.5 px-1 text-[9.5px] ${panelTone.meta}`}>{message.time}</p>
                     </div>
                   </div>
+                  </Fragment>
                 );
               })}
 
@@ -1283,22 +1396,51 @@ export default function AskEpicAiPanel({
 
       {/* Input Footer */}
       <footer
-        className={`sticky bottom-0 z-20 shrink-0 border-t px-3 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+0.65rem)] sm:px-4 ${panelTone.footer}`}
+        className={`sticky bottom-0 z-20 shrink-0 border-t px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] ${panelTone.footer}`}
       >
-        <form onSubmit={onSubmit} className={`flex items-center gap-2 rounded-xl px-2 py-1.5 shadow-md ${panelTone.input}`}>
+        {voice.error && (
+          <p role="alert" className="mb-1.5 px-1 text-[11.5px] font-medium text-rose-500">{voice.error}</p>
+        )}
+        <form onSubmit={onSubmit} className={`flex items-center gap-2 rounded-xl px-2 py-1 shadow-sm ${panelTone.input}`}>
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
             disabled={isStreaming}
             placeholder={
-              isStreaming ? "Epic AI is replying..." : "Ask anything (e.g. upcoming movies, my tickets)..."
+              isStreaming ? "Epic AI is replying..." : voice.listening ? "Listening... speak now" : "Ask anything (e.g. upcoming movies, my tickets)..."
             }
-            className="hero-search-input min-w-0 flex-1 rounded-xl bg-transparent px-2 py-1.5 text-sm outline-none disabled:opacity-60"
+            className="hero-search-input min-w-0 flex-1 rounded-xl bg-transparent px-2 py-1 text-[13px] outline-none disabled:opacity-60"
           />
+          {speechOutputSupported() && (
+            <button
+              type="button"
+              onClick={toggleSpeak}
+              aria-pressed={speakOn}
+              aria-label={speakOn ? "Turn off reading replies aloud" : "Read replies aloud"}
+              title={speakOn ? "Replies are read aloud" : "Read replies aloud"}
+              className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${speakOn ? "bg-indigo-500/15 text-indigo-500" : "text-slate-400 hover:text-slate-600"}`}
+            >
+              {speakOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
+          )}
+          {voice.supported && (
+            <button
+              type="button"
+              onClick={onMic}
+              disabled={isStreaming}
+              aria-pressed={voice.listening}
+              aria-label={voice.listening ? "Stop listening" : "Speak your question"}
+              title={voice.listening ? "Stop listening" : "Speak your question"}
+              className={`relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${voice.listening ? "bg-rose-500 text-white" : "bg-slate-500/10 text-slate-500 hover:text-indigo-500"}`}
+            >
+              {voice.listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/40" aria-hidden />}
+              <Mic className="relative h-4 w-4" />
+            </button>
+          )}
           <button
             type="submit"
             disabled={!input.trim() || isStreaming}
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-indigo-600 text-white transition hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-indigo-600 text-white transition hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
             aria-label="Send message"
           >
             <SendHorizontal className="h-4 w-4" />

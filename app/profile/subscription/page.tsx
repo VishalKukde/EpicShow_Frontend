@@ -99,7 +99,7 @@ export default function SubscriptionPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`${display.className} mx-auto w-full max-w-6xl space-y-5 px-3 py-3 pb-8 sm:px-4 lg:px-0 lg:py-6`}>
+      <div className={`${display.className} mx-auto w-full max-w-6xl space-y-4 px-3 py-1 pb-6 sm:px-4 lg:px-0 lg:py-0`}>
         {loadFailed && !status ? (
           <div className="rounded-[28px] border border-slate-200 bg-white px-6 py-16 text-center dark:border-zinc-800 dark:bg-[#131318]">
             <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 dark:text-white">

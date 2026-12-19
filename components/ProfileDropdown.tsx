@@ -16,6 +16,7 @@ import {
   LogOut,
   Moon,
   Sun,
+  LayoutDashboard,
 } from "lucide-react";
 import type { ComponentType, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import Image from "next/image";
@@ -173,7 +174,7 @@ export default function ProfileDropdown() {
             </p>
 
             <div className="relative px-2 pb-1">
-              {MENU_ACTIONS.map((item) => (
+              {(user?.role === "admin" || user?.role === "organizer" ? [{ icon: LayoutDashboard, label: user.role === "admin" ? "Admin dashboard" : "Organizer dashboard", href: user.role === "admin" ? "/admin" : "/organizer", highlight: true } as NavAction, ...MENU_ACTIONS] : MENU_ACTIONS).map((item) => (
                 <MenuItem
                   key={item.label}
                   dark={dark}

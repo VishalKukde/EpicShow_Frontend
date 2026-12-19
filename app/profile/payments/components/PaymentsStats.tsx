@@ -6,23 +6,33 @@ type PaymentsStatsProps = {
 };
 
 export default function PaymentsStats({ stats }: PaymentsStatsProps) {
-  const mode = useThemeStore((state) => state.mode);
-  const dark = mode === "dark";
+  const dark = useThemeStore((s) => s.mode === "dark");
 
   return (
-    <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {stats.map((stat) => (
         <article
           key={stat.title}
-          className={`rounded-2xl border p-5 shadow-sm ${dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"
-            } dark:bg-[#18181b] dark:border-zinc-800`}
+          className={`flex items-center gap-3.5 rounded-2xl border p-4 ${
+            dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"
+          }`}
         >
-          <div className="flex items-start justify-between">
-            <p className={`text-sm ${dark ? "text-zinc-400" : "text-gray-500"} dark:text-zinc-400`}>{stat.title}</p>
-            <stat.icon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+              dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-100 text-indigo-600"
+            }`}
+          >
+            <stat.icon className="h-4.5 w-4.5" />
+          </span>
+          <div className="min-w-0">
+            <p className={`text-[10px] font-bold uppercase tracking-[0.18em] ${dark ? "text-zinc-400" : "text-slate-500"}`}>
+              {stat.title}
+            </p>
+            <p className={`mt-0.5 truncate text-xl font-semibold tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"}`}>
+              {stat.value}
+            </p>
+            <p className={`truncate text-[11px] ${dark ? "text-zinc-400" : "text-slate-500"}`}>{stat.note}</p>
           </div>
-          <p className={`mt-3 text-2xl font-bold ${dark ? "text-white" : "text-gray-900"} dark:text-white`}>{stat.value}</p>
-          <p className={`mt-1 text-xs ${dark ? "text-zinc-400" : "text-gray-500"} dark:text-zinc-400`}>{stat.note}</p>
         </article>
       ))}
     </section>

@@ -1,59 +1,37 @@
+import { Sparkles } from "lucide-react";
+
 type RewardsBoosterCardProps = {
   mode: "light" | "dark";
   onCheckOffers: () => void;
 };
 
-export default function RewardsBoosterCard({
-  mode,
-  onCheckOffers,
-}: RewardsBoosterCardProps) {
+export default function RewardsBoosterCard({ mode, onCheckOffers }: RewardsBoosterCardProps) {
   const isDark = mode === "dark";
 
   return (
     <div
-      className={`rounded-2xl border p-5 transition sm:p-6 ${
+      className={`relative overflow-hidden rounded-3xl border p-5 ${
         isDark
-          ? "border-zinc-800 bg-[#18181b]"
-          : "border-slate-200 bg-white shadow-[0_10px_40px_rgba(15,23,42,0.08)]"
+          ? "border-indigo-400/20 bg-gradient-to-br from-indigo-500/12 to-violet-500/8"
+          : "border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50"
       }`}
     >
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="max-w-3xl">
-          <p
-            className={`text-xs font-semibold uppercase tracking-[0.16em] ${
-              isDark ? "text-indigo-300" : "text-indigo-600"
-            }`}
-          >
-            Ad
+      <div className="flex items-start gap-3.5">
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${isDark ? "bg-indigo-500/20 text-indigo-200" : "bg-white text-indigo-600 shadow-sm"}`}>
+          <Sparkles className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className={`text-sm font-semibold ${isDark ? "text-indigo-50" : "text-indigo-950"}`}>Rewards booster</h3>
+          <p className={`mt-1 text-xs leading-relaxed ${isDark ? "text-zinc-400" : "text-indigo-900/70"}`}>
+            Add ₹1,000+ in a single top-up and unlock 5% bonus points on your wallet credit.
           </p>
-          <h3
-            className={`mt-1 text-lg font-semibold ${
-              isDark ? "text-white" : "text-slate-900"
-            }`}
+          <button
+            onClick={onCheckOffers}
+            className="mt-3 cursor-pointer rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
           >
-            Rewards Booster
-          </h3>
-
-          <p
-            className={`mt-2 text-sm ${
-              isDark ? "text-zinc-400" : "text-slate-600"
-            }`}
-          >
-            Add ₹1,000+ in a single top-up and unlock 5% bonus points on your
-            wallet credit.
-          </p>
+            Check offers
+          </button>
         </div>
-
-        <button
-          onClick={onCheckOffers}
-          className={`w-full cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all duration-200 sm:w-auto md:min-w-[160px] ${
-            isDark
-              ? "border-zinc-700/70 bg-[#18181b] text-zinc-100 hover:bg-zinc-800"
-              : "border-indigo-600 bg-indigo-600 text-white shadow-md hover:bg-indigo-500"
-          }`}
-        >
-          Check Offers
-        </button>
       </div>
     </div>
   );

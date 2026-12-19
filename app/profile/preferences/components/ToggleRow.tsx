@@ -9,31 +9,34 @@ type ToggleRowProps = {
 
 export function ToggleRow({ dark, title, subtitle, checked, onToggle, icon }: ToggleRowProps) {
   return (
-    <div
-      className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 sm:px-4 ${
-        dark ? "border-zinc-700 bg-zinc-900" : "border-gray-200 bg-white"
-      }`}
-    >
-      <div className="min-w-0">
-        <p className={`inline-flex items-center gap-2 text-sm font-medium ${dark ? "text-zinc-100" : "text-gray-900"}`}>
+    <div className="flex items-center justify-between gap-3 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+            dark ? "bg-white/8 text-zinc-300" : "bg-slate-100 text-slate-600"
+          }`}
+        >
           {icon}
-          {title}
-        </p>
-        <p className={`mt-0.5 text-xs ${dark ? "text-zinc-400" : "text-gray-600"}`}>{subtitle}</p>
+        </span>
+        <div className="min-w-0">
+          <p className={`text-sm font-medium ${dark ? "text-zinc-50" : "text-slate-900"}`}>{title}</p>
+          <p className={`mt-0.5 text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>{subtitle}</p>
+        </div>
       </div>
       <button
         type="button"
         onClick={onToggle}
         role="switch"
         aria-checked={checked}
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition cursor-pointer ${
-          checked ? "bg-indigo-600" : dark ? "bg-zinc-700" : "bg-gray-300"
+        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+          checked ? "bg-indigo-600" : dark ? "bg-white/15" : "bg-slate-300"
         }`}
       >
         <span
-          className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+          className={`inline-block h-5 w-5 rounded-full shadow-sm transition-transform ${
             checked ? "translate-x-5" : "translate-x-0.5"
           }`}
+          style={{ background: "#ffffff" }}
         />
       </button>
     </div>

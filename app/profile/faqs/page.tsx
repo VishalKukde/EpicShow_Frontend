@@ -1,7 +1,9 @@
 "use client";
 
+import ProfilePageHeader from "../components/ProfilePageHeader";
+
 import { useMemo, useState } from "react";
-import { ChevronDown, HelpCircle, Search, Sparkles } from "lucide-react";
+import { ChevronDown, HelpCircle, Search } from "lucide-react";
 import { useThemeStore } from "@/store/themeStore";
 
 const faqItems = [
@@ -80,56 +82,38 @@ export default function FAQPage() {
     );
   }, [activeTag, query]);
 
-  return (
-    <div className="select-none space-y-4 px-3 py-2 pb-6 sm:px-4 lg:px-0">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 border-slate-200 dark:border-zinc-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${dark
-                  ? "border-indigo-400/30 bg-indigo-500/15 text-indigo-300"
-                  : "border-indigo-200 bg-indigo-50 text-indigo-700"
-                }`}
-            >
-              <Sparkles className="h-3 w-3" />
-              Help Center
-            </span>
-          </div>
-          <h1 className={`mt-1.5 text-xl font-black tracking-tight ${dark ? "text-white" : "text-slate-900"} dark:text-white`}>
-            Frequently Asked Questions
-          </h1>
-          <p className={`text-xs font-medium ${dark ? "text-zinc-400" : "text-slate-500"} dark:text-zinc-400`}>
-            Instant answers for ticketing, payments, wallet top-ups, and account management.
-          </p>
-        </div>
-      </div>
+  const strong = dark ? "text-zinc-50" : "text-slate-900";
+  const muted = dark ? "text-zinc-400" : "text-slate-500";
 
-      {/* Search & Tags Bar */}
-      <section
-        className={`rounded-2xl border p-4 shadow-xs ${dark ? "border-zinc-800 bg-[#18181b]" : "border-slate-200 bg-white"
-          } dark:bg-[#18181b] dark:border-zinc-800`}
-      >
+  return (
+    <div className="select-none space-y-3 px-3 py-1 pb-4 sm:px-4 lg:px-0">
+      <ProfilePageHeader
+        icon={HelpCircle}
+        title="Frequently Asked Questions"
+        subtitle="Instant answers for ticketing, payments, wallet top-ups, and account management."
+      />
+
+      <div>
         <label
-          className={`flex h-10 items-center gap-2.5 rounded-xl border px-3 transition ${dark
-              ? "border-zinc-700 bg-zinc-900/80 focus-within:border-indigo-500"
-              : "border-slate-200 bg-slate-50 focus-within:border-indigo-400"
-            }`}
+          className={`relative flex h-10 items-center gap-2.5 rounded-xl border px-3 transition focus-within:ring-2 focus-within:ring-indigo-500/40 ${
+            dark
+              ? "border-white/10 bg-black/30 focus-within:border-indigo-400"
+              : "border-slate-200 bg-white focus-within:border-indigo-400"
+          }`}
         >
-          <Search className={`h-4 w-4 shrink-0 ${dark ? "text-zinc-400" : "text-slate-400"}`} />
+          <Search className={`h-4 w-4 shrink-0 ${muted}`} />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search FAQs by keywords (e.g. refund, payment, seats)..."
-            className={`w-full text-xs font-medium outline-none ${dark
-                ? "bg-transparent text-zinc-100 placeholder:text-zinc-500"
-                : "bg-transparent text-slate-800 placeholder:text-slate-400"
-              }`}
+            placeholder="Search FAQs (e.g. refund, payment, seats)..."
+            className={`w-full bg-transparent text-sm outline-none ${
+              dark ? "text-zinc-100 placeholder:text-zinc-500" : "text-slate-900 placeholder:text-slate-400"
+            }`}
           />
         </label>
 
-        {/* Category Pills */}
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        {/* Category segmented control */}
+        <div className="relative -mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {categoryTags.map((tag) => {
             const active = activeTag === tag;
             return (
@@ -140,81 +124,64 @@ export default function FAQPage() {
                   setActiveTag(tag);
                   setOpenIndex(0);
                 }}
-                className={`cursor-pointer rounded-lg border px-3 py-1 text-xs font-bold transition duration-150 ${active
-                    ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
+                className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? "bg-indigo-600 text-white"
                     : dark
-                      ? "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                  }`}
+                      ? "bg-white/8 text-zinc-300 hover:bg-white/12"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
               >
                 {tag}
               </button>
             );
           })}
         </div>
-      </section>
+      </div>
 
-      {/* Accordion Items */}
-      <section className="space-y-2.5">
+      {/* Accordion */}
+      <section
+        className={`overflow-hidden rounded-3xl border ${dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"}`}
+      >
         {filteredFaq.length === 0 ? (
-          <div
-            className={`rounded-2xl border p-6 text-center shadow-xs ${dark ? "border-zinc-800 bg-[#18181b]" : "border-slate-200 bg-white"
-              } dark:bg-[#18181b] dark:border-zinc-800`}
-          >
-            <HelpCircle className={`mx-auto h-6 w-6 ${dark ? "text-zinc-400" : "text-slate-400"}`} />
-            <p className={`mt-2 text-xs font-medium ${dark ? "text-zinc-300" : "text-slate-700"}`}>
+          <div className="px-6 py-10 text-center">
+            <HelpCircle className={`mx-auto h-6 w-6 ${muted}`} />
+            <p className={`mt-2 text-xs ${muted}`}>
               No matching FAQ found. Try searching for a different keyword or select another category.
             </p>
           </div>
         ) : (
-          filteredFaq.map((item, index) => {
-            const isOpen = openIndex === index;
-            return (
-              <article
-                key={`${item.category}-${item.question}`}
-                className={`overflow-hidden rounded-xl border transition-all duration-200 shadow-xs ${dark ? "border-zinc-800 bg-[#18181b]" : "border-slate-200 bg-white"
-                  } dark:bg-[#18181b] dark:border-zinc-800`}
-              >
-                <button
-                  onClick={() => setOpenIndex(isOpen ? null : index)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left cursor-pointer transition hover:bg-indigo-500/5"
-                >
-                  <div className="space-y-0.5">
-                    <span
-                      className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${dark
-                          ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/20"
-                          : "bg-indigo-50 text-indigo-700 border border-indigo-100"
-                        }`}
-                    >
-                      {item.category}
-                    </span>
-                    <h3 className={`text-xs sm:text-sm font-bold ${dark ? "text-zinc-100" : "text-slate-900"} dark:text-white`}>
-                      {item.question}
-                    </h3>
-                  </div>
-                  <span
-                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border transition-transform duration-200 ${dark
-                        ? "border-zinc-800 bg-zinc-900 text-zinc-400"
-                        : "border-slate-200 bg-slate-50 text-slate-500"
-                      } ${isOpen ? "rotate-180 bg-indigo-600 text-white border-indigo-600" : ""}`}
+          <div className="divide-y divide-slate-100 dark:divide-white/8">
+            {filteredFaq.map((item, index) => {
+              const isOpen = openIndex === index;
+              return (
+                <article key={`${item.category}-${item.question}`}>
+                  <button
+                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    aria-expanded={isOpen}
+                    className={`flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-3.5 text-left transition ${
+                      dark ? "hover:bg-white/[0.03]" : "hover:bg-slate-50/70"
+                    }`}
                   >
-                    <ChevronDown className="h-4 w-4" />
-                  </span>
-                </button>
-
-                {isOpen && (
-                  <div
-                    className={`border-t px-4 py-3 sm:px-5 ${dark ? "border-zinc-800/80 bg-zinc-900/40" : "border-slate-100 bg-slate-50/50"
-                      }`}
-                  >
-                    <p className={`text-xs leading-relaxed ${dark ? "text-zinc-300" : "text-slate-600"} dark:text-zinc-300`}>
+                    <div className="min-w-0">
+                      <span className={`text-[10px] font-bold uppercase tracking-[0.18em] ${dark ? "text-indigo-300" : "text-indigo-600"}`}>
+                        {item.category}
+                      </span>
+                      <h3 className={`mt-0.5 text-sm font-semibold ${strong}`}>{item.question}</h3>
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${muted} ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <p className={`px-5 pb-4 text-xs leading-relaxed ${dark ? "text-zinc-300" : "text-slate-600"}`}>
                       {item.answer}
                     </p>
-                  </div>
-                )}
-              </article>
-            );
-          })
+                  )}
+                </article>
+              );
+            })}
+          </div>
         )}
       </section>
     </div>

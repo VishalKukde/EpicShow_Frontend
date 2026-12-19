@@ -4,7 +4,8 @@ import { useThemeStore } from "@/store/themeStore";
 import { Booking } from "@/types/Booking";
 import { Calendar, CheckCircle2, Clock3, Eye, MapPin, PenSquare, Ticket } from "lucide-react";
 import Link from "next/link";
-import { useState, type ComponentType } from "react";
+import Image from "next/image";
+import { useState } from "react";
 import ReviewModal from "./ReviewModal";
 
 interface BookingCardProps {
@@ -17,20 +18,13 @@ interface BookingCardProps {
 type VisualBookingStatus = BookingStatus | "upcoming";
 
 const statusStyles: Record<VisualBookingStatus, string> = {
-  upcoming:
-    "border-emerald-400 bg-emerald-600 text-white dark:border-emerald-300 dark:bg-emerald-500 dark:text-white",
-  pending:
-    "border-yellow-300 bg-yellow-400 text-yellow-950 dark:border-yellow-200 dark:bg-yellow-300 dark:text-yellow-950",
-  paid:
-    "border-emerald-400 bg-emerald-600 text-white dark:border-emerald-300 dark:bg-emerald-500 dark:text-white",
-  failed:
-    "border-red-400 bg-red-600 text-white dark:border-red-300 dark:bg-red-500 dark:text-white",
-  cancelled:
-    "border-red-400 bg-red-600 text-white dark:border-red-300 dark:bg-red-500 dark:text-white",
-  refunded:
-    "border-yellow-300 bg-yellow-400 text-yellow-950 dark:border-yellow-200 dark:bg-yellow-300 dark:text-yellow-950",
-  expired:
-    "border-slate-400 bg-slate-700 text-white dark:border-slate-300 dark:bg-slate-600 dark:text-white",
+  upcoming: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
+  pending: "bg-amber-500/15 text-amber-600 dark:text-amber-300",
+  paid: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
+  failed: "bg-rose-500/15 text-rose-600 dark:text-rose-300",
+  cancelled: "bg-rose-500/15 text-rose-600 dark:text-rose-300",
+  refunded: "bg-amber-500/15 text-amber-600 dark:text-amber-300",
+  expired: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
 };
 
 const formatCreatedAt = (value: string) => {
@@ -47,6 +41,7 @@ export default function BookingCard({
   type,
   booking,
   title,
+  posterUrl,
 }: BookingCardProps) {
   const mode = useThemeStore((state) => state.mode);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -66,9 +61,6 @@ export default function BookingCard({
       ? cinemas.find((cinema) => cinema.id === booking.cinemaId)?.name || "Unknown cinema"
       : booking.cinemaId || "Venue";
 
-  const cardSurface = dark
-    ? "border-white/10 bg-[#101014] shadow-[0_14px_28px_rgba(0,0,0,0.16)]"
-    : "border-slate-200/80 bg-white shadow-[0_14px_28px_rgba(15,23,42,0.06)]";
   const subtleText = dark ? "text-zinc-400" : "text-slate-500";
   const primaryText = dark ? "text-zinc-50" : "text-slate-900";
   const isMovieBooking = booking.showType === SHOW_TYPE.MOVIE;
@@ -78,83 +70,85 @@ export default function BookingCard({
   return (
     <>
       <article
-        className={`group relative isolate h-full overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(15,23,42,0.08)] select-none ${cardSurface}`}
+        className={`group relative isolate h-full overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_rgba(79,70,229,0.45)] select-none ${
+          dark ? "border-white/10 bg-gradient-to-b from-zinc-900 to-zinc-950" : "border-slate-200 bg-white"
+        }`}
       >
-        <div className="relative flex h-full flex-col gap-4 p-4 rounded-2xl border border-gray-200">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className={`line-clamp-2 text-base font-semibold tracking-tight ${primaryText}`}>
-                {title}
-              </h3>
-              <div className={`mt-1.5 flex items-center gap-1.5 text-xs ${subtleText}`}>
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                <p className="line-clamp-1">{cinemaName}</p>
+        <div className="flex h-full gap-4 p-4">
+          {/* Poster */}
+          <div className={`relative h-[104px] w-[72px] shrink-0 overflow-hidden rounded-xl ${dark ? "bg-zinc-800" : "bg-slate-100"}`}>
+            {posterUrl ? (
+              <Image src={posterUrl} alt="" fill sizes="72px" unoptimized className="object-cover" />
+            ) : (
+              <span className={`absolute inset-0 grid place-items-center ${dark ? "text-zinc-600" : "text-slate-300"}`}>
+                <Ticket className="h-6 w-6" />
+              </span>
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className={`line-clamp-1 text-[15px] font-semibold tracking-tight ${primaryText}`}>{title}</h3>
+                <p className={`mt-1 flex items-center gap-1 text-xs ${subtleText}`}>
+                  <MapPin className="h-3.5 w-3.5 shrink-0" />
+                  <span className="line-clamp-1">{cinemaName}</span>
+                </p>
               </div>
-            </div>
-
-            <span
-              className={`shrink-0 rounded-full border px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wide ${statusStyles[visualStatus]}`}
-            >
-              {statusLabel}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <MetaPill dark={dark} label={booking.tickets?.length ? "Tickets" : "Seats"} value={booking.tickets?.length ? booking.tickets.map((line) => `${line.quantity} × ${line.name}`).join(", ") : seatSummary} icon={Ticket} />
-            <MetaPill dark={dark} label="Date" value={booking.showTime ? formatCreatedAt(booking.showTime) : "Recently"} icon={Calendar} />
-            <MetaPill dark={dark} label="Time" value={booking.slot} icon={Clock3} />
-          </div>
-
-          <div className={`flex items-center justify-between gap-3 border-t pt-3 ${dark ? "border-white/10" : "border-slate-200"}`}>
-            <div className="flex items-center gap-2 text-md">
-              {/* <span className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${subtleText}`}>
-                Total
-              </span> */}
-              <span className={`text-md font-semibold ${primaryText}`}>
-                {amountLabel}
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${statusStyles[visualStatus]}`}>
+                {statusLabel}
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 flex-wrap justify-end">
-              {canWriteReview ? (
-                <button
-                  type="button"
-                  onClick={() => setReviewModalOpen(true)}
-                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold transition ${
-                    dark
-                      ? "border-amber-300/30 bg-amber-400/15 text-amber-200 hover:bg-amber-400/20"
-                      : "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
-                  }`}
-                >
-                  <PenSquare className="h-3 w-3" />
-                  Review
-                </button>
-              ) : null}
-
-              {showReviewedState ? (
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold ${
-                    dark
-                      ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
-                      : "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  }`}
-                >
-                  <CheckCircle2 className="h-3 w-3" />
-                  Done
+            <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${subtleText}`}>
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5" />
+                {booking.showTime ? formatCreatedAt(booking.showTime) : "Recently"}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock3 className="h-3.5 w-3.5" />
+                {booking.slot}
+              </span>
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <Ticket className="h-3.5 w-3.5 shrink-0" />
+                <span className="line-clamp-1">
+                  {booking.tickets?.length ? booking.tickets.map((line) => `${line.quantity} × ${line.name}`).join(", ") : seatSummary}
                 </span>
-              ) : null}
+              </span>
+            </div>
 
-              <Link
-                href={`/profile/bookings/${type}/ticket/${booking._id}`}
-                className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition ${
-                  dark
-                    ? "bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
-                    : "bg-slate-950 text-white hover:bg-black"
-                }`}
-              >
-                <Eye className="h-3.5 w-3.5" />
-                View
-              </Link>
+            <div className={`flex items-center justify-between gap-3 border-t pt-3 ${dark ? "border-white/8" : "border-slate-100"}`}>
+              <span className={`text-base font-semibold tabular-nums ${primaryText}`}>{amountLabel}</span>
+
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                {canWriteReview ? (
+                  <button
+                    type="button"
+                    onClick={() => setReviewModalOpen(true)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                      dark ? "bg-amber-400/15 text-amber-200 hover:bg-amber-400/25" : "bg-amber-50 text-amber-700 hover:bg-amber-100"
+                    }`}
+                  >
+                    <PenSquare className="h-3 w-3" />
+                    Review
+                  </button>
+                ) : null}
+
+                {showReviewedState ? (
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${dark ? "bg-emerald-500/15 text-emerald-300" : "bg-emerald-50 text-emerald-700"}`}>
+                    <CheckCircle2 className="h-3 w-3" />
+                    Reviewed
+                  </span>
+                ) : null}
+
+                <Link
+                  href={`/profile/bookings/${type}/ticket/${booking._id}`}
+                  className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-indigo-600 px-4 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  View ticket
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -177,36 +171,4 @@ export default function BookingCard({
 
 function getVisualStatus(booking: Booking): VisualBookingStatus {
   return booking.status === BOOKING_STATUS.UPCOMING ? "upcoming" : booking.status;
-}
-
-function MetaPill({
-  dark,
-  label,
-  value,
-  icon: Icon,
-}: {
-  dark: boolean;
-  label: string;
-  value: string;
-  icon: ComponentType<{ className?: string }>;
-}) {
-  return (
-    <div
-      className={`rounded-lg px-2.5 py-2 ${
-        dark ? "bg-white/[0.02]" : "bg-slate-50/80"
-      }`}
-    >
-      <div
-        className={`inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] ${
-          dark ? "text-zinc-400" : "text-slate-500"
-        }`}
-      >
-        <Icon className="h-3 w-3" />
-        {label}
-      </div>
-      <p className={`mt-1 line-clamp-1 text-xs font-semibold ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-        {value}
-      </p>
-    </div>
-  );
 }

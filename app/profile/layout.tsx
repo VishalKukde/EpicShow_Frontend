@@ -18,13 +18,10 @@ export default function ProfileLayout({
   // light first paint from the server.
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const isChatRoute = pathname.startsWith("/profile/chat");
-  const isBookingRoute = pathname.startsWith("/profile/bookings");
 
   const mainClass = isChatRoute
     ? "flex-1 p-0 lg:p-0"
-    : isBookingRoute
-      ? "flex flex-1 min-h-0 flex-col overflow-hidden p-0 py-14 lg:p-8 lg:py-0"
-      : "flex-1 p-0 pb-24 pt-14 lg:p-8 lg:pt-0";
+    : "flex-1 p-0 pb-24 pt-14 lg:p-5 lg:pt-4";
 
   if (!mounted) {
     return <div className="min-h-screen bg-[var(--background)]" />;
@@ -32,18 +29,14 @@ export default function ProfileLayout({
 
   return (
     <div
-      className={`transition-colors bg-[var(--profile-mobile-bg)] lg:bg-[var(--profile-desktop-bg)] ${
-        isBookingRoute ? "h-screen overflow-hidden" : "min-h-screen"
-      }`}
+      className="min-h-screen transition-colors bg-[var(--profile-mobile-bg)] lg:bg-[var(--profile-desktop-bg)]"
     >
       {/* Sidebar */}
       <Sidebar />
 
       {/* Right Content Area */}
       <div
-        className={`flex flex-col lg:ml-[250px] ${
-          isBookingRoute ? "h-screen overflow-hidden" : "min-h-screen"
-        }`}
+        className="flex min-h-screen flex-col lg:ml-[250px]"
       >
         {/* Navbar */}
         <div className="hidden shrink-0 lg:block">

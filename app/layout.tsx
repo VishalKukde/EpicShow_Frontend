@@ -13,6 +13,9 @@ import NotificationBridge from "./components/NotificationBridge";
 import PlatformAnnouncement from "@/components/platform/PlatformAnnouncement";
 import SmoothScroll from "@/components/SmoothScroll";
 import SitePwaHead from "@/components/pwa/SitePwaHead";
+import RoleLaunchRedirect from "@/components/pwa/RoleLaunchRedirect";
+import OfflineTicketsSync from "@/components/pwa/OfflineTicketsSync";
+import SplashScreen from "@/components/pwa/SplashScreen";
 
 const siteUrl = "https://epicshow.vercel.app";
 
@@ -106,6 +109,12 @@ const themeInitScript = `
     html.classList.add(mode === "dark" ? "dark" : "light");
     html.style.colorScheme = mode;
   } catch {}
+  // The installed app shows its animated splash once per launch. Marking <html> here, before the first paint,
+  // means the page underneath never flashes. A normal browser tab never gets the class.
+  try {
+    const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (installed && !sessionStorage.getItem("epicshow:splashed")) document.documentElement.classList.add("pwa-splash");
+  } catch {}
 })();
 `;
 
@@ -126,8 +135,11 @@ export default function RootLayout({
       <body
         className="antialiased"
       >
+        <SplashScreen />
         <AuthProvider>
           <SitePwaHead />
+          <RoleLaunchRedirect />
+          <OfflineTicketsSync />
           <GlobalErrorToastBridge />
           <NotificationBridge />
           <PlatformAnnouncement />

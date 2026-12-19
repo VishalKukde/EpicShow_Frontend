@@ -13,7 +13,7 @@ export default function BookingRoutePage({ type }: BookingRoutePageProps) {
   }
 
   return (
-    <div className="h-[100vh] min-h-0 select-none">
+    <div className="select-none">
       <BookingSection apiEndpoint={config.api} title={config.title} type={type} />
     </div>
   );

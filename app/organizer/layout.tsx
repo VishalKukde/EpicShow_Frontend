@@ -9,7 +9,7 @@ import { OrganizerProvider, useOrganizer } from "./components/OrganizerContext";
 import { ORG_NAV } from "./components/nav";
 import { Badge, Notice } from "@/components/marketplace/ui";
 import ApplyForm from "./components/ApplyForm";
-import { InstallButton, PwaHead } from "@/components/pwa/Pwa";
+import { InstallButton } from "@/components/pwa/Pwa";
 
 const SELECT_CSS = `
 .org-shell{--org-pad:20px}@media(max-width:640px){.org-shell{--org-pad:12px}.org-shell img,.org-shell video{max-width:100%}}
@@ -110,8 +110,8 @@ function Shell({ children }: { children: React.ReactNode }) {
               <Plus className="h-3.5 w-3.5" />New listing
             </Link>
           )}
-          <Link href="/" className="hidden items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition hover:bg-slate-50 dark:hover:bg-slate-800 md:inline-flex" style={{ borderColor: "var(--admin-border)", color: "var(--admin-text)", textDecoration: "none" }}>
-            <ExternalLink className="h-3.5 w-3.5" />View site
+          <Link href="/" className="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-bold transition hover:bg-slate-50 dark:hover:bg-slate-800 sm:px-3" style={{ borderColor: "var(--admin-border)", color: "var(--admin-text)", textDecoration: "none" }}>
+            <ExternalLink className="h-3.5 w-3.5" /><span className="hidden min-[400px]:inline">Customer view</span><span className="min-[400px]:hidden">Site</span>
           </Link>
         </header>
         <main style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "var(--org-pad, 20px)" }}>
@@ -148,5 +148,5 @@ export default function OrganizerLayout({ children }: { children: React.ReactNod
       </div>
     );
   }
-  return <OrganizerProvider><PwaHead manifest="/organizer.webmanifest" /><Shell>{children}</Shell></OrganizerProvider>;
+  return <OrganizerProvider><Shell>{children}</Shell></OrganizerProvider>;
 }

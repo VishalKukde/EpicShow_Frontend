@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useCallback,useEffect,useMemo,useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
@@ -435,43 +436,26 @@ export default function WalletPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] select-none space-y-5 px-3 py-2 pb-6 sm:space-y-5 sm:px-4 lg:px-0">
-      {/* Admin-Style Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b pb-4 border-slate-200 dark:border-zinc-800">
-        <div>
-          <h1 className={`text-xl sm:text-2xl font-black tracking-tight ${mode === "dark" ? "text-zinc-50" : "text-slate-900"}`}>
-            Wallet
-          </h1>
-          <p className={`text-xs font-medium mt-0.5 ${mode === "dark" ? "text-zinc-400" : "text-slate-500"}`}>
-            Manage your wallet balance, instant top-ups, and transaction activity.
-          </p>
+    <div className="mx-auto w-full max-w-[1280px] select-none space-y-3 px-3 py-1 pb-4 sm:space-y-3 sm:px-4 lg:px-0">
+      <div className="grid grid-cols-1 items-start gap-4 lg:h-[calc(100dvh-7rem)] lg:grid-cols-12 lg:items-stretch">
+        <div className="space-y-4 lg:col-span-5 lg:overflow-y-auto lg:[scrollbar-width:none]">
+          <WalletBalanceCard walletBalance={walletBalance} onOpenModal={openModal} mode={mode} />
+          <RewardsBoosterCard mode={mode} onCheckOffers={() => setRewardsModalOpen(true)} />
+          <WalletUsageHint />
+        </div>
+
+        <div className="lg:col-span-7 lg:h-full lg:min-h-0">
+          <WalletActivity
+            mode={mode}
+            transactions={transactions}
+            loading={transactionsLoading}
+            loadingMore={transactionsLoadingMore}
+            hasMore={transactionsHasMore}
+            onLoadMore={handleLoadMoreTransactions}
+            onRefresh={handleRefreshTransactions}
+          />
         </div>
       </div>
-
-      <section>
-        <WalletBalanceCard walletBalance={walletBalance} onOpenModal={openModal} mode={mode} />
-      </section>
-
-      <section>
-        <RewardsBoosterCard
-          mode={mode}
-          onCheckOffers={() => setRewardsModalOpen(true)}
-        />
-      </section>
-
-      <section>
-        <WalletActivity
-          mode={mode}
-          transactions={transactions}
-          loading={transactionsLoading}
-          loadingMore={transactionsLoadingMore}
-          hasMore={transactionsHasMore}
-          onLoadMore={handleLoadMoreTransactions}
-          onRefresh={handleRefreshTransactions}
-        />
-      </section>
-
-      <WalletUsageHint />
 
       {success && (
         <section className="rounded-2xl border border-emerald-300 bg-emerald-100/80 p-4 text-sm text-emerald-800 dark:border-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">

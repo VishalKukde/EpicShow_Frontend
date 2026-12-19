@@ -14,8 +14,6 @@ Loader2,
 CheckCircle2,
 AlertTriangle,
 UploadCloud,
-Calendar,
-MapPin,
 X,
 Save,
 FileCode,
@@ -478,107 +476,71 @@ export default function AdminAddGamingPanel() {
                         }
 
                         return (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
+                            <div style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }} className="overflow-x-auto shadow-sm">
+  <table className="w-full min-w-[760px] text-left text-xs" style={{ color: "var(--admin-text)", borderCollapse: "collapse" }}>
+    <thead>
+      <tr style={{ color: "var(--admin-text-secondary)" }}>
+        <th className="px-3 py-2 font-bold">Event</th>
+        <th className="px-3 py-2 font-bold">When</th>
+        <th className="px-3 py-2 font-bold">Venue</th>
+        <th className="px-3 py-2 font-bold">Pass price</th>
+        <th className="px-3 py-2 font-bold">Status</th>
+        <th className="px-3 py-2"><span className="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
                                 {displayGamingEvents.map((item) => {
-                                    const isDeleting = deletingId === item._id;
                                     const isExpired = isEventExpired(item.startDateTime);
                                     const formattedDate = item.startDateTime
-                                        ? new Date(item.startDateTime).toLocaleDateString("en-IN", {
-                                            day: "numeric",
-                                            month: "short",
-                                            year: "numeric",
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                        })
+                                        ? new Date(item.startDateTime).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
                                         : "TBA";
-
                                     return (
-                                        <div
-                                            key={item._id}
-                                            style={{
-                                                background: "var(--admin-surface)",
-                                                border: "1px solid var(--admin-border)",
-                                                borderRadius: 14,
-                                            }}
-                                            className={`p-3.5 shadow-sm flex flex-col justify-between space-y-2.5 transition ${isExpired ? "hover:border-amber-500/40 border-amber-500/20" : "hover:border-indigo-500/40"
-                                                }`}
-                                        >
-                                            <div className="space-y-3">
-                                                {/* Badge & Expired Status Chip */}
-                                                <div className="flex items-center justify-between gap-2 flex-wrap">
-                                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                                        <span className="rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 text-[10px] font-black text-indigo-400 uppercase">
-                                                            {item.showType || "Gaming"}
-                                                        </span>
-                                                        {isExpired ? (
-                                                            <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-black text-amber-400 uppercase tracking-wide flex items-center gap-1">
-                                                                <Clock size={10} /> Expired
-                                                            </span>
-                                                        ) : (
-                                                            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-black text-emerald-400 uppercase tracking-wide flex items-center gap-1">
-                                                                <Sparkles size={10} /> Upcoming
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <span className="text-[11px] font-mono text-slate-400 font-bold truncate max-w-35">
-                                                        {item.organizer}
-                                                    </span>
-                                                </div>
-
-                                                {/* Title */}
-                                                <h3 style={{ color: "var(--admin-text)" }} className="text-base font-black leading-tight m-0">
-                                                    {item.title}
-                                                </h3>
-
-                                                <p
-                                                    style={{ color: "var(--admin-text-secondary)" }}
-                                                    className="text-xs font-semibold leading-relaxed m-0 line-clamp-2"
-                                                >
-                                                    {item.description}
+                                        <tr key={item._id} style={{ borderTop: "1px solid var(--admin-border)" }}>
+                                            <td className="px-3 py-2">
+                                                <p className="m-0 max-w-[260px] truncate text-[13px] font-extrabold">{item.title}</p>
+                                                <p className="m-0 max-w-[260px] truncate" style={{ color: "var(--admin-text-secondary)" }}>
+                                                    {item.showType || "Gaming"}{item.organizer ? ` • ${item.organizer}` : ""}
                                                 </p>
-
-                                                <div className="space-y-1.5 text-xs text-slate-400 font-medium">
-                                                    <p className="flex items-center gap-1.5 m-0">
-                                                        <Calendar size={14} className={isExpired ? "text-amber-400" : "text-indigo-400"} />
-                                                        <span>{formattedDate}</span>
-                                                    </p>
-                                                    <p className="flex items-center gap-1.5 m-0">
-                                                        <MapPin size={14} className="text-indigo-400" />
-                                                        <span>{item.venue}, {item.city}</span>
-                                                    </p>
+                                            </td>
+                                            <td className="whitespace-nowrap px-3 py-2">{formattedDate}</td>
+                                            <td className="px-3 py-2" style={{ color: "var(--admin-text-secondary)" }}>
+                                                <span className="block max-w-[200px] truncate">{item.venue}, {item.city}</span>
+                                            </td>
+                                            <td className="whitespace-nowrap px-3 py-2 font-extrabold">₹{item.price}</td>
+                                            <td className="px-3 py-2">
+                                                <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-bold">
+                                                    <span className={`h-2 w-2 rounded-full ${isExpired ? "bg-amber-500" : "bg-emerald-500"}`} />
+                                                    {isExpired ? "Expired" : "Upcoming"}
+                                                </span>
+                                            </td>
+                                            <td className="px-3 py-2">
+                                                <div className="flex justify-end gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleCloneGaming(item)}
+                                                        title={isExpired ? "Re-create a new upcoming event from this one" : "Copy event into the form builder"}
+                                                        aria-label={`Copy ${item.title}`}
+                                                        className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-50 border-indigo-500/30 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-600 hover:text-white"
+                                                    >
+                                                        <Copy size={14} />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDeleteTarget({ id: item._id, name: item.title })}
+                                                        title="Delete from database"
+                                                        aria-label={`Delete ${item.title}`}
+                                                        className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-50 border-rose-500/30 bg-rose-500/10 text-rose-500 hover:bg-rose-600 hover:text-white"
+                                                    >
+                                                        <Trash2 size={14} />
+                                                    </button>
                                                 </div>
-
-                                                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono">
-                                                    <span style={{ color: "var(--admin-text-secondary)" }}>Ticket Pass:</span>
-                                                    <span className="font-bold text-indigo-500 dark:text-indigo-400">₹{item.price}</span>
-                                                </div>
-                                            </div>
-
-                                            {/* Action Buttons */}
-                                            <div className="flex items-center gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleCloneGaming(item)}
-                                                    className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition cursor-pointer border active:scale-95 shadow-xs ${isExpired
-                                                        ? "border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 dark:text-amber-300"
-                                                        : "border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 dark:text-indigo-300"
-                                                        }`}
-                                                    title={isExpired ? "Re-create new upcoming event from this expired event" : "Clone event details into Form Builder"}
-                                                >
-                                                    <Copy size={14} /> {isExpired ? "Reuse & Re-create" : "Copy Event"}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setDeleteTarget({ id: item._id, name: item.title })}
-                                                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition cursor-pointer shadow-md bg-rose-600 hover:bg-rose-700 text-white active:scale-95"
-                                                >
-                                                    <Trash2 size={14} /> Delete DB
-                                                </button>
-                                            </div>
-                                        </div>
+                                            </td>
+                                        </tr>
                                     );
                                 })}
-                            </div>
+    </tbody>
+  </table>
+</div>
                         );
                     })()}
                 </div>

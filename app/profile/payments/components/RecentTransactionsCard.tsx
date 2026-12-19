@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Receipt } from "lucide-react";
 import type { PaymentTransaction } from "../types";
 import { useThemeStore } from "@/store/themeStore";
 
@@ -13,114 +13,91 @@ export default function RecentTransactionsCard({
   onViewAll,
   loading,
 }: RecentTransactionsCardProps) {
+  const dark = useThemeStore((s) => s.mode === "dark");
+  const strong = dark ? "text-zinc-50" : "text-slate-900";
+  const muted = dark ? "text-zinc-400" : "text-slate-500";
+  const bone = dark ? "bg-white/8" : "bg-slate-200";
 
-  const mode = useThemeStore((state) => state.mode)
-  const dark = mode === "dark";
+  const statusClass = (status: PaymentTransaction["status"]) =>
+    status === "Success"
+      ? dark ? "bg-emerald-500/15 text-emerald-300" : "bg-emerald-50 text-emerald-700"
+      : status === "Refunded"
+        ? dark ? "bg-amber-500/15 text-amber-300" : "bg-amber-50 text-amber-700"
+        : dark ? "bg-rose-500/15 text-rose-300" : "bg-rose-50 text-rose-700";
 
   return (
     <div
-      className={`rounded-2xl border p-5 shadow-sm xl:col-span-2 ${dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"
-        } dark:bg-[#18181b] dark:border-zinc-800`}
+      className={`rounded-3xl border p-5 xl:col-span-2 ${
+        dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"
+      }`}
     >
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between gap-3">
         <div>
-          <h2 className={`text-lg font-bold ${dark ? "text-white" : "text-gray-900"} dark:text-white`}>
-            Recent Transactions
-          </h2>
-          <p className={`text-sm ${dark ? "text-zinc-400" : "text-gray-500"} dark:text-zinc-400`}>
-            Your latest payment activity
-          </p>
+          <h2 className={`text-base font-semibold tracking-tight ${strong}`}>Recent Transactions</h2>
+          <p className={`text-xs ${muted}`}>Your latest payment activity</p>
         </div>
         <button
           onClick={onViewAll}
-          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-indigo-600 dark:text-indigo-400 ${dark ? "hover:bg-zinc-800" : "hover:bg-indigo-50"
-            }`}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+            dark ? "bg-white/8 text-zinc-100 hover:bg-white/12" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+          }`}
         >
           View all
-          <ArrowUpRight className="h-4 w-4" />
+          <ArrowUpRight className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className={`divide-y ${dark ? "divide-white/8" : "divide-slate-100"}`}>
         {loading &&
           Array.from({ length: 4 }).map((_, idx) => (
-            <article
-              key={`payment-skeleton-${idx}`}
-              className={`animate-pulse rounded-xl border p-4 ${dark ? "border-zinc-800 bg-zinc-800/60" : "border-gray-200 bg-gray-50/70"
-                } dark:bg-zinc-800/60 dark:border-zinc-800`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-2">
-                  <div className="h-3 w-44 rounded bg-gray-200 dark:bg-zinc-700" />
-                  <div className="h-2.5 w-28 rounded bg-gray-200 dark:bg-zinc-700" />
-                </div>
-                <div className="h-4 w-16 rounded bg-gray-200 dark:bg-zinc-700" />
+            <div key={`payment-skeleton-${idx}`} className="flex animate-pulse items-center gap-3 py-3">
+              <div className={`h-10 w-10 shrink-0 rounded-xl ${bone}`} />
+              <div className="flex-1 space-y-2">
+                <div className={`h-3 w-40 max-w-full rounded ${bone}`} />
+                <div className={`h-2.5 w-28 rounded ${bone}`} />
               </div>
-              <div className="mt-3 flex gap-2">
-                <div className="h-5 w-14 rounded-full bg-gray-200 dark:bg-zinc-700" />
-                <div className="h-5 w-20 rounded-full bg-gray-200 dark:bg-zinc-700" />
-              </div>
-            </article>
+              <div className={`h-4 w-14 rounded ${bone}`} />
+            </div>
           ))}
 
         {!loading && payments.length === 0 && (
-          <div
-            className={`rounded-xl border border-dashed p-4 text-sm ${dark
-              ? "border-zinc-800 bg-zinc-900/40 text-zinc-400"
-              : "border-gray-300 bg-gray-50 text-gray-500"
-              } dark:bg-zinc-900/40 dark:border-zinc-800 dark:text-zinc-400`}
-          >
-            No payment transactions yet.
+          <div className="flex flex-col items-center gap-2 py-10 text-center">
+            <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${dark ? "bg-white/8 text-zinc-400" : "bg-slate-100 text-slate-500"}`}>
+              <Receipt className="h-5 w-5" />
+            </span>
+            <p className={`text-sm ${muted}`}>No payment transactions yet.</p>
           </div>
         )}
+
         {!loading &&
           payments.map((payment) => (
-            <article
-              key={payment.id}
-              className={`rounded-xl border p-4 ${dark
-                ? "border-zinc-800 bg-zinc-900/60"
-                : "border-gray-200 bg-gray-50/70"
-                } dark:bg-zinc-900/60 dark:border-zinc-800`}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className={`font-semibold ${dark ? "text-white" : "text-gray-900"} dark:text-white`}>
-                    {payment.title}
-                  </p>
-                  {payment.details && (
-                    <p className={`mt-1 text-xs ${dark ? "text-zinc-400" : "text-gray-500"} dark:text-zinc-400`}>
-                      {payment.details}
-                    </p>
-                  )}
-                  <p className={`${payment.details ? "mt-0.5" : "mt-1"} text-xs ${dark ? "text-zinc-400" : "text-gray-500"} dark:text-zinc-400`}>
-                    {payment.id} • {payment.date}
-                  </p>
-                </div>
-                <p className={`text-base font-bold ${dark ? "text-white" : "text-gray-900"} dark:text-white`}>
-                  ₹{payment.amount}
+            <article key={payment.id} className="flex items-center gap-3 py-3">
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                  dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-100 text-indigo-600"
+                }`}
+              >
+                <Receipt className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className={`truncate text-sm font-semibold ${strong}`}>{payment.title}</p>
+                {payment.details && <p className={`truncate text-xs ${muted}`}>{payment.details}</p>}
+                <p className={`truncate text-[11px] ${muted}`}>
+                  {payment.id} • {payment.date}
                 </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${dark ? "bg-white/8 text-zinc-300" : "bg-slate-100 text-slate-600"}`}>
+                    {payment.showType}
+                  </span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${dark ? "bg-white/8 text-zinc-300" : "bg-slate-100 text-slate-600"}`}>
+                    {payment.method}
+                  </span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusClass(payment.status)}`}>
+                    {payment.status}
+                  </span>
+                </div>
               </div>
-
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-2.5 py-1 text-xs uppercase ${dark ? "text-zinc-300 border border-zinc-700/60 bg-zinc-800/60" : "text-gray-600 ring-1 ring-gray-200"
-                  }`}>
-                  {payment.showType}
-                </span>
-                <span className={`rounded-full px-2.5 py-1 text-xs uppercase ${dark ? "text-zinc-300 border border-zinc-700/60 bg-zinc-800/60" : "text-gray-600 ring-1 ring-gray-200"
-                  }`}>
-                  {payment.method}
-                </span>
-                <span
-                  className={`rounded-full border px-2.5 py-1 text-xs font-medium ${payment.status === "Success"
-                    ? dark ? "border-emerald-800/40 bg-emerald-950/60 text-emerald-300" : "border-emerald-500 text-emerald-900 bg-emerald-200"
-                    : payment.status === "Refunded"
-                      ? dark ? "border-amber-800/40 bg-amber-950/60 text-amber-300" : "border-amber-300 bg-amber-300 text-amber-800"
-                      : dark ? "border-rose-800/40 bg-rose-950/60 text-rose-300" : "border-red-300 bg-red-100 text-red-800"
-                    }`}
-                >
-                  {payment.status}
-                </span>
-              </div>
+              <p className={`shrink-0 text-sm font-semibold ${strong}`}>₹{payment.amount}</p>
             </article>
           ))}
       </div>

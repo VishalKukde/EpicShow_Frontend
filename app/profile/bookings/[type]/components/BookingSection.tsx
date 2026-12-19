@@ -1,6 +1,10 @@
 "use client";
 
+import ProfilePageHeader from "../../../components/ProfilePageHeader";
+
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { CalendarDays, Film, Gamepad2, Ticket, Trophy } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import BookingList from "./BookingList";
 import { apiFetch } from "@/lib/api";
@@ -89,6 +93,13 @@ export default function BookingSection({
     void fetchBookings(page + 1, true);
   };
 
+  const tabs = [
+    { key: "movies", label: "Movies", Icon: Film },
+    { key: "sports", label: "Sports", Icon: Trophy },
+    { key: "gaming", label: "Gaming", Icon: Gamepad2 },
+    { key: "events", label: "Events", Icon: CalendarDays },
+  ];
+
   return (
     <AnimatePresence initial={false}>
       <motion.div
@@ -96,41 +107,55 @@ export default function BookingSection({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -12 }}
         transition={{ duration: 0.35 }}
-        className="flex h-full flex-col pt-5 lg:pt-0"
+        className="flex flex-col gap-3 pt-5 lg:pt-0"
       >
-        {/* <div
-          className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.8rem] border shadow-sm ${
-            dark
-              ? "border-zinc-700 bg-zinc-900"
-              : "border-gray-200 bg-white"
-          }`}
-        > */}
-          <div className={`shrink-0 flex flex-col gap-3 border-b px-4 py-4 sm:px-4 ${dark ? "border-zinc-700" : "border-gray-200"}`}>
-            <div className="flex gap-3 flex-row items-end justify-between">
-                <h2 className={`mt-1 text-xl font-semibold tracking-tight ${dark ? "text-zinc-100" : "text-gray-900"}`}>
-                  {title}
-                </h2>
-              <span
-                className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-medium ${
-                  dark
-                    ? "bg-zinc-800 text-zinc-300"
-                    : "bg-gray-100 text-gray-700"
+        <ProfilePageHeader
+          icon={Ticket}
+          title={title}
+          subtitle="Your tickets, receipts and past shows."
+          actions={
+            <span
+              className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
+                dark ? "bg-white/8 text-zinc-200" : "bg-slate-100 text-slate-700"
+              }`}
+            >
+              {loading ? "Loading…" : loadingMore ? "Loading more…" : `${bookings.length} ${bookings.length === 1 ? "booking" : "bookings"}`}
+            </span>
+          }
+        />
+
+        <nav
+          aria-label="Booking categories"
+          className={`inline-flex max-w-full overflow-x-auto rounded-2xl border p-1 ${dark ? "border-white/10 bg-black/30" : "border-slate-200 bg-slate-100/80"}`}
+        >
+          {tabs.map(({ key, label, Icon }) => {
+            const active = key === type;
+            return (
+              <Link
+                key={key}
+                href={`/profile/bookings/${key}`}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? "bg-indigo-600 text-white shadow-md"
+                    : dark ? "text-zinc-400 hover:text-zinc-100" : "text-slate-500 hover:text-slate-900"
                 }`}
               >
-                {loadingMore ? "Loading bookings" : `${bookings.length} bookings`}
-              </span>
-            </div>
-          </div>
+                <Icon className="h-3.5 w-3.5" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
 
-          <BookingList
-            type={type}
-            loading={loading}
-            loadingMore={loadingMore}
-            hasMore={hasMore}
-            onLoadMore={handleLoadMore}
-            filteredBookings={bookings}
-          />
-        {/* </div> */}
+        <BookingList
+          type={type}
+          loading={loading}
+          loadingMore={loadingMore}
+          hasMore={hasMore}
+          onLoadMore={handleLoadMore}
+          filteredBookings={bookings}
+        />
       </motion.div>
     </AnimatePresence>
   );

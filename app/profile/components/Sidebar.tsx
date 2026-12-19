@@ -5,15 +5,10 @@ import Image from "next/image";
 import {
 User,
 Ticket,
-CalendarDays,
 CreditCard,
 Settings,
 Shield,
 LogOut,
-Film,
-Trophy,
-Gamepad2,
-ChevronDown,
 Wallet,
 HelpCircle,
 MessageCircle,
@@ -31,8 +26,7 @@ Share2
 } from "lucide-react";
 
 import { motion, MotionConfig } from "framer-motion";
-import SidebarItem, { ActivePill } from "./SidebarItem";
-import Link from "next/link";
+import SidebarItem from "./SidebarItem";
 import { usePathname,useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useNotificationStore } from "@/store/notificationStore";
@@ -42,7 +36,6 @@ export default function Sidebar() {
   const pathname = usePathname();
   const { user, logout, loading } = useAuth();
   const unreadCount = useNotificationStore((s) => s.unreadCount);
-  const [openBookings, setOpenBookings] = useState(true);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [showSupportChatNewMessage, setShowSupportChatNewMessage] = useState(false);
@@ -69,9 +62,6 @@ export default function Sidebar() {
       window.removeEventListener("storage", onRead);
     };
   }, [pathname]);
-
-  // 🔥 Improved active check
-  const isActive = (path: string) => pathname.startsWith(path);
 
   const handleConfirmLogout = async () => {
     try {
@@ -184,63 +174,9 @@ export default function Sidebar() {
               Bookings
             </p>
 
-            <button
-              onClick={() => setOpenBookings(!openBookings)}
-              aria-expanded={openBookings}
-              className="flex items-center justify-between w-full px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100 dark:text-zinc-300 dark:hover:bg-zinc-800/60 transition cursor-pointer"
-            >
-              <div className="flex items-center gap-2 font-semibold">
-                <Ticket className="w-4 h-4" />
-                My Bookings
-              </div>
-
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-300 ${openBookings ? "rotate-180" : ""
-                  }`}
-              />
-            </button>
-
-            <motion.div
-              initial={false}
-              animate={openBookings ? "open" : "closed"}
-              variants={{
-                // Clipped only while moving, so the highlight can slide in from outside.
-                open: { height: "auto", opacity: 1, visibility: "visible", transitionEnd: { overflow: "visible" } },
-                closed: { height: 0, opacity: 0, overflow: "hidden", transitionEnd: { visibility: "hidden" } },
-              }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="mt-2 mb-1 ml-6 space-y-1 border-l border-gray-200 dark:border-zinc-800 pl-3">
-
-                <SubLink
-                  href="/profile/bookings/movies"
-                  icon={Film}
-                  label="Movies"
-                  active={isActive("/profile/bookings/movies")}
-                />
-
-                <SubLink
-                  href="/profile/bookings/sports"
-                  icon={Trophy}
-                  label="Sports"
-                  active={isActive("/profile/bookings/sports")}
-                />
-
-                <SubLink
-                  href="/profile/bookings/gaming"
-                  icon={Gamepad2}
-                  label="Gaming"
-                  active={isActive("/profile/bookings/gaming")}
-                />
-
-                <SubLink
-                  href="/profile/bookings/events"
-                  icon={CalendarDays}
-                  label="Events"
-                  active={isActive("/profile/bookings/events")}
-                />
-              </div>
-            </motion.div>
+            <SidebarItem href="/profile/bookings/movies" match="/profile/bookings" icon={Ticket}>
+              My Bookings
+            </SidebarItem>
 
             <SidebarItem href="/profile/refunds" icon={RotateCcw}>
               Refunds History
@@ -413,28 +349,3 @@ export default function Sidebar() {
 }
 
 /* 🔹 SUB LINK COMPONENT */
-function SubLink({
-  href,
-  icon: Icon,
-  label,
-  active,
-}: {
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  active: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={`relative flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition-colors duration-200 ${active
-        ? "text-white font-bold dark:text-white"
-        : "text-slate-600 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200"
-        }`}
-    >
-      {active && <ActivePill />}
-      <Icon className="relative w-3.5 h-3.5" />
-      <span className="relative">{label}</span>
-    </Link>
-  );
-}

@@ -142,8 +142,8 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
     }
 
     const inputClass = `w-full rounded-xl border px-3 py-2.5 text-sm font-semibold outline-none transition focus:border-indigo-500 ${dark
-        ? "border-zinc-700 bg-zinc-900 text-white placeholder:text-zinc-500"
-        : "border-gray-200 bg-white text-slate-900 placeholder:text-slate-400"
+        ? "border-white/10 bg-zinc-900/60 text-zinc-50 placeholder:text-zinc-500"
+        : "border-slate-200 bg-white text-slate-900 placeholder:text-slate-400"
         }`;
 
     const codeClass = `${inputClass} text-center font-mono text-lg tracking-[0.4em]`;
@@ -151,24 +151,31 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
     return (
         <>
             <div
-                className={`rounded-2xl border p-5 shadow-sm ${dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"
-                    } dark:bg-[#18181b] dark:border-zinc-800`}
+                className={`flex h-full flex-wrap items-center gap-3 rounded-3xl border p-5 ${dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"}`}
             >
-                <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                            <h2 className={`text-lg font-bold ${dark ? "text-white" : "text-gray-900"} dark:text-white`}>
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${enabled
+                            ? dark ? "bg-emerald-500/15 text-emerald-300" : "bg-emerald-50 text-emerald-700"
+                            : dark ? "bg-white/8 text-zinc-400" : "bg-slate-100 text-slate-500"
+                            }`}
+                    >
+                        <ShieldCheck className="h-4.5 w-4.5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h2 className={`text-base font-semibold tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"}`}>
                                 Two-Factor Authentication
                             </h2>
-                            <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-500">
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-50 text-indigo-700"}`}>
                                 Admin
                             </span>
                         </div>
-                        <p className={`text-sm ${dark ? "text-zinc-400" : "text-gray-500"} dark:text-zinc-400`}>
+                        <p className={`text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
                             Require an authenticator code when signing in to the admin console.
                         </p>
                         <p
-                            className={`mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold ${enabled ? "text-emerald-500" : dark ? "text-zinc-500" : "text-slate-400"
+                            className={`mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold ${enabled ? (dark ? "text-emerald-300" : "text-emerald-700") : dark ? "text-zinc-500" : "text-slate-400"
                                 }`}
                         >
                             {loading ? (
@@ -189,10 +196,6 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                             )}
                         </p>
                     </div>
-
-                    <ShieldCheck
-                        className={`h-9 w-9 shrink-0 ${enabled ? "text-emerald-500" : dark ? "text-zinc-600" : "text-slate-300"}`}
-                    />
                 </div>
 
                 <button
@@ -204,11 +207,11 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                         setCode("");
                         setStep(enabled ? "disable" : "password");
                     }}
-                    className={`mt-4 w-full cursor-pointer rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 ${enabled
+                    className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition disabled:opacity-50 ${enabled
                         ? dark
-                            ? "border border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
-                            : "border border-gray-200 bg-gray-50 text-slate-700 hover:bg-gray-100"
-                        : "border border-emerald-700 bg-emerald-600 text-white hover:bg-emerald-700"
+                            ? "bg-white/8 text-zinc-100 hover:bg-white/12"
+                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        : "bg-indigo-600 text-white hover:bg-indigo-700"
                         }`}
                 >
                     {enabled ? "Disable 2FA" : "Enable 2FA"}
@@ -217,7 +220,7 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
 
             {step !== "idle" && (
                 <div
-                    className="fixed inset-0 z-[90] grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm"
+                    className={`fixed inset-0 z-[90] grid place-items-center p-4 backdrop-blur-sm ${dark ? "bg-black/70" : "bg-slate-900/40"}`}
                     onClick={() => !busy && close()}
                 >
                     <div
@@ -225,11 +228,11 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                         aria-modal="true"
                         aria-label="Two-factor authentication"
                         onClick={(e) => e.stopPropagation()}
-                        className={`w-full max-w-sm rounded-2xl border p-5 shadow-2xl ${dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"
+                        className={`w-full max-w-sm rounded-3xl border p-5 shadow-2xl ${dark ? "border-white/10 bg-zinc-950" : "border-slate-200 bg-white"
                             }`}
                     >
                         <div className="flex items-start justify-between gap-3">
-                            <h3 className={`m-0 text-sm font-black ${dark ? "text-white" : "text-slate-900"}`}>
+                            <h3 className={`m-0 text-sm font-semibold ${dark ? "text-zinc-50" : "text-slate-900"}`}>
                                 {step === "password" && "Confirm your password"}
                                 {step === "scan" && "Scan with Microsoft Authenticator"}
                                 {step === "done" && "Two-factor is on"}
@@ -265,7 +268,7 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                                     type="button"
                                     onClick={beginSetup}
                                     disabled={busy}
-                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-black text-white hover:bg-emerald-700 disabled:opacity-60"
+                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                                 >
                                     {busy ? <Loader2 size={13} className="animate-spin" /> : <QrCode size={13} />}
                                     Continue
@@ -309,7 +312,7 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                                     type="button"
                                     onClick={confirmSetup}
                                     disabled={busy}
-                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-black text-white hover:bg-emerald-700 disabled:opacity-60"
+                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                                 >
                                     {busy && <Loader2 size={13} className="animate-spin" />}
                                     Turn on 2FA
@@ -320,7 +323,7 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                         {/* Done */}
                         {step === "done" && (
                             <div className="mt-4 text-center">
-                                <ShieldCheck size={34} className="mx-auto text-emerald-500" />
+                                <ShieldCheck size={34} className="mx-auto text-emerald-400" />
                                 <p className={`m-0 mt-3 text-sm font-bold ${dark ? "text-white" : "text-slate-900"}`}>
                                     Admin sign-in now needs a code
                                 </p>
@@ -330,7 +333,7 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                                 <button
                                     type="button"
                                     onClick={close}
-                                    className="mt-5 w-full cursor-pointer rounded-xl bg-emerald-600 py-2.5 text-xs font-black text-white hover:bg-emerald-700"
+                                    className="mt-5 w-full cursor-pointer rounded-full bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700"
                                 >
                                     Done
                                 </button>
@@ -366,7 +369,7 @@ export default function TwoFactorCard({ dark }: { dark: boolean }) {
                                     type="button"
                                     onClick={confirmDisable}
                                     disabled={busy}
-                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-black text-white hover:bg-rose-700 disabled:opacity-60"
+                                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-rose-600 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
                                 >
                                     {busy && <Loader2 size={13} className="animate-spin" />}
                                     Disable 2FA

@@ -6,20 +6,28 @@ type SecurityTipsGridProps = {
 };
 
 export default function SecurityTipsGrid({ tips }: SecurityTipsGridProps) {
-  const mode = useThemeStore((state) => state.mode);
-  const dark = mode === "dark";
+  const dark = useThemeStore((s) => s.mode === "dark");
 
   return (
-    <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {tips.map((tip) => (
         <article
           key={tip.title}
-          className={`rounded-2xl border p-4 shadow-sm ${dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"
-            } dark:bg-[#18181b] dark:border-zinc-800`}
+          className={`flex items-start gap-3 rounded-2xl border p-4 ${
+            dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"
+          }`}
         >
-          <tip.icon className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-          <p className={`mt-2 font-bold ${dark ? "text-white" : "text-gray-900"} dark:text-white`}>{tip.title}</p>
-          <p className={`mt-1 text-xs ${dark ? "text-zinc-400" : "text-gray-500"} dark:text-zinc-400`}>{tip.note}</p>
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+              dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-100 text-indigo-600"
+            }`}
+          >
+            <tip.icon className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className={`text-sm font-semibold ${dark ? "text-zinc-50" : "text-slate-900"}`}>{tip.title}</p>
+            <p className={`mt-0.5 text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>{tip.note}</p>
+          </div>
         </article>
       ))}
     </section>

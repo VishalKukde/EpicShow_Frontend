@@ -1,7 +1,8 @@
 /* EpicShow service worker: makes the whole site installable (customer site, admin panel, organizer
-   workspace and door scanner) and gives it a friendly offline screen. It never caches API responses or
-   signed-in data, and it never touches requests to other origins (the API lives on another origin). */
-const VERSION = "epicshow-pwa-v2";
+   workspace and door scanner), gives it an offline screen that also lists the customer's saved tickets
+   (kept in IndexedDB by the app, never here), and shows phone push notifications. It never caches API
+   responses or signed-in data, and it never touches requests to other origins (the API lives on another origin). */
+const VERSION = "epicshow-pwa-v3";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
 const IMAGE_CACHE = VERSION + "-images";
@@ -75,4 +76,46 @@ self.addEventListener("fetch", (event) => {
       )
     );
   }
+});
+
+// ---- Phone push notifications ----
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: "EpicShow", body: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "EpicShow";
+  event.waitUntil(
+    self.registration
+      .showNotification(title, {
+        body: data.body || "",
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        tag: data.tag || "epicshow",
+        renotify: true,
+        data: { url: data.url || "/profile/notifications" },
+      })
+      .then(() => (self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(() => undefined) : undefined))
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || "/", self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      if (self.navigator && self.navigator.clearAppBadge) self.navigator.clearAppBadge().catch(() => undefined);
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of clients) {
+        if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+          await client.focus();
+          if ("navigate" in client) return client.navigate(target).catch(() => undefined);
+          return undefined;
+        }
+      }
+      return self.clients.openWindow(target);
+    })()
+  );
 });

@@ -28,7 +28,7 @@ export default function ProPlanCard({
 }: ProPlanCardProps) {
   return (
     <MidnightPanel>
-      <div className="grid gap-10 p-6 sm:p-9 xl:grid-cols-[1.1fr_1fr] xl:items-center xl:gap-14 xl:p-12">
+      <div className="grid gap-8 p-5 sm:p-7 xl:grid-cols-[1.1fr_1fr] xl:items-center xl:gap-12 xl:p-8">
         <div>
           <h1 className="m-0 max-w-md text-[2.1rem] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[2.75rem]">
             Every booking, the{" "}

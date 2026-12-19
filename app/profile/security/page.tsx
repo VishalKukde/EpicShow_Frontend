@@ -1,5 +1,8 @@
 "use client";
 
+import { ShieldCheck } from "lucide-react";
+import ProfilePageHeader from "../components/ProfilePageHeader";
+
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
@@ -58,19 +61,8 @@ export default function SecurityPage() {
   useEscapeKey(showLoginAgainPrompt, () => setShowLoginAgainPrompt(false));
 
   return (
-    <div className="space-y-5 px-3 py-2 pb-6 select-none sm:px-4 lg:px-0">
-      {/* Admin-Style Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b pb-4 border-slate-200 dark:border-zinc-800">
-        <div>
-          <h1 className={`text-xl sm:text-2xl font-black tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"} dark:text-white`}>
-            Security Settings
-          </h1>
-          <p className={`text-xs font-medium mt-0.5 ${dark ? "text-zinc-400" : "text-slate-500"} dark:text-zinc-400`}>
-            Manage passwords, active devices, and security tips.
-          </p>
-        </div>
-      </div>
-
+    <div className="space-y-3 px-3 py-1 pb-4 select-none sm:px-4 lg:px-0">
+      <ProfilePageHeader icon={ShieldCheck} title="Security Settings" subtitle="Manage passwords, active devices, and security tips." />
       <section className={`grid grid-cols-1 gap-4 ${isAdmin ? "lg:grid-cols-2" : ""}`}>
         <PasswordCard onChangePassword={() => setChangePasswordOpen(true)} />
         {/* Admin-only: the second factor guards the console, so it is not
@@ -95,22 +87,24 @@ export default function SecurityPage() {
       />
 
       {showLoginAgainPrompt && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/45 px-4">
-          <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-5 shadow-xl">
-            <h3 className="text-lg font-semibold text-gray-900">
+        <div className={`fixed inset-0 z-[90] flex items-center justify-center px-4 backdrop-blur-sm ${dark ? "bg-black/70" : "bg-slate-900/40"}`}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Password updated"
+            className={`w-full max-w-md rounded-3xl border p-6 shadow-2xl ${dark ? "border-white/10 bg-zinc-950" : "border-slate-200 bg-white"}`}
+          >
+            <h3 className={`text-lg font-semibold tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"}`}>
               Password updated successfully
             </h3>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className={`mt-1.5 text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
               For security, please login again to continue.
             </p>
-            <div className="mt-4 flex items-center justify-end gap-2">
+            <div className="mt-5 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowLoginAgainPrompt(false)}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Password updated"
-                className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold ${dark ? "bg-white/8 text-zinc-100 hover:bg-white/12" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
               >
                 Later
               </button>
@@ -120,7 +114,7 @@ export default function SecurityPage() {
                   setShowLoginAgainPrompt(false);
                   window.location.href = "/login";
                 }}
-                className="cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+                className="cursor-pointer rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 Login again
               </button>

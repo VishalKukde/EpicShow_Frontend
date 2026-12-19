@@ -11,6 +11,7 @@ import {
   Copy,
   Key,
   LogOut,
+  ExternalLink,
   Menu,
   Mail,
   Moon,
@@ -23,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { apiFetch } from "@/lib/api";
@@ -179,6 +181,15 @@ export default function AdminTopbar({ activeArea, activeLabel, onMenu }: AdminTo
             <LiveClock />
           </div>
         </div>
+        {/* Customer view */}
+        <Link
+          href="/"
+          title="Open the customer site"
+          style={{ height: 36, borderRadius: 12, border: "1px solid var(--admin-border)", background: "var(--admin-surface)", padding: "0 10px", display: "inline-flex", alignItems: "center", gap: 6, color: "var(--admin-text)", fontSize: 12, fontWeight: 800, textDecoration: "none", whiteSpace: "nowrap" }}
+        >
+          <ExternalLink size={14} />
+          <span className="hidden min-[400px]:inline">Customer view</span>
+        </Link>
         {/* Theme Toggle Button */}
         <button
           type="button"

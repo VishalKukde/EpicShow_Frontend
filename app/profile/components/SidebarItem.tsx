@@ -22,11 +22,13 @@ type SidebarItemProps = {
   href: string;
   icon: ComponentType<{ className?: string }>;
   children: ReactNode;
+  /** Highlight for any path under this prefix, not just the exact href. */
+  match?: string;
 };
 
-export default function SidebarItem({ href, icon: Icon, children }: SidebarItemProps) {
+export default function SidebarItem({ href, icon: Icon, children, match }: SidebarItemProps) {
   const pathname = usePathname();
-  const active = pathname === href;
+  const active = match ? pathname.startsWith(match) : pathname === href;
 
   return (
     <Link

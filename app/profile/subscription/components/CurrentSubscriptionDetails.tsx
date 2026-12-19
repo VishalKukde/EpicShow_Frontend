@@ -71,7 +71,7 @@ export default function CurrentSubscriptionDetails({
   return (
     <>
       <MidnightPanel>
-        <div className="grid gap-10 p-6 sm:p-9 xl:grid-cols-[minmax(0,380px)_1fr] xl:items-center xl:gap-14 xl:p-12">
+        <div className="grid gap-8 p-5 sm:p-7 xl:grid-cols-[minmax(0,380px)_1fr] xl:items-center xl:gap-12 xl:p-8">
           <MembershipCard
             name={name}
             footLabel="Valid until"
@@ -125,7 +125,7 @@ export default function CurrentSubscriptionDetails({
           </div>
         </div>
 
-        <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/10 px-6 py-6 sm:grid-cols-3 sm:px-9 xl:flex xl:justify-between xl:px-12">
+        <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/10 px-5 py-5 sm:grid-cols-3 sm:px-7 xl:flex xl:justify-between xl:px-8">
           {details.map(([label, value]) => (
             <div key={label}>
               <dt className="text-[13px] text-slate-400">{label}</dt>

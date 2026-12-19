@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useEffect, useMemo, useState } from "react";
 import type { ComponentType } from "react";
@@ -123,102 +124,59 @@ export default function AccountSettingsPage() {
     }
   };
 
+
+
   return (
-    <div className="space-y-5 px-3 py-2 pb-6 select-none sm:px-4 lg:px-0">
-      {/* Admin-Style Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b pb-4 border-slate-200 dark:border-zinc-800">
-        <div>
-          <h1 className={`text-xl sm:text-2xl font-black tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"} dark:text-white`}>
-            Account Settings
-          </h1>
-          <p className={`text-xs font-medium mt-0.5 ${dark ? "text-zinc-400" : "text-slate-500"} dark:text-zinc-400`}>
-            Manage your personal identity, contact details, and profile avatar.
-          </p>
-        </div>
+    <div className="space-y-3 px-3 py-1 pb-4 select-none sm:px-4 lg:px-0">
 
-        <button
-          type="button"
-          onClick={handleSaveProfile}
-          disabled={saving}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition shadow-sm ${dark
-            ? "bg-sky-500 text-slate-950 hover:bg-sky-400 disabled:opacity-60"
-            : "bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-60"
-            }`}
-        >
-          {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-          <span>{saving ? "Saving..." : "Save Changes"}</span>
-        </button>
-      </div>
-
-      {/* Main Profile Details Card */}
+      {/* Avatar card */}
       <section
-        className={`rounded-2xl border p-5 shadow-sm sm:p-6 ${dark ? "border-zinc-800 bg-[#18181b]" : "border-slate-200 bg-white"
-          } dark:bg-[#18181b] dark:border-zinc-800`}
+        className={`rounded-3xl border p-4 sm:p-5 ${dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4 border-slate-100 dark:border-zinc-800/80">
-          <div>
-            <h2 className={`text-base font-extrabold tracking-tight ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-              Profile Identity & Contact Info
-            </h2>
-            <p className={`text-xs font-medium mt-0.5 ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-              Your public avatar, registered email, and mobile contact number.
-            </p>
-          </div>
-          {user?.membership === "pro" ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-              PRO Member
-            </span>
-          ) : (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${dark ? "bg-zinc-800 text-zinc-400" : "bg-slate-100 text-slate-600"
-                }`}
-            >
-              Standard Account
-            </span>
-          )}
-        </div>
-
-        {/* Avatar Showcase & Edit Trigger */}
-        <div
-          className={`mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border p-4.5 ${dark ? "border-zinc-800 bg-zinc-950/60" : "border-slate-200 bg-slate-50/70"
-            }`}
-        >
-          <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-4">
             <div className="relative shrink-0">
               {loading ? (
-                <div className="h-20 w-20 rounded-full border border-slate-200 dark:border-zinc-700 animate-pulse bg-slate-200 dark:bg-zinc-800" />
+                <div className={`h-16 w-16 animate-pulse rounded-full ${dark ? "bg-white/10" : "bg-slate-200"}`} />
               ) : (
                 <div className="relative">
                   <Image
                     src={avatar || "/assets/profiles/user.webp"}
                     alt="Profile avatar"
-                    width={80}
-                    height={80}
-                    className={`h-20 w-20 rounded-full object-cover shadow ring-4 ${dark ? "ring-zinc-800" : "ring-white"
-                      }`}
+                    width={64}
+                    height={64}
+                    className={`h-16 w-16 rounded-full object-cover ring-2 ${dark ? "ring-white/15" : "ring-slate-200"}`}
                   />
                   <button
                     type="button"
                     onClick={() => setAvatarModalOpen(true)}
-                    className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer transition"
+                    className="absolute -bottom-1 -right-1 grid h-6 w-6 cursor-pointer place-items-center rounded-full bg-indigo-600 text-white shadow transition hover:bg-indigo-700"
                     aria-label="Edit avatar"
                     title="Change Avatar"
                   >
-                    <Camera className="h-3.5 w-3.5" />
+                    <Camera className="h-3 w-3" />
                   </button>
                 </div>
               )}
             </div>
 
-            <div>
-              <p className={`font-bold text-sm ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-                {form.fullName || "User"}
-              </p>
-              <p className={`text-xs font-medium ${dark ? "text-zinc-400" : "text-slate-500"}`}>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className={`truncate text-sm font-semibold ${dark ? "text-zinc-50" : "text-slate-900"}`}>
+                  {form.fullName || "User"}
+                </p>
+                {user?.membership === "pro" ? (
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] ${dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-50 text-indigo-700"}`}>
+                    PRO Member
+                  </span>
+                ) : (
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] ${dark ? "bg-white/8 text-zinc-400" : "bg-slate-100 text-slate-600"}`}>
+                    Standard
+                  </span>
+                )}
+              </div>
+              <p className={`truncate text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
                 {form.email || "No email set"}
-              </p>
-              <p className={`text-[11px] mt-1 ${dark ? "text-zinc-500" : "text-slate-400"}`}>
-                Select avatars, upload custom image, or generate with AI.
               </p>
             </div>
           </div>
@@ -227,9 +185,9 @@ export default function AccountSettingsPage() {
             <button
               type="button"
               onClick={() => setAvatarModalOpen(true)}
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${dark
-                ? "border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm"
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${dark
+                ? "bg-white/8 text-zinc-100 hover:bg-white/12"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
             >
               <Camera className="h-3.5 w-3.5" />
@@ -237,9 +195,20 @@ export default function AccountSettingsPage() {
             </button>
           )}
         </div>
+      </section>
 
-        {/* Inputs Grid */}
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* Details card */}
+      <section
+        className={`rounded-3xl border p-4 sm:p-5 ${dark ? "border-white/10 bg-zinc-900/50" : "border-slate-200 bg-white"}`}
+      >
+        <div className="mb-4">
+          <h2 className={`text-sm font-semibold ${dark ? "text-zinc-50" : "text-slate-900"}`}>Personal details</h2>
+          <p className={`text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
+            Your name and registered contact information.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field
             label="Full Name"
             icon={UserRound}
@@ -269,16 +238,12 @@ export default function AccountSettingsPage() {
           />
         </div>
 
-        {/* Bottom Save Action */}
-        <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4 border-slate-100 dark:border-zinc-800">
+        <div className={`mt-5 flex items-center justify-end border-t pt-4 ${dark ? "border-white/8" : "border-slate-100"}`}>
           <button
             type="button"
             onClick={handleSaveProfile}
             disabled={saving}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2 text-xs font-bold transition shadow-sm ${dark
-              ? "bg-sky-500 text-slate-950 hover:bg-sky-400 disabled:opacity-60"
-              : "bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-60"
-              }`}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
             <span>{saving ? "Saving Changes..." : "Save Changes"}</span>
@@ -287,14 +252,18 @@ export default function AccountSettingsPage() {
       </section>
 
       {/* Danger Zone */}
-      <section className="rounded-2xl border p-5 sm:p-6 shadow-sm border-rose-200 bg-rose-50/50 dark:border-rose-900/40 dark:bg-rose-950/20">
-        <h3 className="text-base font-extrabold text-rose-700 dark:text-rose-400">Danger Zone</h3>
-        <p className="mt-1 text-xs font-medium text-rose-700/80 dark:text-rose-400/80">
-          Permanently removing your account cancels active bookings, deletes wallet balances, and removes saved preferences.
-        </p>
+      <section
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-3xl border p-4 sm:p-5 ${dark ? "border-rose-500/20 bg-rose-500/5" : "border-rose-200 bg-rose-50/60"}`}
+      >
+        <div className="min-w-0 flex-1">
+          <h3 className={`text-sm font-semibold ${dark ? "text-rose-300" : "text-rose-700"}`}>Danger Zone</h3>
+          <p className={`mt-0.5 text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
+            Permanently removing your account cancels active bookings, deletes wallet balances, and removes saved preferences.
+          </p>
+        </div>
         <button
           disabled
-          className="mt-4 rounded-xl border border-rose-300 bg-white/80 dark:border-rose-800/60 dark:bg-zinc-900 px-4 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 opacity-60 cursor-not-allowed"
+          className={`cursor-not-allowed rounded-full px-4 py-2 text-xs font-semibold opacity-60 ${dark ? "bg-rose-500/15 text-rose-300" : "bg-rose-100 text-rose-700"}`}
           title="Account deletion is disabled for safety"
         >
           Delete Account (Restricted)
@@ -333,44 +302,36 @@ function Field({
   dark?: boolean;
 }) {
   return (
-    <label
-      className={`block rounded-xl border p-3.5 transition ${error
-        ? "border-red-400 bg-red-50/50 dark:border-red-800/60 dark:bg-red-950/20"
-        : dark
-          ? "border-zinc-700/80 bg-zinc-950/50 focus-within:border-indigo-500"
-          : "border-slate-200 bg-slate-50/60 focus-within:border-indigo-500"
-        }`}
-    >
-      <span
-        className={`mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider ${dark ? "text-zinc-400" : "text-slate-500"
-          }`}
-      >
+    <label className="block">
+      <span className={`mb-1.5 flex items-center justify-between text-[11px] font-semibold ${dark ? "text-zinc-400" : "text-slate-500"}`}>
         <span className="flex items-center gap-1.5">
           <Icon className="h-3.5 w-3.5" />
           {label}
         </span>
         {disabled && (
-          <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.2 text-[9.5px] font-bold text-emerald-500 uppercase">
+          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] ${dark ? "bg-emerald-500/15 text-emerald-300" : "bg-emerald-50 text-emerald-700"}`}>
             Verified
           </span>
         )}
       </span>
       {loading ? (
-        <div className={`h-10 w-full rounded-lg animate-pulse ${dark ? "bg-zinc-800" : "bg-slate-200"}`} />
+        <div className={`h-10 w-full animate-pulse rounded-xl ${dark ? "bg-white/10" : "bg-slate-200"}`} />
       ) : (
         <>
           <input
             value={value}
             disabled={disabled}
             onChange={(e) => onChange(e.target.value)}
-            className={`w-full rounded-lg border px-3 py-2 text-sm font-medium outline-none transition ${error
-              ? "border-red-400 bg-red-50/70 text-red-700 dark:bg-red-950/40 dark:text-red-300"
+            className={`h-10 w-full rounded-xl border px-3 text-sm outline-none transition focus:ring-2 focus:ring-indigo-500/40 ${error
+              ? dark
+                ? "border-rose-500/50 bg-rose-500/10 text-rose-200"
+                : "border-rose-300 bg-rose-50 text-rose-700"
               : dark
-                ? "border-zinc-700 bg-zinc-900 text-zinc-100 focus:border-indigo-500"
-                : "border-slate-200 bg-white text-slate-800 focus:border-indigo-400"
-              } ${disabled ? "cursor-not-allowed opacity-80" : ""}`}
+                ? "border-white/10 bg-black/30 text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-400"
+                : "border-slate-200 bg-white text-slate-900 focus:border-indigo-400"
+              } ${disabled ? "cursor-not-allowed opacity-70" : ""}`}
           />
-          {error && <p className="mt-1 text-xs font-semibold text-red-500">{error}</p>}
+          {error && <p className={`mt-1 text-[11px] font-semibold ${dark ? "text-rose-300" : "text-rose-600"}`}>{error}</p>}
         </>
       )}
     </label>
@@ -470,71 +431,68 @@ function AvatarPickerModal({
 
   const remainingAiGenerations = Math.max(maxAiGenerations - aiGenerationsUsed, 0);
 
+
+  const secondaryBtn = dark
+    ? "bg-white/8 text-zinc-100 hover:bg-white/12"
+    : "bg-slate-100 text-slate-700 hover:bg-slate-200";
+
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className={`fixed inset-0 z-[70] flex items-center justify-center p-4 backdrop-blur-sm ${dark ? "bg-black/70" : "bg-slate-900/40"}`}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Choose an avatar"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-lg rounded-3xl border p-6 shadow-2xl ${dark ? "border-zinc-800 bg-zinc-950 text-zinc-100" : "border-slate-200 bg-white text-slate-900"
+        className={`max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border p-5 shadow-2xl sm:p-6 ${dark ? "border-white/10 bg-zinc-950 text-zinc-100" : "border-slate-200 bg-white text-slate-900"
           }`}
       >
-        <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h3 className={`text-lg font-black tracking-tight ${dark ? "text-zinc-100" : "text-slate-900"}`}>
+            <h3 className={`text-lg font-semibold tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"}`}>
               Choose Avatar
             </h3>
-            <p className={`text-xs font-medium ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-              Select a predefined profile picture, upload from device, or generate with AI.
+            <p className={`text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
+              Pick a preset, upload from your device, or generate with AI.
             </p>
           </div>
           <button
             onClick={onClose}
-            className={`rounded-full border p-2 transition cursor-pointer ${dark
-              ? "border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
-              : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-              }`}
+            aria-label="Close"
+            className={`cursor-pointer rounded-full p-2 transition ${secondaryBtn}`}
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mb-6 flex justify-center">
+        <div className="mb-4 flex justify-center">
           {selectedAvatar ? (
             <Image
               src={selectedAvatar}
               alt="Selected avatar"
               width={96}
               height={96}
-              className={`h-24 w-24 rounded-full border-4 object-cover shadow-md ring-4 ${dark ? "border-zinc-800 ring-zinc-700" : "border-white ring-slate-100"
-                }`}
+              className={`h-24 w-24 rounded-full object-cover ring-2 ${dark ? "ring-white/15" : "ring-slate-200"}`}
             />
           ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-indigo-600 text-white">
+            <div className={`flex h-24 w-24 items-center justify-center rounded-full ${dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-100 text-indigo-600"}`}>
               <UserRound className="h-10 w-10" />
             </div>
           )}
         </div>
 
         <div
-          className={`mb-5 rounded-2xl border p-3.5 ${dark ? "border-indigo-500/30 bg-indigo-500/10" : "border-indigo-100 bg-indigo-50"
-            }`}
+          className={`mb-4 rounded-2xl border p-3.5 ${dark ? "border-white/10 bg-white/[0.03]" : "border-slate-200 bg-slate-50"}`}
         >
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <div
-              className={`flex items-center gap-2 text-xs font-bold ${dark ? "text-indigo-300" : "text-indigo-800"
-                }`}
-            >
+          <div className="mb-2.5 flex items-center justify-between gap-3">
+            <div className={`flex items-center gap-2 text-xs font-semibold ${dark ? "text-indigo-300" : "text-indigo-700"}`}>
               <Sparkles className="h-4 w-4" />
               Generate with AI
             </div>
             <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${dark ? "bg-zinc-800 text-indigo-300" : "bg-white text-indigo-700 shadow-sm"
-                }`}
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] ${dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-50 text-indigo-700"}`}
             >
               {remainingAiGenerations}/{maxAiGenerations} left
             </span>
@@ -544,7 +502,7 @@ function AvatarPickerModal({
             type="button"
             onClick={handleGenerateAiAvatar}
             disabled={isGeneratingAi || aiGenerationsUsed >= maxAiGenerations}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-sm"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isGeneratingAi ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             {isGeneratingAi ? "Generating Profile Picture..." : "Generate Profile Picture"}
@@ -553,10 +511,9 @@ function AvatarPickerModal({
 
         {generatedAiAvatar && (
           <div
-            className={`mb-5 rounded-2xl border p-3.5 ${dark ? "border-emerald-500/30 bg-emerald-500/10" : "border-emerald-200 bg-emerald-50"
-              }`}
+            className={`mb-4 rounded-2xl border p-3.5 ${dark ? "border-emerald-500/20 bg-emerald-500/10" : "border-emerald-200 bg-emerald-50"}`}
           >
-            <p className={`mb-2 text-xs font-bold ${dark ? "text-emerald-300" : "text-emerald-800"}`}>
+            <p className={`mb-2 text-xs font-semibold ${dark ? "text-emerald-300" : "text-emerald-700"}`}>
               AI preview ready
             </p>
             <div className="flex items-center justify-center">
@@ -565,7 +522,7 @@ function AvatarPickerModal({
                 alt="Generated avatar preview"
                 width={128}
                 height={128}
-                className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-md"
+                className={`h-24 w-24 rounded-full object-cover ring-2 ${dark ? "ring-white/15" : "ring-emerald-200"}`}
               />
             </div>
             <div className="mt-3 flex justify-center gap-2">
@@ -575,17 +532,14 @@ function AvatarPickerModal({
                   setSelectedAvatar(generatedAiAvatar);
                   setGeneratedAiAvatar(null);
                 }}
-                className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                className="cursor-pointer rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 Use this image
               </button>
               <button
                 type="button"
                 onClick={() => setGeneratedAiAvatar(null)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${dark
-                  ? "border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
-                  : "border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50"
-                  }`}
+                className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition ${secondaryBtn}`}
               >
                 Try another
               </button>
@@ -594,9 +548,9 @@ function AvatarPickerModal({
         )}
 
         <label
-          className={`mb-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-2.5 text-xs font-bold transition ${dark
-            ? "border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
-            : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"
+          className={`mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed px-4 py-3 text-xs font-semibold transition ${dark
+            ? "border-white/15 text-zinc-300 hover:bg-white/5"
+            : "border-slate-300 text-slate-700 hover:bg-slate-50"
             }`}
         >
           <Camera className="h-3.5 w-3.5" />
@@ -609,7 +563,7 @@ function AvatarPickerModal({
           />
         </label>
 
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 justify-items-center">
+        <div className="grid grid-cols-3 justify-items-center gap-3 sm:grid-cols-6">
           {presetAvatars.map((img) => (
             <button
               key={img}
@@ -618,9 +572,9 @@ function AvatarPickerModal({
                 setGeneratedAiAvatar(null);
                 setSelectedAvatar(img);
               }}
-              className={`relative h-14 w-14 aspect-square rounded-full overflow-hidden border-2 transition transform hover:scale-105 flex items-center justify-center shrink-0 cursor-pointer ${selectedAvatar === img
-                  ? "border-indigo-600 ring-2 ring-indigo-500/50 shadow-md scale-105"
-                  : "border-transparent hover:border-slate-300 dark:hover:border-zinc-700"
+              className={`relative flex aspect-square h-14 w-14 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 transition hover:scale-105 ${selectedAvatar === img
+                ? "border-indigo-500 ring-2 ring-indigo-500/40"
+                : dark ? "border-transparent hover:border-white/20" : "border-transparent hover:border-slate-300"
                 }`}
             >
               <Image
@@ -628,22 +582,16 @@ function AvatarPickerModal({
                 alt="Preset avatar"
                 width={56}
                 height={56}
-                className="h-full w-full rounded-full object-cover aspect-square"
+                className="aspect-square h-full w-full rounded-full object-cover"
               />
             </button>
           ))}
         </div>
 
-        <div
-          className={`mt-5 flex justify-end gap-2.5 border-t pt-4 ${dark ? "border-zinc-800" : "border-slate-100"
-            }`}
-        >
+        <div className={`mt-5 flex justify-end gap-2 border-t pt-4 ${dark ? "border-white/8" : "border-slate-100"}`}>
           <button
             onClick={onClose}
-            className={`rounded-xl border px-4 py-2 text-xs font-bold transition cursor-pointer ${dark
-              ? "border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
-              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-              }`}
+            className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition ${secondaryBtn}`}
           >
             Close
           </button>
@@ -652,7 +600,7 @@ function AvatarPickerModal({
               onSave(selectedAvatar);
               onClose();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-sm"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
             disabled={!selectedAvatar}
           >
             <Check className="h-3.5 w-3.5" />
