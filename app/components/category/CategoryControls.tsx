@@ -5,7 +5,7 @@ import { ArrowLeft, Check, RotateCcw, X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
 /**
- * Shared chrome for the category listing pages (movies / sports / gaming / trains)
+ * Shared chrome for the category listing pages (movies / sports / gaming)
  * so every section shows the same action bar, chips, filter button and modal.
  */
 
@@ -148,7 +148,7 @@ interface CategoryFilterModalProps {
     resetLabel: string;
     applyLabel: string;
     accent?: CategoryAccent;
-    /** Trains needs a roomier panel than the single-list filters. */
+    /** Needs a roomier panel than the single-list filters. */
     size?: "md" | "xl";
     children: ReactNode;
 }

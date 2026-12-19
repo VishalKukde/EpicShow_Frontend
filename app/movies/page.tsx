@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import PageTransition from "../components/PageTransition";
-import MoviesHero, { isMoviesHeroStyle } from "./components/MoviesHero";
+import CategoryShowcaseHero, { isShowcaseHeroStyle } from "../components/category/CategoryShowcaseHero";
 import { useSectionStore } from "@/store/sectionStore";
 import TicketGrid from "../components/TicketGrid";
 import { Clock, Film, Filter, Sparkles } from "lucide-react";
@@ -92,7 +92,7 @@ export default function MoviesPage() {
 
     const sectionsLoaded = useSectionStore((st) => st.loaded);
     const heroSetting = useSectionStore((st) => st.sections.movies.heroStyle);
-    const heroStyle = isMoviesHeroStyle(heroSetting) ? heroSetting : "classic";
+    const heroStyle = isShowcaseHeroStyle(heroSetting) ? heroSetting : "beams";
     const heroStats = useMemo(() => {
         const nowTime = Date.now();
         const upcoming = movies.filter((m) => m.releaseDate && new Date(m.releaseDate).getTime() > nowTime).length;
@@ -118,7 +118,7 @@ export default function MoviesPage() {
         <PageTransition>
             <div className="bg-background min-h-screen select-none pb-12">
                 {/* 🎬 HERO */}
-                <MoviesHero style={heroStyle} stats={heroStats} loading={loading} />
+                <CategoryShowcaseHero variant="movies" style={heroStyle} stats={heroStats} loading={loading} />
 
                 {!sectionBooking.enabled && (
                     <div className="max-w-7xl mx-auto px-5 mb-6">

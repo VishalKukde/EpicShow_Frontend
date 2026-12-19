@@ -52,7 +52,6 @@ Pairs with indigo in every gradient; used for informational highlights.
 <table>
 <tr><td width="90" style="background:#38bdf8">&nbsp;</td><td><b>Sky 400 — SECONDARY</b></td><td><code>#38bdf8</code></td><td>Gradient end-stop, secondary highlights</td></tr>
 <tr><td style="background:#0284c7">&nbsp;</td><td><b>Sky 600</b></td><td><code>#0284c7</code></td><td>Dark-mode chart step for the secondary</td></tr>
-<tr><td style="background:#06b6d4">&nbsp;</td><td><b>Cyan 500</b></td><td><code>#06b6d4</code></td><td>Trains category accent — storefront only, never in admin</td></tr>
 </table>
 
 ### Accent — Gold / Amber
@@ -159,7 +158,6 @@ One colour per booking vertical — used on the landing tiles, category cards an
 <table>
 <tr><td width="90" style="background:#818cf8">&nbsp;</td><td><b>Movies</b></td><td><code>#818cf8</code></td><td>Indigo 400</td></tr>
 <tr><td style="background:#10b981">&nbsp;</td><td><b>Sports</b></td><td><code>#10b981</code></td><td>Emerald 500</td></tr>
-<tr><td style="background:#06b6d4">&nbsp;</td><td><b>Trains</b></td><td><code>#06b6d4</code></td><td>Cyan 500</td></tr>
 <tr><td style="background:#f59e0b">&nbsp;</td><td><b>Gaming</b></td><td><code>#f59e0b</code></td><td>Amber 500</td></tr>
 </table>
 
@@ -168,7 +166,7 @@ One colour per booking vertical — used on the landing tiles, category cards an
 ## 6. Admin section — strict three-colour rule
 
 The whole admin area (`app/admin/**`) uses **one primary, one secondary, one accent** — nothing else,
-whatever the screen or the category. Movies, Sports, Trains and Gaming panels all share this palette;
+whatever the screen or the category. Movies, Sports and Gaming panels all share this palette;
 none of them keeps its storefront category colour.
 
 <table>
@@ -225,7 +223,6 @@ Fixed order from `adminDashboard/constants.ts` — one hue per category, never c
 <tr><td width="90" style="background:#6366F1">&nbsp;</td><td><code>#6366F1</code></td><td>Series 1 — Movies (primary)</td></tr>
 <tr><td style="background:#F59E0B">&nbsp;</td><td><code>#F59E0B</code></td><td>Series 2 — Gaming (accent)</td></tr>
 <tr><td style="background:#38BDF8">&nbsp;</td><td><code>#38BDF8</code></td><td>Series 3 — Sports (secondary)</td></tr>
-<tr><td style="background:#4338CA">&nbsp;</td><td><code>#4338CA</code></td><td>Series 4 — Trains (deep primary)</td></tr>
 </table>
 
 Dark-mode steps (`--admin-chart-1..4` under `html.theme-dark`): `#6366F1`, `#D97706`, `#0284C7`, `#4F46E5`.
@@ -268,7 +265,7 @@ The app leans on three Tailwind neutral families. Keep them consistent per area 
 
 | Family | Used in | Most-used steps |
 |---|---|---|
-| **slate** | Landing, sports, trains, checkout | `slate-200`, `slate-900`, `slate-500`, `slate-400` |
+| **slate** | Landing, sports, checkout | `slate-200`, `slate-900`, `slate-500`, `slate-400` |
 | **zinc** | Profile, dark surfaces | `zinc-800`, `zinc-400`, `zinc-700`, `zinc-100` |
 | **gray** | Older movie/booking screens, ticket modal | `gray-200`, `gray-900`, `gray-500` |
 

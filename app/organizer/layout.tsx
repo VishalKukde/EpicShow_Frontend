@@ -12,6 +12,7 @@ import ApplyForm from "./components/ApplyForm";
 import { InstallButton, PwaHead } from "@/components/pwa/Pwa";
 
 const SELECT_CSS = `
+.org-shell{--org-pad:20px}@media(max-width:640px){.org-shell{--org-pad:12px}.org-shell img,.org-shell video{max-width:100%}}
 .org-shell select{appearance:none;-webkit-appearance:none;cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.2;height:38px;padding:0 34px 0 12px;border-radius:12px;border:1px solid var(--admin-border);color:var(--admin-text);transition:border-color .15s,box-shadow .15s,background-color .15s;background-color:var(--admin-surface);background-repeat:no-repeat;background-position:right 12px center;background-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2394a3b8%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")}
 .org-shell select:hover{border-color:var(--admin-primary-border)}
 .org-shell select:focus{outline:none;border-color:var(--admin-primary);box-shadow:0 0 0 3px var(--admin-primary-soft)}
@@ -86,7 +87,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="admin-shell org-shell" style={{ display: "flex", height: "100vh", overflow: "hidden", fontSize: 13, fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}>
+    <div className="admin-shell org-shell" style={{ display: "flex", height: "100dvh", overflow: "hidden", fontSize: 13, fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}>
       <style>{SELECT_CSS}</style>
       <aside className="hidden h-screen w-[260px] min-w-[260px] flex-col overflow-x-hidden border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex">{sidebar}</aside>
       {open && (
@@ -113,7 +114,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <ExternalLink className="h-3.5 w-3.5" />View site
           </Link>
         </header>
-        <main style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 20 }}>
+        <main style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "var(--org-pad, 20px)" }}>
           {org.status !== "active" && (
             <div style={{ marginBottom: 14 }}>
               <Notice tone={org.status === "pending" ? "amber" : "red"}>

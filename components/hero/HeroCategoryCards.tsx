@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Ref } from "react";
 import { useThemeStore } from "@/store/themeStore";
-import { Film, Trophy, Gamepad2, TrainFront } from "lucide-react";
+import { Film, Trophy, Gamepad2 } from "lucide-react";
 
 import HeroCategoryCard, {
   type HeroCategoryCardData,
@@ -35,16 +35,6 @@ const DEFAULT_CARDS: HeroCategoryCardData[] = [
     href: "/sports",
     isLive: true,
     bgImage: "/assets/category/Sport.png",
-  },
-  {
-    label: "Train",
-    subtitle: "Express Railways & Tickets",
-    badge: "Instant Seat Booking",
-    accent: "#06b6d4",
-    Icon: TrainFront,
-    href: "/trains",
-    isLive: true,
-    bgImage: "/assets/category/Train.png",
   },
   {
     label: "Gaming",

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import PageTransition from "../components/PageTransition";
-import CategoryHero from "../components/CategoryHero";
+import CategoryShowcaseHero, { isShowcaseHeroStyle } from "../components/category/CategoryShowcaseHero";
+import { useSectionStore } from "@/store/sectionStore";
 import { CalendarClock, CheckCircle2, Filter, MapPin, Sparkles } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { Gaming } from "@/types/Gaming";
@@ -29,6 +30,8 @@ type StatusFilter = "ALL" | "UPCOMING" | "COMPLETED";
 
 export default function GamingPage() {
   const sectionBooking = useSectionBooking("gaming");
+  const sectionsLoaded = useSectionStore((s) => s.loaded);
+  const heroSetting = useSectionStore((s) => s.sections.gaming.heroStyle);
 
   const [items, setItems] = useState<Gaming[]>([]);
   const [loading, setLoading] = useState(true);
@@ -93,7 +96,16 @@ export default function GamingPage() {
   return (
     <PageTransition>
       <div className="bg-background min-h-screen select-none pb-12">
-        <CategoryHero title="Gaming" subtitle="Live tournaments and gaming experiences" />
+        <CategoryShowcaseHero
+          variant="gaming"
+          style={sectionsLoaded ? (isShowcaseHeroStyle(heroSetting) ? heroSetting : "beams") : undefined}
+          loading={loading}
+          stats={[
+            { label: "Shows", value: items.length },
+            { label: "Upcoming", value: items.filter((item) => !isEventCompleted(item.startDateTime)).length },
+            { label: "Cities", value: availableCities.length },
+          ]}
+        />
 
         {!sectionBooking.enabled && (
           <div className="max-w-7xl mx-auto px-5 mb-6">

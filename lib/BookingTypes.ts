@@ -23,8 +23,4 @@ export const bookingTypeConfig = {
     title: "Event Bookings",
     api: "/bookings/events",
   },
-  trains: {
-    title: "Train Bookings",
-    api: "/trains/bookings/profile",
-  },
 } as const;

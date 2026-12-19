@@ -17,7 +17,6 @@ const CATALOG: Record<BookingType, ActivePage | null> = {
   sports: "add-sport",
   gaming: "add-gaming",
   events: "add-event",
-  trains: "add-train",
 };
 
 type Tab = "catalog" | "bookings";

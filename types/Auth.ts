@@ -1,7 +1,6 @@
 export type PaymentMethod = "card" | "upi" | "wallet";
 export type MovieSeatPreference = "front" | "middle" | "back";
 export type SportSeatPreference = "field_side" | "center_view" | "covered_upper";
-export type TrainSeatPreference = "window" | "lower_berth" | "aisle";
 export type FlightSeatPreference = "window" | "aisle" | "extra_legroom";
 
 export interface User {
@@ -27,7 +26,6 @@ export interface User {
     seat?: {
       movieSeat: MovieSeatPreference;
       sportSeat: SportSeatPreference;
-      trainSeat: TrainSeatPreference;
       flightSeat: FlightSeatPreference;
     };
 

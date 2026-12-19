@@ -22,7 +22,6 @@ SendHorizontal,
 Sparkles,
 Star,
 Ticket,
-Train,
 Trophy,
 X,
 } from "lucide-react";
@@ -90,7 +89,6 @@ interface BookingCardData {
   seats?: string;
   amount?: string;
   bookingId?: string;
-  pnr?: string;
   route?: string;
   venue?: string;
 }
@@ -107,25 +105,6 @@ interface SportCardData {
   priceRange?: string;
   rating?: string;
   description?: string;
-}
-
-interface TrainCardData {
-  trainNumber?: string;
-  trainName: string;
-  route?: string;
-  fromStation?: string;
-  toStation?: string;
-  departure?: string;
-  departureTime?: string;
-  arrival?: string;
-  arrivalTime?: string;
-  duration?: string;
-  price?: string;
-  seats?: string;
-  availableSeats?: string;
-  type?: string;
-  trainType?: string;
-  rating?: string;
 }
 
 interface EventCardData {
@@ -262,7 +241,6 @@ function MovieCard({
  * Beautiful UI Card for a User Booking Ticket
  */
 function BookingTicketCard({ booking }: { booking: BookingCardData }) {
-  const isTrain = booking.category?.toLowerCase().includes("train");
   const isSports = booking.category?.toLowerCase().includes("sport");
 
   return (
@@ -270,9 +248,7 @@ function BookingTicketCard({ booking }: { booking: BookingCardData }) {
       {/* Category & Status Row */}
       <div className="flex items-center justify-between gap-2 border-b border-indigo-100 pb-2 dark:border-zinc-700/60">
         <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400">
-          {isTrain ? (
-            <Train className="h-3.5 w-3.5" />
-          ) : isSports ? (
+          {isSports ? (
             <Trophy className="h-3.5 w-3.5" />
           ) : (
             <Ticket className="h-3.5 w-3.5" />
@@ -318,7 +294,7 @@ function BookingTicketCard({ booking }: { booking: BookingCardData }) {
         {booking.seats ? (
           <div className="flex flex-col">
             <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-zinc-400">
-              Seats / Berth
+              Seats
             </span>
             <span className="font-bold text-indigo-600 dark:text-indigo-400">
               {booking.seats}
@@ -333,17 +309,6 @@ function BookingTicketCard({ booking }: { booking: BookingCardData }) {
             </span>
             <span className="font-bold text-slate-900 dark:text-white">
               {booking.amount}
-            </span>
-          </div>
-        ) : null}
-
-        {isTrain && booking.pnr && !/^(n\/?a|not (available|applicable)|none|null|-+)$/i.test(booking.pnr.trim()) ? (
-          <div className="col-span-2 flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 dark:bg-zinc-700/50">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
-              PNR Number
-            </span>
-            <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
-              {booking.pnr}
             </span>
           </div>
         ) : null}
@@ -436,105 +401,6 @@ function SportCard({
           className="cursor-pointer rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-500 active:scale-95"
         >
           View Match
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Beautiful UI Card for a Train Schedule / Route
- */
-function TrainCard({
-  train,
-  onExplore,
-}: {
-  train: TrainCardData;
-  onExplore: () => void;
-}) {
-  const departure = train.departure || train.departureTime;
-  const arrival = train.arrival || train.arrivalTime;
-  const seats = train.seats || train.availableSeats;
-
-  return (
-    <div className="my-3 overflow-hidden rounded-2xl border border-sky-200/80 bg-white/95 p-3.5 shadow-sm transition-all duration-200 hover:shadow-md dark:border-sky-800/60 dark:bg-zinc-800/95 sm:p-4">
-      {/* Header: Train Name & Number Badge */}
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400">
-            <Train className="h-4 w-4" />
-          </div>
-          <div className="min-w-0">
-            <h4 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-[15px]">
-              {train.trainName}
-            </h4>
-            <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
-              #{train.trainNumber}
-            </span>
-          </div>
-        </div>
-
-        {train.price ? (
-          <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
-            {train.price}
-          </span>
-        ) : null}
-      </div>
-
-      {/* Route */}
-      {train.route ? (
-        <div className="mt-2.5 rounded-lg bg-sky-50/70 px-2.5 py-1.5 text-xs font-semibold text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
-          {train.route}
-        </div>
-      ) : null}
-
-      {/* Timings & Duration */}
-      <div className="mt-2.5 grid grid-cols-3 gap-2 text-center text-xs">
-        {departure ? (
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-zinc-400">
-              Departure
-            </span>
-            <span className="font-bold text-slate-800 dark:text-zinc-200">
-              {departure}
-            </span>
-          </div>
-        ) : null}
-
-        {train.duration ? (
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-zinc-400">
-              Duration
-            </span>
-            <span className="font-medium text-slate-500 dark:text-zinc-400">
-              {train.duration}
-            </span>
-          </div>
-        ) : null}
-
-        {arrival ? (
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-zinc-400">
-              Arrival
-            </span>
-            <span className="font-bold text-slate-800 dark:text-zinc-200">
-              {arrival}
-            </span>
-          </div>
-        ) : null}
-      </div>
-
-      {/* Footer: Seats & Action */}
-      <div className="mt-3 flex items-center justify-between border-t border-sky-100 pt-2.5 dark:border-zinc-700/60">
-        <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-          {seats ? `${seats} Seats Available` : "Seats Available"}
-        </span>
-        <button
-          type="button"
-          onClick={onExplore}
-          className="cursor-pointer rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-sky-500 active:scale-95"
-        >
-          Book Train
         </button>
       </div>
     </div>
@@ -869,13 +735,12 @@ function MarkdownFormattedText({ text }: { text: string }) {
 }
 
 /**
- * Parses full message text, extracting `:::movie-card`, `:::booking-card`, `:::sport-card`, `:::train-card`, and `:::gaming-card` into UI cards
+ * Parses full message text, extracting `:::movie-card`, `:::booking-card`, `:::sport-card`, and `:::gaming-card` into UI cards
  */
 function ParsedMessageContent({
   text,
   onExploreMovies,
   onExploreSports,
-  onExploreTrains,
   onExploreGaming,
   onOpenEvent,
   onCategorySelect,
@@ -883,7 +748,6 @@ function ParsedMessageContent({
   text: string;
   onExploreMovies: () => void;
   onExploreSports?: () => void;
-  onExploreTrains?: () => void;
   onExploreGaming?: () => void;
   onOpenEvent?: (id?: string) => void;
   onCategorySelect: (category: string) => void;
@@ -891,7 +755,7 @@ function ParsedMessageContent({
   if (!text || !text.trim()) return null;
 
   // Split by card delimiters
-  const cardRegex = /:::(movie-card|booking-card|sport-card|train-card|gaming-card|event-card)([\s\S]*?)(:::|$)/g;
+  const cardRegex = /:::(movie-card|booking-card|sport-card|gaming-card|event-card)([\s\S]*?)(:::|$)/g;
   const elements: React.ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -929,14 +793,6 @@ function ParsedMessageContent({
           key={`sport_${match.index}`}
           match={parsedData as unknown as SportCardData}
           onExplore={onExploreSports || onExploreMovies}
-        />
-      );
-    } else if (cardType === "train-card" && (parsedData.trainName || parsedData.trainNumber)) {
-      elements.push(
-        <TrainCard
-          key={`train_${match.index}`}
-          train={parsedData as unknown as TrainCardData}
-          onExplore={onExploreTrains || onExploreMovies}
         />
       );
     } else if (cardType === "event-card" && parsedData.title) {
@@ -1081,11 +937,6 @@ export default function AskEpicAiPanel({
   const handleExploreSports = () => {
     closeAskEpicAi();
     router.push("/sports");
-  };
-
-  const handleExploreTrains = () => {
-    closeAskEpicAi();
-    router.push("/trains");
   };
 
   const handleExploreGaming = () => {
@@ -1390,7 +1241,6 @@ export default function AskEpicAiPanel({
                           text={message.text}
                           onExploreMovies={handleExploreMovies}
                           onExploreSports={handleExploreSports}
-                          onExploreTrains={handleExploreTrains}
                           onExploreGaming={handleExploreGaming}
                           onOpenEvent={handleOpenEvent}
                           onCategorySelect={(category) => sendMessage(category)}

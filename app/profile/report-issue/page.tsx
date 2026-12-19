@@ -10,7 +10,6 @@ import { toast } from "@/lib/toast";
 const issueCategories = [
   "Booking & Tickets",
   "Payments & Wallet",
-  "Train Travel & PNR",
   "Login & Account",
   "UI / Display Bug",
   "Performance & Speed",

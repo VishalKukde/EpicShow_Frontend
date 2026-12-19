@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "sweetalert2/dist/sweetalert2.min.css";
 import { AuthProvider } from "@/context/AuthContext";
@@ -12,8 +12,18 @@ import GlobalErrorToastBridge from "@/components/GlobalErrorToastBridge";
 import NotificationBridge from "./components/NotificationBridge";
 import PlatformAnnouncement from "@/components/platform/PlatformAnnouncement";
 import SmoothScroll from "@/components/SmoothScroll";
+import SitePwaHead from "@/components/pwa/SitePwaHead";
 
 const siteUrl = "https://epicshow.vercel.app";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -117,6 +127,7 @@ export default function RootLayout({
         className="antialiased"
       >
         <AuthProvider>
+          <SitePwaHead />
           <GlobalErrorToastBridge />
           <NotificationBridge />
           <PlatformAnnouncement />

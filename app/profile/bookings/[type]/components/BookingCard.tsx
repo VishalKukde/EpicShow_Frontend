@@ -176,43 +176,7 @@ export default function BookingCard({
 }
 
 function getVisualStatus(booking: Booking): VisualBookingStatus {
-  if (booking.showType === SHOW_TYPE.TRAIN && booking.status === BOOKING_STATUS.PAID) {
-    return isTrainDeparturePast(booking.date, booking.slot) ? BOOKING_STATUS.EXPIRED : "upcoming";
-  }
-
   return booking.status === BOOKING_STATUS.UPCOMING ? "upcoming" : booking.status;
-}
-
-function isTrainDeparturePast(dateValue?: string, timeValue?: string) {
-  const departure = parseTrainDateTime(dateValue, timeValue);
-  return departure ? departure.getTime() < Date.now() : false;
-}
-
-function parseTrainDateTime(dateValue?: string, timeValue?: string) {
-  if (!dateValue || !timeValue || timeValue === "-") return null;
-
-  const dateMatch = String(dateValue).match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!dateMatch) return null;
-
-  const time = String(timeValue).trim();
-  const timeMatch = time.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i);
-  if (!timeMatch) return null;
-
-  let hours = Number(timeMatch[1]);
-  const minutes = Number(timeMatch[2] || 0);
-  const meridiem = timeMatch[3]?.toUpperCase();
-
-  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
-  if (meridiem === "PM" && hours < 12) hours += 12;
-  if (meridiem === "AM" && hours === 12) hours = 0;
-
-  return new Date(
-    Number(dateMatch[1]),
-    Number(dateMatch[2]) - 1,
-    Number(dateMatch[3]),
-    hours,
-    minutes
-  );
 }
 
 function MetaPill({

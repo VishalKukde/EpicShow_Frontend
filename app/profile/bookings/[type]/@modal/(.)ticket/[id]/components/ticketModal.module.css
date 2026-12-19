@@ -353,13 +353,6 @@
   }
 }
 
-.pnr {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 .copyBtn {
   display: inline-flex;
   align-items: center;

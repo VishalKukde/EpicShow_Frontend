@@ -48,7 +48,7 @@ export default function ExplorePage() {
             What are you looking for?
           </h1>
           <p className="text-sm sm:text-base" style={{ color: "var(--text-secondary)" }}>
-            Movies, events, sports, gaming and trains, all in one search.
+            Movies, events, sports and gaming, all in one search.
           </p>
         </div>
 

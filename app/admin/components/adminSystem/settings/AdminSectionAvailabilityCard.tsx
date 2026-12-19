@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays, Clapperboard, Gamepad2, Loader2, Trophy, TrainFront, type LucideIcon } from "lucide-react";
+import { CalendarDays, Clapperboard, Gamepad2, Loader2, Trophy, type LucideIcon } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import {
@@ -15,7 +15,6 @@ import {
 const ICONS: Record<SectionKey, LucideIcon> = {
   movies: Clapperboard,
   sports: Trophy,
-  trains: TrainFront,
   gaming: Gamepad2,
   events: CalendarDays,
 };
@@ -23,7 +22,6 @@ const ICONS: Record<SectionKey, LucideIcon> = {
 const DESCRIPTIONS: Record<SectionKey, string> = {
   movies: "Seat selection, review and checkout for movie shows.",
   sports: "Stadium stand booking for live matches.",
-  trains: "Passenger details, review and train ticket checkout.",
   gaming: "Esports and tournament pass checkout.",
   events: "Concert, comedy and festival ticket checkout.",
 };

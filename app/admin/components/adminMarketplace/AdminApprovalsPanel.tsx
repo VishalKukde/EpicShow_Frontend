@@ -83,21 +83,36 @@ function ReviewModal({ id, onClose, onChanged }: { id: string; onClose: () => vo
       {error && <Notice>{error}</Notice>}
       {data && (
         <div style={{ display: "grid", gap: 14 }}>
-          <div style={{ ...card, padding: 12, display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
-            <div>
-              <div style={{ fontSize: 10.5, fontWeight: 800, color: "var(--admin-text-secondary)" }}>ORGANIZER</div>
-              <div style={{ fontWeight: 800, color: "var(--admin-text)" }}>{data.organization?.name || "—"}</div>
+          <div style={{ ...card, padding: "14px 16px", display: "grid", gap: 12 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--admin-text-muted)" }}>Submitted by</div>
+              <Badge status={data.listing.lifecycle} />
             </div>
-            {data.organization && (
-              <>
-                <Badge status={data.organization.status} />
-                <span style={{ fontSize: 12, color: "var(--admin-text-secondary)", fontWeight: 600 }}>
-                  KYC <Badge status={data.organization.kyc.status} /> {data.organization.kyc.legalName}
-                </span>
-                <span style={{ fontSize: 12, color: "var(--admin-text-secondary)" }}>{data.organization.contactEmail} {data.organization.contactPhone}</span>
-              </>
-            )}
-            <span style={{ marginLeft: "auto" }}><Badge status={data.listing.lifecycle} /></span>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: "12px 20px" }}>
+              {[
+                ["Organizer", data.organization?.name || "—"],
+                ["Legal name", data.organization?.kyc.legalName || "—"],
+                ["Email", data.organization?.contactEmail || "—"],
+                ["Phone", data.organization?.contactPhone || "—"],
+              ].map(([k, v]) => (
+                <div key={k} style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: "var(--admin-text-muted)", marginBottom: 2 }}>{k}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--admin-text)", overflowWrap: "anywhere" }}>{v}</div>
+                </div>
+              ))}
+              {data.organization && (
+                <>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: "var(--admin-text-muted)", marginBottom: 4 }}>Account</div>
+                    <Badge status={data.organization.status} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: "var(--admin-text-muted)", marginBottom: 4 }}>KYC</div>
+                    <Badge status={data.organization.kyc.status} />
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           {data.listing.cancellationRequest && <Notice tone="amber">Organizer asked to cancel: {data.listing.cancellationRequest.reason}</Notice>}
@@ -105,13 +120,17 @@ function ReviewModal({ id, onClose, onChanged }: { id: string; onClose: () => vo
           <ListingPreview listing={data.listing} reviewFields={data.reapprovalFields} />
 
           {message && <Notice tone={message.tone}>{message.text}</Notice>}
-          <div>
-            <textarea aria-label="Review comment" style={{ ...input, minHeight: 64, resize: "vertical" }} placeholder="Comment for the organizer (required to reject, request changes, disable or cancel)" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} />
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+          <div style={{ ...card, padding: 16, display: "grid", gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: "var(--admin-text)" }}>Your decision</div>
+              <div style={{ fontSize: 12.5, color: "var(--admin-text-secondary)", marginTop: 2 }}>The organizer sees your note. It is required to reject, request changes, disable or cancel.</div>
+            </div>
+            <textarea aria-label="Review comment" style={{ ...input, minHeight: 84, resize: "vertical", fontSize: 13.5, lineHeight: 1.5, padding: 12 }} placeholder="Write a note to the organizer" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
               {decisions(data.listing).map((d) => (
-                <Btn key={d.action} variant={d.variant} busy={busy === d.action} disabled={Boolean(busy)} onClick={() => decide(d.action, d.needsComment)}>{d.text}</Btn>
+                <Btn key={d.action} variant={d.variant} busy={busy === d.action} disabled={Boolean(busy)} style={{ padding: "10px 18px", fontSize: 13.5, fontWeight: 700 }} onClick={() => decide(d.action, d.needsComment)}>{d.text}</Btn>
               ))}
-              {!decisions(data.listing).length && <span style={{ fontSize: 12, color: "var(--admin-text-secondary)", fontWeight: 600 }}>No review decision is available in this state.</span>}
+              {!decisions(data.listing).length && <span style={{ fontSize: 13, color: "var(--admin-text-secondary)", fontWeight: 600 }}>No review decision is available in this state.</span>}
             </div>
           </div>
         </div>

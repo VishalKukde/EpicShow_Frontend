@@ -1,5 +1,6 @@
 "use client";
 
+import { InstallButton } from "@/components/pwa/Pwa";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -242,6 +243,10 @@ export default function MobileProfileMenuPanel() {
           </div>
         </div>
       ))}
+
+      <div className="empty:hidden [&>button]:w-full [&>button]:justify-center">
+        <InstallButton site />
+      </div>
 
       <div
         className="profile-menu-logout rounded-2xl border p-3"

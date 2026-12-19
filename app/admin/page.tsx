@@ -35,7 +35,6 @@ const AdminStaffPanel = dynamic(() => import("./components/adminSystem/staff/Adm
 const AdminChatPanel = dynamic(() => import("./components/adminSystem/chat/AdminChatPanel"), { loading: PanelLoading });
 const AdminNotificationsPanel = dynamic(() => import("./components/adminSystem/notifications/AdminNotificationsPanel"), { loading: PanelLoading });
 const AdminSettingsPanel = dynamic(() => import("./components/adminSystem/settings/AdminSettingsPanel"), { loading: PanelLoading });
-const AdminAddTrainPanel = dynamic(() => import("./components/adminCatalog/AdminAddTrainPanel"), { loading: PanelLoading });
 const AdminCategoryWorkspace = dynamic(() => import("./components/adminMarketplace/AdminCategoryWorkspace"), { loading: PanelLoading });
 const AdminApprovalsPanel = dynamic(() => import("./components/adminMarketplace/AdminApprovalsPanel"), { loading: PanelLoading });
 const AdminOrganizersPanel = dynamic(() => import("./components/adminMarketplace/AdminOrganizersPanel"), { loading: PanelLoading });
@@ -50,6 +49,7 @@ export default function Dashboard() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
 
   const loadDashboardData = useCallback(() => {
     setLoading(true);
@@ -85,18 +85,19 @@ export default function Dashboard() {
       className="admin-shell"
       style={{
         display: "flex",
-        height: "100vh",
+        height: "100dvh",
         fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
         overflow: "hidden",
         fontSize: 13,
       }}
     >
-      <AdminSidebar activeItem={activeItem} onSelect={handleSelect} />
+      <AdminSidebar activeItem={activeItem} onSelect={handleSelect} open={navOpen} onClose={() => setNavOpen(false)} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <AdminTopbar activeArea={activeArea} activeLabel={activeLabel} />
+        <AdminTopbar activeArea={activeArea} activeLabel={activeLabel} onMenu={() => setNavOpen(true)} />
 
         <main
+          className={isChatPage ? undefined : "admin-main"}
           style={{
             flex: 1,
             minHeight: 0,
@@ -105,7 +106,7 @@ export default function Dashboard() {
             // The chat sizes itself to the viewport and scrolls internally,
             // so the page must not scroll as well.
             overflowY: isChatPage ? "hidden" : "auto",
-            padding: isChatPage ? 0 : 24,
+            padding: isChatPage ? 0 : "var(--admin-pad, 24px)",
             paddingBottom: 0,
           }}
         >
@@ -135,7 +136,7 @@ export default function Dashboard() {
               <DashboardOverview dashboard={dashboard} loading={loading} />
               <AdminMarketplaceOverview />
             </>
-          ) : isBookingType(activeItem) && activeItem !== "trains" ? (
+          ) : isBookingType(activeItem) ? (
             <AdminCategoryWorkspace category={activeItem} tab="bookings" dashboard={dashboard} loading={loading} onOpen={handleSelect} />
           ) : activeItem === "add-movie" || activeItem === "add-sport" || activeItem === "add-gaming" || activeItem === "add-event" ? (
             <AdminCategoryWorkspace
@@ -158,8 +159,6 @@ export default function Dashboard() {
             <AdminPayoutsPanel />
           ) : activeItem === "audit" ? (
             <AdminAuditPanel />
-          ) : activeItem === "add-train" ? (
-            <AdminAddTrainPanel />
           ) : activeItem === "orders" ? (
             <AdminOrdersTable />
           ) : activeItem === "venues" ? (

@@ -11,7 +11,6 @@ import {
   Linkedin,
   ServerCog,
   Sparkles,
-  Train,
   UserRound,
   WalletCards,
 } from "lucide-react";
@@ -21,7 +20,6 @@ const platformStats = [
   { label: "Entertainment Verticals", value: "5+", subtext: "Movies, Sports, Events & Gaming" },
   { label: "Payment Gateways", value: "Razorpay & Wallet", subtext: "Instant Top-up & Ledger Credits" },
   { label: "Realtime Seat Engine", value: "Expiry Lock", subtext: "Concurrency Protected Checkout" },
-  { label: "Railway Travel", value: "Live PNR", subtext: "Train Search & Automated Refunds" },
 ];
 
 const corePillars = [
@@ -33,13 +31,6 @@ const corePillars = [
     accent: "text-amber-500 bg-amber-500/10 border-amber-500/20",
   },
   {
-    title: "Rail & Travel Engine",
-    description:
-      "Integrated train booking module supporting PNR status tracking, passenger management, departure expiry tags, and wallet refunds.",
-    icon: Train,
-    accent: "text-cyan-500 bg-cyan-500/10 border-cyan-500/20",
-  },
-  {
     title: "Financial Ledger & Wallet",
     description:
       "Secure wallet infrastructure with top-up options, wallet refunds for cancelled tickets, discount coupon tracking, and statement downloads.",
@@ -49,7 +40,7 @@ const corePillars = [
   {
     title: "Admin Command Intelligence",
     description:
-      "Real-time analytics dashboard monitoring venue sales, booking status KPIs, train revenue mix, customer lifecycle, and refund approvals.",
+      "Real-time analytics dashboard monitoring venue sales, booking status KPIs, customer lifecycle, and refund approvals.",
     icon: LayoutDashboard,
     accent: "text-indigo-500 bg-indigo-500/10 border-indigo-500/20",
   },
@@ -118,7 +109,7 @@ export default function AboutPage() {
             className={`mt-2 max-w-2xl text-xs font-medium leading-relaxed sm:text-sm ${dark ? "text-zinc-300" : "text-slate-600"
               }`}
           >
-            A high-performance reservation platform engineered for multi-category ticketing, train travel management, digital wallet transactions, and administrative operational intelligence.
+            A high-performance reservation platform engineered for multi-category ticketing, digital wallet transactions, and administrative operational intelligence.
           </p>
 
           {/* Key Metrics Grid */}

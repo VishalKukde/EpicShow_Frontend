@@ -6,7 +6,7 @@ export type ReportRow = {
     orderId: string;
     customerName: string;
     customerEmail: string;
-    category: "Movies" | "Sports" | "Events" | "Gaming" | "Trains";
+    category: "Movies" | "Sports" | "Events" | "Gaming";
     itemTitle: string;
     venue: string;
     eventDate: string;

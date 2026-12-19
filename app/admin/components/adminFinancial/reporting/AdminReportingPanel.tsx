@@ -65,7 +65,6 @@ const DATE_RANGES = [
 function categoryOf(type: string): ReportRow["category"] {
     if (type.includes("gam")) return "Gaming";
     if (type.includes("sport")) return "Sports";
-    if (type.includes("train")) return "Trains";
     if (type.includes("event")) return "Events";
     return "Movies";
 }

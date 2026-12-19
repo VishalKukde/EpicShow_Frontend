@@ -1,5 +1,6 @@
 "use client";
 
+import SectionAvailabilityControl from "../../shared/SectionAvailabilityControl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Copy, Edit3, ExternalLink, Eye, EyeOff, Loader2, PlusCircle, Search, Trash2 } from "lucide-react";
@@ -106,20 +107,20 @@ export default function AdminEventsPanel() {
   };
 
   const upcoming = events.filter((event) => event.status === "approved" && !isPastEvent(event)).length;
-  const surface = { background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 };
+  const surface = { background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 };
   const muted = { color: "var(--admin-text-secondary)" };
   const iconButton = "grid h-8 w-8 cursor-pointer place-items-center rounded-lg disabled:cursor-not-allowed disabled:opacity-40";
   const iconStyle = { border: "1px solid var(--admin-border)", color: "var(--admin-text-secondary)" };
 
   return (
-    <div className="space-y-4 pb-16">
-      <div style={surface} className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-white">
-            <CalendarDays size={24} />
+    <div className="space-y-3 pb-12">
+      <div style={surface} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white">
+            <CalendarDays size={17} />
           </div>
-          <div>
-            <h2 style={{ color: "var(--admin-text)" }} className="m-0 text-lg font-black">
+          <div className="min-w-0">
+            <h2 style={{ color: "var(--admin-text)" }} className="m-0 text-[15px] font-black">
               Events
             </h2>
             <p style={muted} className="m-0 mt-0.5 text-xs font-semibold">
@@ -127,10 +128,11 @@ export default function AdminEventsPanel() {
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
+          <SectionAvailabilityControl section="events" />
           <Link
             href="/admin/bookings/events"
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold"
+            className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[11.5px] font-bold"
             style={{ border: "1px solid var(--admin-border)", color: "var(--admin-text)" }}
           >
             View bookings
@@ -138,7 +140,7 @@ export default function AdminEventsPanel() {
           <button
             type="button"
             onClick={() => setEditor({ event: null })}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-extrabold text-white"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11.5px] font-extrabold text-white"
           >
             <PlusCircle size={15} /> New event
           </button>
@@ -208,7 +210,7 @@ export default function AdminEventsPanel() {
               <thead>
                 <tr style={muted}>
                   {["Event", "When", "Tickets sold", "Revenue", "Status", ""].map((heading) => (
-                    <th key={heading} className="px-4 py-3 font-bold">
+                    <th key={heading} className="px-3 py-2 font-bold">
                       {heading}
                     </th>
                   ))}
@@ -221,10 +223,10 @@ export default function AdminEventsPanel() {
                   const busy = busyId === event._id;
                   return (
                     <tr key={event._id} style={{ borderTop: "1px solid var(--admin-border)" }}>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-2">
                         <div className="flex items-center gap-3">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={eventImage(event)} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                          <img src={eventImage(event)} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
                           <div className="min-w-0">
                             <p className="m-0 max-w-[240px] truncate text-[13px] font-extrabold">{event.title}</p>
                             <p className="m-0 max-w-[240px] truncate" style={muted}>
@@ -233,13 +235,13 @@ export default function AdminEventsPanel() {
                           </div>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3">
+                      <td className="whitespace-nowrap px-3 py-2">
                         {formatEventDate(event.startDateTime)}
                         <span className="block" style={muted}>
                           {formatEventTime(event.startDateTime)}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-2">
                         <span className="font-extrabold">{event.sold}</span>
                         <span style={muted}> / {event.totalSeats}</span>
                         <span className="mt-1 block h-1.5 w-24 overflow-hidden rounded-full" style={{ background: "var(--admin-soft)" }}>
@@ -249,14 +251,14 @@ export default function AdminEventsPanel() {
                           />
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-extrabold">{formatCurrency(event.revenue)}</td>
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-3 py-2 font-extrabold">{formatCurrency(event.revenue)}</td>
+                      <td className="px-3 py-2">
                         <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-bold">
                           <span className="h-2 w-2 rounded-full" style={{ background: state.color }} />
                           {state.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-2">
                         <div className="flex justify-end gap-1.5">
                           <button type="button" className={iconButton} style={iconStyle} title="Edit" aria-label={`Edit ${event.title}`} onClick={() => setEditor({ event })}>
                             <Edit3 size={14} />

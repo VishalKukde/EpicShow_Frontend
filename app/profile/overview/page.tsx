@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import {
 ArrowUpRight,
-CalendarDays,CircleCheckBig,Film,
+CalendarDays,CircleCheckBig,
 Sparkles,
 Ticket,Wallet
 } from "lucide-react";
@@ -23,6 +23,8 @@ export default function ProfileOverview() {
   const [now, setNow] = useState(() => new Date());
   const mode = useThemeStore((s) => s.mode);
   const dark = mode === "dark";
+
+  const isPro = String(user?.membership ?? "").toLowerCase() === "pro";
 
   const cinemaMap = useMemo(() => {
     const map = new Map();
@@ -49,47 +51,6 @@ export default function ProfileOverview() {
 
   return (
     <div className="space-y-5 px-3 py-2 pb-6 sm:px-4 lg:px-0 select-none">
-      {/* Admin-Style Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-b pb-4 border-slate-200 dark:border-zinc-800">
-        <div>
-          <h1 className={`text-xl sm:text-2xl font-black tracking-tight ${dark ? "text-zinc-50" : "text-slate-900"}`}>
-            Welcome back, {user?.name || "Movie Fan"}
-          </h1>
-          <p className={`text-xs font-medium mt-0.5 ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-            Overview of your movie bookings, wallet balance, and recent tickets.
-          </p>
-        </div>
-
-        {/* Top Toolbar Quick Action Buttons */}
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => router.push("/movies")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition shadow-sm ${
-              dark
-                ? "border border-zinc-700/70 bg-[#18181b] text-zinc-200 hover:bg-zinc-800 hover:text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            <Film className="h-3.5 w-3.5" />
-            <span>Book Tickets</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => router.push("/profile/wallet")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition shadow-sm ${
-              dark
-                ? "border border-zinc-700/70 bg-[#18181b] text-zinc-100 hover:bg-zinc-800"
-                : "bg-slate-900 text-white hover:bg-slate-800"
-            }`}
-          >
-            <Wallet className="h-3.5 w-3.5" />
-            <span>Top-up Wallet</span>
-          </button>
-        </div>
-      </div>
-
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Total Bookings"
@@ -117,7 +78,7 @@ export default function ProfileOverview() {
         />
         <StatCard
           title="Reward Points"
-          value={String(user?.rewardPoints)}
+          value={Math.round(user?.rewardPoints ?? 0).toLocaleString("en-IN")}
           note="Use points for discounts"
           icon={Sparkles}
           loading={loading}
@@ -173,9 +134,12 @@ export default function ProfileOverview() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className={`font-medium ${dark ? "text-zinc-100" : "text-gray-900"}`}>{d.item?.name}</p>
-                    <p className={`mt-1 text-sm ${dark ? "text-zinc-400" : "text-gray-600"}`}>
-                      {cinemaMap.get(String(d.booking.cinemaId)) || "Unknown cinema"}
-                    </p>
+                    {(() => {
+                      const place = cinemaMap.get(String(d.booking.cinemaId)) || (d.item as { venueLabel?: string } | null)?.venueLabel;
+                      return place ? (
+                        <p className={`mt-1 text-sm ${dark ? "text-zinc-400" : "text-gray-600"}`}>{place}</p>
+                      ) : null;
+                    })()}
                   </div>
                   <span
                     className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
@@ -193,9 +157,6 @@ export default function ProfileOverview() {
                     <CalendarDays className="h-3.5 w-3.5" />
                     {d.booking.date} • {d.booking.slot}
                   </span>
-                  <span className={`rounded-full px-2 py-1 ring-1 ${dark ? "bg-zinc-800/80 ring-zinc-700" : "bg-white ring-gray-200"}`}>
-                    Seats {d.booking.seatIds.join(", ")}
-                  </span>
                 </div>
               </article>
             ))}
@@ -205,10 +166,8 @@ export default function ProfileOverview() {
         <div className="space-y-4">
           <div
             className={`rounded-2xl border p-5 shadow-sm ${
-              dark
-                ? "border-zinc-800 bg-[#18181b]"
-                : "border-gray-200 bg-white"
-            }`}
+              dark ? "border-zinc-800 bg-[#18181b]" : "border-gray-200 bg-white"
+            } ${isPro ? "pro-gold-card" : ""}`}
           >
             <h3 className={`font-semibold ${dark ? "text-zinc-100" : "text-gray-900"}`}>Account Snapshot</h3>
             <div className="mt-4 space-y-3 text-sm">

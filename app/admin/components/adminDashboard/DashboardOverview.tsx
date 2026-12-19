@@ -165,7 +165,7 @@ export default function DashboardOverview({ dashboard, loading }: DashboardOverv
 
   const format = (value: number) => formatMeasure(value, measure);
   const measureLabel = MEASURES.find((item) => item.key === measure)?.label ?? "";
-  const venueTitle = category === "movies" ? "Theatre-wise" : category === "trains" ? "Route-wise" : category === "all" ? "Theatre & venue-wise" : "Venue-wise";
+  const venueTitle = category === "movies" ? "Theatre-wise" : category === "all" ? "Theatre & venue-wise" : "Venue-wise";
 
   const trend = trendRows(sold, measure);
   const venues = topRows(group(sold, "venue", measure));

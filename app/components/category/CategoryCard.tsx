@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 /**
  * The card chrome used by the movies grid, shared so every category grid
- * (sports / gaming / trains) sits on the same surface, radius and hover lift.
+ * (sports / gaming) sits on the same surface, radius and hover lift.
  */
 const CARD_BASE =
     "relative overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.08)] transition-all duration-300 ease-out dark:border-zinc-800/80 dark:bg-zinc-900/90";
@@ -138,7 +138,7 @@ export function CategoryPosterSkeleton() {
     );
 }
 
-/** Loading placeholder for the wider detail cards (sports, trains). */
+/** Loading placeholder for the wider detail cards (sports, gaming). */
 export function CategoryCardSkeleton({ className = "h-[220px]" }: { className?: string }) {
     return (
         <div className={`${CARD_SHELL} p-2`}>

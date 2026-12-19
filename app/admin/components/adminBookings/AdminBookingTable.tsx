@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { resolveCinemaName } from "@/lib/ticketShare";
 import AdminFilterModal from "../shared/AdminFilterModal";
 
-export type BookingType = "movies" | "events" | "sports" | "plays" | "gaming" | "trains";
+export type BookingType = "movies" | "events" | "sports" | "plays" | "gaming";
 
 export type BookingRow = {
     _id: string;
@@ -60,7 +60,6 @@ const TYPE_LABELS: Record<BookingType, string> = {
     sports: "Sport",
     plays: "Play",
     gaming: "Gaming & Esports",
-    trains: "Transit & Trains",
 };
 
 const STATUS_COLORS: Record<string, { bg: string; text: string; border: string }> = {

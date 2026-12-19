@@ -31,12 +31,13 @@ export function useSectionBooking(key: SectionKey) {
     /** Optimistic: stays open until we know otherwise, so nothing flickers. */
     enabled: live && section?.bookingEnabled !== false,
     loaded,
-    message: live ? section?.message?.trim() || DEFAULT_DISABLED_MESSAGE : COMING_SOON_MESSAGE,
+    message: live ? section?.message?.trim() || DEFAULT_DISABLED_MESSAGE : comingSoonMessage(key, section?.label),
     label: section?.label ?? key,
   };
 }
 
-const COMING_SOON_MESSAGE = "IPL 2027 fixtures will go live soon.";
+const comingSoonMessage = (key: SectionKey, label?: string) =>
+  key === "sports" ? "IPL 2027 fixtures will go live soon." : `${label || key} is coming soon.`;
 
 export const SECTION_DISABLED_TITLE = "Booking is currently unavailable";
 

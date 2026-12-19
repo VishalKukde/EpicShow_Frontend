@@ -5,6 +5,7 @@ import { BellRing, Eye, EyeOff, Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { useSectionStore, type SectionSetting } from "@/store/sectionStore";
+import SectionConfirmModal from "../shared/SectionConfirmModal";
 
 type SportsSection = SectionSetting & { waitingForLaunch?: number };
 
@@ -12,7 +13,7 @@ type SportsSection = SectionSetting & { waitingForLaunch?: number };
  * Hide Sports behind the "IPL 2027 coming soon" page, or make it live.
  * Going live emails and notifies everyone who tapped "Notify me".
  */
-export default function SportsVisibilityCard() {
+export default function SportsVisibilityCard({ inline = false }: { inline?: boolean }) {
   const [section, setSection] = useState<SportsSection | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -66,8 +67,8 @@ export default function SportsVisibilityCard() {
   if (!section) {
     return (
       <div
-        style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 18 }}
-        className="flex items-center gap-2 p-4 text-xs font-semibold"
+        style={inline ? undefined : { background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 18 }}
+        className={`flex items-center gap-2 text-xs font-semibold ${inline ? "" : "p-4"}`}
       >
         {loadFailed ? (
           <>
@@ -86,37 +87,89 @@ export default function SportsVisibilityCard() {
   const live = section.live !== false;
   const waiting = section.waitingForLaunch ?? 0;
 
+  if (inline) {
+    return (
+      <>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <span
+            title={live ? "Customers can see matches and book tickets." : `Customers see the coming soon page. ${waiting} waiting to be notified.`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
+              live ? "bg-emerald-500/15 text-emerald-500" : "bg-indigo-500/15 text-indigo-500 dark:text-indigo-400"
+            }`}
+          >
+            {live ? <Eye size={12} /> : <EyeOff size={12} />}
+            Website: {live ? "Live" : "Hidden"}
+            {!live && waiting > 0 && (
+              <span className="inline-flex items-center gap-1 normal-case tracking-normal">
+                <BellRing size={11} /> {waiting}
+              </span>
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={() => setConfirmHide(true)}
+            disabled={saving}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11.5px] font-black transition disabled:opacity-60 ${
+              live ? "border hover:bg-slate-500/10" : "bg-indigo-600 text-white hover:bg-indigo-500"
+            }`}
+            style={live ? { borderColor: "var(--admin-border)", color: "var(--admin-text)" } : undefined}
+          >
+            {live ? <EyeOff size={13} /> : <Eye size={13} />}
+            {live ? "Hide from users" : "Make live"}
+          </button>
+        </div>
+        {confirmHide && (
+          <SectionConfirmModal
+            title={live ? "Hide Sports from customers?" : "Make Sports live?"}
+            body={
+              live
+                ? "Customers will see the “IPL 2027 coming soon” page with a Notify me button, and booking will be blocked."
+                : waiting > 0
+                  ? `Sports will appear on the website and booking opens. ${waiting} ${waiting === 1 ? "person" : "people"} waiting will be notified.`
+                  : "Sports will appear on the website and booking opens."
+            }
+            confirmLabel={live ? "Yes, hide" : "Yes, make live"}
+            tone={live ? "warning" : "primary"}
+            busy={saving}
+            onConfirm={() => setLive(!live)}
+            onCancel={() => setConfirmHide(false)}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
     <div
-      style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 18 }}
-      className="flex flex-wrap items-center justify-between gap-4 p-4"
+      style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
+      className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <span
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
             live ? "bg-emerald-500/15 text-emerald-500" : "bg-indigo-500/15 text-indigo-500 dark:text-indigo-400"
           }`}
         >
-          {live ? <Eye size={18} /> : <EyeOff size={18} />}
+          {live ? <Eye size={15} /> : <EyeOff size={15} />}
         </span>
         <div className="min-w-0">
-          <p style={{ color: "var(--admin-text)" }} className="m-0 flex flex-wrap items-center gap-2 text-sm font-extrabold">
+          <p style={{ color: "var(--admin-text)" }} className="m-0 flex flex-wrap items-center gap-2 text-[13px] font-extrabold">
             Sports on the website
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+              className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
                 live ? "bg-emerald-500/15 text-emerald-500" : "bg-indigo-500/15 text-indigo-500 dark:text-indigo-400"
               }`}
             >
               {live ? "Live" : "Hidden"}
             </span>
           </p>
-          <p style={{ color: "var(--admin-text-secondary)" }} className="m-0 mt-1 text-xs font-medium">
+          <p style={{ color: "var(--admin-text-secondary)" }} className="m-0 mt-0.5 text-[11px] font-medium">
             {live
               ? "Customers can see matches and book tickets. Hide it to show an “IPL 2027 coming soon” page instead."
               : "Customers see an “IPL 2027 coming soon” page with a Notify me button. Booking is blocked."}
           </p>
           {!live && (
-            <p style={{ color: "var(--admin-text-secondary)" }} className="m-0 mt-1.5 flex items-center gap-1.5 text-xs font-bold">
+            <p style={{ color: "var(--admin-text-secondary)" }} className="m-0 mt-0.5 flex items-center gap-1.5 text-[11px] font-bold">
               <BellRing size={13} className="text-indigo-500" />
               {waiting} {waiting === 1 ? "person is" : "people are"} waiting. They are notified when you go live.
             </p>
@@ -124,7 +177,7 @@ export default function SportsVisibilityCard() {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         {live && confirmHide ? (
           <>
             <span style={{ color: "var(--admin-text-secondary)" }} className="text-xs font-bold">
@@ -134,7 +187,7 @@ export default function SportsVisibilityCard() {
               type="button"
               onClick={() => setConfirmHide(false)}
               disabled={saving}
-              className="cursor-pointer rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-500/10"
+              className="cursor-pointer rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold text-slate-400 hover:bg-slate-500/10"
             >
               Cancel
             </button>
@@ -142,7 +195,7 @@ export default function SportsVisibilityCard() {
               type="button"
               onClick={() => setLive(false)}
               disabled={saving}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-700 px-4 py-2 text-xs font-black text-white transition hover:bg-slate-600 disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-700 px-3 py-1.5 text-[11.5px] font-black text-white transition hover:bg-slate-600 disabled:opacity-60"
             >
               {saving && <Loader2 size={13} className="animate-spin" />}
               Yes, hide
@@ -152,7 +205,7 @@ export default function SportsVisibilityCard() {
           <button
             type="button"
             onClick={() => setConfirmHide(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-black transition hover:bg-slate-500/10"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11.5px] font-black transition hover:bg-slate-500/10"
             style={{ borderColor: "var(--admin-border)", color: "var(--admin-text)" }}
           >
             <EyeOff size={14} />
@@ -163,7 +216,7 @@ export default function SportsVisibilityCard() {
             type="button"
             onClick={() => setLive(true)}
             disabled={saving}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-black text-white transition hover:bg-indigo-500 disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-[11.5px] font-black text-white transition hover:bg-indigo-500 disabled:opacity-60"
           >
             {saving ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
             Make live

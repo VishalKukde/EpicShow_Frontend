@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Film,Train,Trophy } from "lucide-react";
+import { Film,Trophy } from "lucide-react";
 import type {
 FlightSeatPreference,
 MovieSeatZone,
 SeatPreferenceCategory,
 SeatPreferences,
 SportSeatPreference,
-TrainSeatPreference,
 } from "./PreferenceTypes";
 import { ComingSoonChip } from "./ComingSoonChip";
 
@@ -48,12 +47,6 @@ const sportSeatOptions: SeatPreferenceGroup<SportSeatPreference>["options"] = [
   { value: "covered_upper", label: "Covered upper", description: "Shade and wide view" },
 ];
 
-const trainSeatOptions: SeatPreferenceGroup<TrainSeatPreference>["options"] = [
-  { value: "window", label: "Window", description: "View and privacy" },
-  { value: "lower_berth", label: "Lower berth", description: "Easy boarding" },
-  { value: "aisle", label: "Aisle", description: "Quick movement" },
-];
-
 const flightSeatOptions: SeatPreferenceGroup<FlightSeatPreference>["options"] = [
   { value: "window", label: "Window", description: "View and wall side" },
   { value: "aisle", label: "Aisle", description: "Easy access" },
@@ -82,14 +75,6 @@ export function BookingDefaultsCard({
       icon: <Trophy className="h-4 w-4" />,
       value: seatPreferences.sport,
       options: sportSeatOptions,
-    },
-    {
-      key: "train",
-      title: "Train",
-      subtitle: "Coach and berth",
-      icon: <Train className="h-4 w-4" />,
-      value: seatPreferences.train,
-      options: trainSeatOptions,
     },
   ] satisfies Array<SeatPreferenceGroup<string>>;
 

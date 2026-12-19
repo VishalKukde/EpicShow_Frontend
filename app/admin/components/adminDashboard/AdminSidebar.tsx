@@ -6,16 +6,20 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type 
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import { ACTIVE_PAGES, NAV_SECTIONS } from "./constants";
+import { InstallButton } from "@/components/pwa/Pwa";
 import type { ActivePage } from "./types";
 
 type AdminSidebarProps = {
   activeItem: ActivePage;
   onSelect: (item: ActivePage) => void;
+  /** Below 1024px the sidebar is a slide-out drawer: whether it is open. */
+  open?: boolean;
+  onClose?: () => void;
 };
 
 const SIDEBAR_SCROLL_KEY = "epicshow-admin-sidebar-scroll";
 
-export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps) {
+export default function AdminSidebar({ activeItem, onSelect, open = false, onClose }: AdminSidebarProps) {
   const router = useRouter();
   const { logout } = useAuth();
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -40,7 +44,16 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
       window.sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(scrollRef.current.scrollTop));
     }
     onSelect(item);
+    onClose?.();
   }
+
+  // Escape closes the drawer.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose?.();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   function handleSidebarScroll(event: UIEvent<HTMLDivElement>) {
     window.sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(event.currentTarget.scrollTop));
@@ -74,7 +87,14 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
   }, []);
 
   return (
-    <aside className="hidden h-screen w-[260px] min-w-[260px] select-none flex-col border-r border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 lg:flex">
+    <>
+    {open && <div aria-hidden onClick={onClose} className="fixed inset-0 z-[55] bg-slate-950/55 backdrop-blur-[2px] lg:hidden" />}
+    <aside
+      aria-label="Admin navigation"
+      className={`fixed inset-y-0 left-0 z-[60] flex h-[100dvh] w-[min(280px,85vw)] min-w-0 select-none flex-col border-r border-slate-200 bg-white text-slate-900 shadow-2xl transition-transform duration-200 ease-out dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 lg:static lg:z-auto lg:h-screen lg:w-[260px] lg:min-w-[260px] lg:translate-x-0 lg:shadow-none ${
+        open ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
       {/* Top Admin Brand Banner */}
       <button
         type="button"
@@ -117,6 +137,9 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
 
       {/* Logout Footer Section */}
       <div className="border-t border-slate-200 px-4 py-3 dark:border-slate-800">
+        <div className="mb-2 empty:hidden lg:hidden">
+          <InstallButton compact />
+        </div>
         <button
           type="button"
           disabled={loggingOut}
@@ -127,38 +150,38 @@ export default function AdminSidebar({ activeItem, onSelect }: AdminSidebarProps
           <span>{loggingOut ? "Logging out..." : "Sign Out Session"}</span>
         </button>
       </div>
+    </aside>
+    {/* Logout Confirmation Modal */}
+    {showLogoutConfirm && (
+      <div className="admin-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+        <div className="admin-modal w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="text-lg font-black text-slate-900 dark:text-white m-0">Confirm Logout</h3>
+          <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-400 m-0">
+            Are you sure you want to end your active administrator session?
+          </p>
 
-      {/* Logout Confirmation Modal */}
-      {showLogoutConfirm && (
-        <div className="admin-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
-          <div className="admin-modal w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-            <h3 className="text-lg font-black text-slate-900 dark:text-white m-0">Confirm Logout</h3>
-            <p className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-400 m-0">
-              Are you sure you want to end your active administrator session?
-            </p>
-
-            <div className="mt-6 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setShowLogoutConfirm(false)}
-                disabled={loggingOut}
-                className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-xs font-extrabold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 disabled:opacity-60"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmLogout}
-                disabled={loggingOut}
-                className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-rose-700 disabled:opacity-60"
-              >
-                {loggingOut ? "Logging out..." : "Yes, Sign Out"}
-              </button>
-            </div>
+          <div className="mt-6 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setShowLogoutConfirm(false)}
+              disabled={loggingOut}
+              className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-xs font-extrabold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 disabled:opacity-60"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmLogout}
+              disabled={loggingOut}
+              className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-rose-700 disabled:opacity-60"
+            >
+              {loggingOut ? "Logging out..." : "Yes, Sign Out"}
+            </button>
           </div>
         </div>
-      )}
-    </aside>
+      </div>
+    )}
+    </>
   );
 }
 

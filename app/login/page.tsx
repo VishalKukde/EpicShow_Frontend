@@ -5,14 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Loader2, Lock, LogIn, Mail, ShieldCheck, User } from "lucide-react";
+import { Loader2, Lock, LogIn, Mail, ShieldCheck, Store, User } from "lucide-react";
 import AuthShell, { AuthError } from "@/components/auth/AuthShell";
 import AuthField from "@/components/auth/AuthField";
 import AdminLoginForm, { type AdminStep } from "@/components/auth/AdminLoginForm";
 import authStyles from "@/components/auth/authExtras.module.css";
 import Link from "next/link";
 
-type LoginTab = "customer" | "admin";
+type LoginTab = "customer" | "organizer" | "admin";
+const TAB_ORDER: LoginTab[] = ["customer", "organizer", "admin"];
 
 const SLIDE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -50,7 +51,7 @@ function LoginPageContent() {
 
     const redirectPath = searchParams.get("redirect");
 
-    async function signIn(email: string, password: string) {
+    async function signIn(email: string, password: string, isDemo = false) {
         const trimmedEmail = email.trim();
 
         if (!trimmedEmail || !password) {
@@ -61,8 +62,14 @@ function LoginPageContent() {
         try {
             setError(null);
             setLoading(true);
-            await login(trimmedEmail, password, rememberMe);
-            router.replace(safeRedirect(redirectPath));
+            const signedIn = await login(trimmedEmail, password, rememberMe);
+            // An explicit ?redirect= wins. Otherwise organizers go straight to their workspace,
+            // and anyone using the organizer tab lands on it too (new accounts see the application form).
+            // The demo account is a plain customer, so it never goes on to the organizer application.
+            const target = isDemo && redirectPath?.startsWith("/organizer") ? null : redirectPath;
+            if (target) router.replace(safeRedirect(target));
+            else if (signedIn?.role === "organizer" || (tab === "organizer" && signedIn?.role !== "admin")) router.replace("/organizer");
+            else router.replace("/");
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : "Login failed. Please try again.";
             setError(message);
@@ -77,21 +84,35 @@ function LoginPageContent() {
     }
 
     const isAdmin = tab === "admin";
+    const isOrganizer = tab === "organizer";
     const onCodeStep = isAdmin && adminStep === "code";
 
     return (
         <AuthShell
-            title={onCodeStep ? "Two-step verification" : isAdmin ? "Admin sign-in" : "Welcome back"}
+            title={onCodeStep ? "Two-step verification" : isAdmin ? "Admin sign-in" : isOrganizer ? "Organizer sign-in" : "Welcome back"}
             subtitle={
                 onCodeStep
                     ? "One more step. Enter the code from your authenticator app."
                     : isAdmin
                       ? "Sign in with your staff account."
-                      : "Sign in to manage your bookings and tickets."
+                      : isOrganizer
+                        ? "Sign in to manage your events, sales and payouts."
+                        : "Sign in to manage your bookings and tickets."
             }
             footer={
                 isAdmin ? (
                     <>{onCodeStep ? "Codes refresh every 30 seconds." : "Console access is limited to EpicShow staff accounts."}</>
+                ) : isOrganizer ? (
+                    <>
+                        Want to host events?{" "}
+                        <button
+                            type="button"
+                            onClick={() => router.push("/login?redirect=/organizer")}
+                            className="auth-link cursor-pointer font-bold hover:underline"
+                        >
+                            Apply as an organizer
+                        </button>
+                    </>
                 ) : (
                     <>
                         Don&rsquo;t have an account?{" "}
@@ -112,7 +133,7 @@ function LoginPageContent() {
             {/* Slides in from the side of the tab that was picked. */}
             <motion.div
                 key={tab}
-                initial={tabTouched && !reduceMotion ? { opacity: 0, x: isAdmin ? 36 : -36 } : false}
+                initial={tabTouched && !reduceMotion ? { opacity: 0, x: TAB_ORDER.indexOf(tab) >= 1 ? 36 : -36 } : false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.34, ease: SLIDE_EASE }}
             >
@@ -161,24 +182,29 @@ function LoginPageContent() {
                     </Link>
                 </div>
 
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="auth-primary-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    {loading ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
-                    {loading ? "Signing in..." : "Sign in"}
-                </button>
-
-                <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => void signIn(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password)}
-                    className="auth-demo-btn flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    <User size={16} />
-                    Use demo account
-                </button>
+                <div className="flex gap-2">
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="auth-primary-btn flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {loading ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
+                        {loading ? "Signing in..." : "Sign in"}
+                    </button>
+                    {!isOrganizer && (
+                        <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => void signIn(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password, true)}
+                            title="Sign in with the demo account"
+                            aria-label="Use demo account"
+                            className="auth-demo-btn flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            <User size={16} />
+                            Demo
+                        </button>
+                    )}
+                </div>
             </form>
             </>
             )}
@@ -228,23 +254,24 @@ function LoginTabs({
     onChange: (tab: LoginTab) => void;
 }) {
     const tabs: { key: LoginTab; label: string; icon: typeof User }[] = [
-        { key: "customer", label: "Login", icon: User },
-        { key: "admin", label: "Login as Admin", icon: ShieldCheck },
+        { key: "customer", label: "Customer", icon: User },
+        { key: "organizer", label: "Organizer", icon: Store },
+        { key: "admin", label: "Admin", icon: ShieldCheck },
     ];
 
     return (
         <div
-            className="relative mb-5 grid grid-cols-2 gap-1 rounded-xl p-1"
+            className="relative mb-5 grid grid-cols-3 gap-1 rounded-xl p-1"
             style={{ background: "var(--auth-tab-track, rgba(120,130,160,0.12))" }}
             role="tablist"
         >
             {/* One highlight that glides between the tabs. */}
             <span
                 aria-hidden
-                className="absolute bottom-1 left-1 top-1 w-[calc(50%-6px)] rounded-lg shadow-sm transition-transform duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                className="absolute bottom-1 left-1 top-1 w-[calc(33.333%-5.33px)] rounded-lg shadow-sm transition-transform duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                 style={{
                     background: "var(--auth-card-bg, #fff)",
-                    transform: active === "admin" ? "translateX(calc(100% + 4px))" : "translateX(0)",
+                    transform: `translateX(calc(${TAB_ORDER.indexOf(active)} * (100% + 4px)))`,
                 }}
             />
             {tabs.map(({ key, label, icon: Icon }) => {

@@ -81,20 +81,18 @@ export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
   },
 ];
 
-export const BOOKING_TYPES = new Set<string>(["movies", "sports", "gaming", "trains", "events"]);
+export const BOOKING_TYPES = new Set<string>(["movies", "sports", "gaming", "events"]);
 
 export const ACTIVE_PAGES = new Set<string>([
   "dashboard",
   "movies",
   "sports",
   "gaming",
-  "trains",
   "events",
   "add-event",
   "add-movie",
   "add-sport",
   "add-gaming",
-  "add-train",
   "orders",
   "venues",
   "refunds",
@@ -125,7 +123,6 @@ export const CATEGORY_COLOR: Record<string, string> = {
   movies: "var(--admin-chart-movies)",
   sports: "var(--admin-chart-sports)",
   gaming: "var(--admin-chart-gaming)",
-  trains: "var(--admin-chart-trains)",
   events: "var(--admin-chart-events)",
 };
 
@@ -149,13 +146,11 @@ export const ADMIN_PAGE_ROUTES: Record<ActivePage, string> = {
   movies: "/admin/bookings/movies",
   sports: "/admin/bookings/sports",
   gaming: "/admin/bookings/gaming",
-  trains: "/admin/bookings/trains",
   events: "/admin/bookings/events",
   "add-event": "/admin/catalog/add-event",
   "add-movie": "/admin/catalog/add-movie",
   "add-sport": "/admin/catalog/add-sport",
   "add-gaming": "/admin/catalog/add-gaming",
-  "add-train": "/admin/catalog/add-train",
   orders: "/admin/operation/order",
   venues: "/admin/operation/venues",
   refunds: "/admin/operation/refunds",
@@ -191,7 +186,6 @@ export function getActivePageFromPath(pathname: string): ActivePage {
     if (leaf === "add-movie" || leaf === "movie") return "add-movie";
     if (leaf === "add-sport" || leaf === "sport") return "add-sport";
     if (leaf === "add-gaming" || leaf === "gaming") return "add-gaming";
-    if (leaf === "add-train" || leaf === "train") return "add-train";
     if (leaf === "add-event" || leaf === "event") return "add-event";
   }
 
@@ -236,8 +230,8 @@ export function isBookingType(value: ActivePage): value is BookingType {
 
 export function getActiveArea(activeItem: ActivePage) {
   if (activeItem === "dashboard") return "Overview";
-  if (["movies", "sports", "gaming", "trains", "events"].includes(activeItem)) return "Bookings";
-  if (["add-movie", "add-sport", "add-gaming", "add-train", "add-event", "approvals", "organizers"].includes(activeItem)) return "Marketplace";
+  if (["movies", "sports", "gaming", "events"].includes(activeItem)) return "Bookings";
+  if (["add-movie", "add-sport", "add-gaming", "add-event", "approvals", "organizers"].includes(activeItem)) return "Marketplace";
   if (["orders", "venues", "refunds", "customers"].includes(activeItem)) return "Operations";
   if (["coupons", "segments"].includes(activeItem)) return "Marketing";
   if (["revenue", "reporting", "payouts"].includes(activeItem)) return "Growth & Finance";

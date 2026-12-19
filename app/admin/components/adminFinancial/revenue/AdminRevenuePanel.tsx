@@ -116,7 +116,7 @@ export default function AdminRevenuePanel({ dashboard }: AdminRevenuePanelProps)
     // 1. Category-Wise Actual Sales 
     const categorySales = useMemo(() => {
         // Colours come from the validated dashboard palette, keyed by category, so
-        // Movies and Trains stay distinguishable and a missing category never shifts hues.
+        // Movies and Sports stay distinguishable and a missing category never shifts hues.
         const catMap: Record<string, { name: string; revenue: number; count: number; color: string }> = {
             movies: { name: "Movies", revenue: 0, count: 0, color: categoryColor("movies") },
             sports: { name: "Sports", revenue: 0, count: 0, color: categoryColor("sports") },

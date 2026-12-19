@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Clapperboard, Gamepad2, TrainFront, Trophy, type LucideIcon } from "lucide-react";
+import { Clapperboard, Gamepad2, Trophy, type LucideIcon } from "lucide-react";
 
 const PANEL_BG = "#0b1020";
 
@@ -10,7 +10,6 @@ const CATEGORIES: { label: string; color: string; icon: LucideIcon; meta: string
     { label: "Movies", color: "#3987e5", icon: Clapperboard, meta: "IMAX · Row H 14 · 7:30 PM" },
     { label: "Sports", color: "#d95926", icon: Trophy, meta: "Stand B 22 · Wankhede" },
     { label: "Gaming", color: "#199e70", icon: Gamepad2, meta: "Arena Pass · Finals" },
-    { label: "Trains", color: "#9085e9", icon: TrainFront, meta: "Coach A3 · Berth 24" },
 ];
 
 /** One perforated ticket stub. */

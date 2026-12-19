@@ -11,7 +11,7 @@ import {
   useState,
 } from "react";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
-import { ArrowLeft, Loader2, RefreshCw, SendHorizontal, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, MessageSquare, RefreshCw, SendHorizontal, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useThemeStore } from "@/store/themeStore";
 import { apiFetch } from "@/lib/api";
@@ -372,7 +372,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
       setChatUsers(users);
       setActiveUserId((current) => {
         if (current && users.some((item) => item.id === current)) return current;
-        return users[0]?.id ?? null;
+        return null; // nothing is open until the admin picks a chat
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to load chat users";
@@ -754,10 +754,20 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
     : latestAdminMessage?.sender?.avatar ?? null;
   const peerName = isAdmin ? activeChatUser?.name ?? "User" : "Support";
 
-  const renderMessageThread = (
+  const renderMessageThread = isAdmin && !activeUserId ? (
+    <section
+      className={`flex h-full min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 text-center ${dark ? "bg-zinc-950 text-zinc-400" : "bg-slate-50 text-slate-500"}`}
+    >
+      <span className={`grid h-12 w-12 place-items-center rounded-full ${dark ? "bg-zinc-900 text-zinc-300 ring-1 ring-zinc-800" : "bg-white text-slate-500 ring-1 ring-slate-200"}`}>
+        <MessageSquare className="h-5 w-5" />
+      </span>
+      <p className={`text-sm font-semibold ${dark ? "text-zinc-200" : "text-slate-700"}`}>Open a chat</p>
+      <p className="max-w-[16rem] text-xs leading-5">Select a user from the list to read and reply to their messages.</p>
+    </section>
+  ) : (
     <section className="flex h-full min-h-0 flex-1 flex-col overflow-hidden border border-slate-200 bg-white/80 dark:border-zinc-800 dark:bg-zinc-950/80">
       <header
-        className={`flex h-[4.5rem] shrink-0 items-center gap-3 border-b px-4 sm:px-5 ${dark
+        className={`flex shrink-0 items-center gap-3 border-b px-4 sm:px-5 ${isAdmin ? "h-14" : "h-[4.5rem]"} ${dark
           ? "border-zinc-800 bg-zinc-950/90 text-zinc-100"
           : "border-slate-200 bg-white/90 text-slate-900"
           }`}
@@ -781,7 +791,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
             <ChatAvatar
               name={peerName}
               avatar={peerAvatar}
-              sizeClass="h-11 w-11"
+              sizeClass={isAdmin ? "h-9 w-9" : "h-11 w-11"}
               toneClass={dark ? "bg-zinc-700" : "bg-slate-200"}
               textClass={dark ? "text-zinc-200" : "text-slate-700"}
             />
@@ -822,7 +832,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
 
       <div
         ref={messageListRef}
-        className={`chat-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5 ${dark ? "bg-zinc-950" : "bg-slate-50"
+        className={`chat-scroll min-h-0 flex-1 overflow-y-auto px-3 ${isAdmin ? "py-3" : "py-4"} sm:px-5 ${dark ? "bg-zinc-950" : "bg-slate-50"
           }`}
       >
         {loadingMessages ? (
@@ -849,13 +859,13 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
                     <ChatAvatar
                       name={senderName}
                       avatar={senderAvatar}
-                      sizeClass="h-7 w-7"
+                      sizeClass={isAdmin ? "h-6 w-6" : "h-7 w-7"}
                       toneClass={dark ? "bg-zinc-700" : "bg-slate-200"}
                       textClass={dark ? "text-zinc-200" : "text-slate-700"}
                     />
                   ) : null}
                   <article
-                    className={`relative max-w-[80%] rounded-[1.2rem] px-3 py-2.5 text-sm ${isMine
+                    className={`relative max-w-[80%] rounded-[1.2rem] ${isAdmin ? "px-2.5 py-1.5 text-[13px]" : "px-3 py-2.5 text-sm"} ${isMine
                       ? dark
                         ? "bg-zinc-700 text-zinc-50 rounded-br-[0.5rem]"
                         : "bg-slate-900 text-white rounded-br-[0.5rem]"
@@ -864,7 +874,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
                         : "bg-white text-slate-800 ring-1 ring-slate-200 rounded-bl-[0.5rem]"
                       }`}
                   >
-                    <p className="whitespace-pre-wrap break-words pr-11 leading-6 tracking-[0.01em]">
+                    <p className={`whitespace-pre-wrap break-words pr-11 ${isAdmin ? "leading-5" : "leading-6"} tracking-[0.01em]`}>
                       {message.text}
                     </p>
                     <p
@@ -884,7 +894,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
                     <ChatAvatar
                       name={senderName}
                       avatar={senderAvatar}
-                      sizeClass="h-7 w-7"
+                      sizeClass={isAdmin ? "h-6 w-6" : "h-7 w-7"}
                       toneClass={dark ? "bg-zinc-700" : "bg-slate-200"}
                       textClass={dark ? "text-zinc-200" : "text-slate-700"}
                     />
@@ -925,7 +935,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
 
       <form
         onSubmit={sendMessage}
-        className={`flex items-center gap-3 border-t p-3 sm:p-4 ${dark ? "border-zinc-800 bg-zinc-950/95" : "border-slate-200 bg-white/90"
+        className={`flex items-center gap-3 border-t ${isAdmin ? "p-2.5" : "p-3 sm:p-4"} ${dark ? "border-zinc-800 bg-zinc-950/95" : "border-slate-200 bg-white/90"
           }`}
       >
         <input
@@ -994,13 +1004,13 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
         {!isAdmin ? (
           renderMessageThread
         ) : (
-          <div className="grid h-full min-h-0 w-full gap-0 lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <div className="grid h-full min-h-0 w-full gap-0 lg:grid-cols-[17rem_minmax(0,1fr)]">
             <aside
               className={`flex h-full min-h-0 flex-col border-r ${dark ? "border-zinc-800 bg-zinc-950" : "border-slate-200 bg-slate-50"
                 } ${activeUserId ? "hidden lg:flex" : "flex"}`}
             >
               <header
-                className={`flex h-[4.5rem] shrink-0 items-center justify-between border-b px-4 ${dark ? "border-zinc-800 text-zinc-100" : "border-slate-200 text-slate-900"
+                className={`flex h-14 shrink-0 items-center justify-between border-b px-4 ${dark ? "border-zinc-800 text-zinc-100" : "border-slate-200 text-slate-900"
                   }`}
               >
                 <div>
@@ -1026,7 +1036,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
                     <Loader2 className="h-5 w-5 animate-spin text-indigo-500" />
                   </div>
                 ) : chatUsers.length ? (
-                  <div className="space-y-2">
+                  <div className="space-y-1">
                     {chatUsers.map((chatUser) => {
                       const isActive = chatUser.id === activeUserId;
                       const isTypingInList = typingConversationIds.includes(chatUser.id);
@@ -1036,7 +1046,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
                           key={chatUser.id}
                           type="button"
                           onClick={() => selectUserConversation(chatUser.id)}
-                          className={`w-full rounded-[1.2rem] border px-3 py-3 text-left transition-all duration-200 ${isActive
+                          className={`w-full rounded-xl border px-2.5 py-2 text-left transition-all duration-200 ${isActive
                             ? dark
                               ? "border-zinc-700 bg-zinc-800 shadow-sm"
                               : "border-slate-200 bg-white shadow-sm"
@@ -1049,7 +1059,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
                             <ChatAvatar
                               name={chatUser.name}
                               avatar={chatUser.avatar}
-                              sizeClass="h-8 w-8 mt-0.5"
+                              sizeClass="h-7 w-7 mt-0.5"
                               toneClass={dark ? "bg-zinc-700" : "bg-slate-200"}
                               textClass={dark ? "text-zinc-300" : "text-slate-700"}
                             />
@@ -1071,7 +1081,7 @@ const AssistantChat = forwardRef<AssistantChatHandle>(function AssistantChat(_, 
                                 </span>
                               </div>
 
-                              <div className="mt-1.5 flex items-center gap-2">
+                              <div className="mt-0.5 flex items-center gap-2">
                                 <p
                                   className={`truncate text-xs ${isTypingInList
                                     ? "font-medium text-emerald-500"

@@ -30,7 +30,7 @@ export default function WalletBalanceCard({
             ₹{walletBalance.toFixed(2)}
           </p>
           <p className={`mt-1 text-xs ${isDark ? "text-zinc-400" : "text-gray-500"}`}>
-            Instant checkout for movies, sports, trains & events
+            Instant checkout for movies, sports, gaming & events
           </p>
         </div>
 

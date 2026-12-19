@@ -39,7 +39,6 @@ export default function PreferencesPage() {
   const [seatPreferences, setSeatPreferences] = useState<SeatPreferences>(() => ({
     movie: user?.preferences?.seat?.movieSeat ?? "middle",
     sport: user?.preferences?.seat?.sportSeat ?? "center_view",
-    train: user?.preferences?.seat?.trainSeat ?? "window",
     flight: user?.preferences?.seat?.flightSeat ?? "window",
   }));
   const [defaultTicketCount, setDefaultTicketCount] = useState(2);
@@ -73,7 +72,6 @@ export default function PreferencesPage() {
   const seatPreferenceFields: Record<SeatPreferenceCategory, string> = {
     movie: "movieSeat",
     sport: "sportSeat",
-    train: "trainSeat",
     flight: "flightSeat",
   };
 

@@ -437,6 +437,17 @@ html.theme-dark .divide-y> :not([hidden])~ :not([hidden]) {
   border-color: var(--border) !important;
 }
 
+/* Pro member highlight: must out-rank the generic dark-theme ".border" rule above. */
+html.theme-dark .border.pro-gold-card,
+.pro-gold-card.pro-gold-card {
+  border-color: rgba(212, 175, 55, 0.6) !important;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.12), 0 0 18px -3px rgba(212, 175, 55, 0.3) !important;
+}
+html:not(.theme-dark) .pro-gold-card.pro-gold-card {
+  border-color: rgba(180, 130, 20, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(180, 130, 20, 0.1), 0 0 16px -4px rgba(180, 130, 20, 0.3) !important;
+}
+
 html.theme-dark .border-gray-100,
 html.theme-dark .border-gray-200,
 html.theme-dark .border-gray-300,
@@ -758,7 +769,7 @@ html {
   --admin-success-text: rgba(5, 150, 105, 1);
 
   /* ── Admin palette: ONE primary, ONE secondary, ONE accent ──────────────
-     Used across every admin screen and category (movies / sports / trains / gaming).
+     Used across every admin screen and category (movies / sports / gaming).
      Status colours (success / danger / warning) are the only other hues allowed. */
   --admin-primary: #6366f1;
   --admin-primary-strong: #4f46e5;
@@ -812,14 +823,13 @@ html {
   --admin-chart-movies: #2a78d6; /* blue   */
   --admin-chart-sports: #eb6834; /* orange */
   --admin-chart-gaming: #1baf7a; /* aqua   */
-  --admin-chart-trains: #4a3aa7; /* violet */
   --admin-chart-events: #eda100; /* yellow */
 
   /* Legacy aliases — prefer the per-category names above. */
   --admin-chart-1: var(--admin-chart-movies);
   --admin-chart-2: var(--admin-chart-sports);
   --admin-chart-3: var(--admin-chart-gaming);
-  --admin-chart-4: var(--admin-chart-trains);
+  --admin-chart-4: var(--admin-chart-events);
 }
 
 .admin-shell {
@@ -856,7 +866,6 @@ html.theme-dark {
   --admin-chart-movies: #3987e5;
   --admin-chart-sports: #d95926;
   --admin-chart-gaming: #199e70;
-  --admin-chart-trains: #9085e9;
   --admin-chart-events: #c98500;
 
   --admin-soft-solid: rgba(39, 39, 42, 1);
@@ -1646,4 +1655,14 @@ html.theme-dark .admin-modal {
   body.has-bottom-nav {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
+}
+
+
+/* ---- Admin shell: responsive spacing and table overflow ---- */
+.admin-shell{--admin-pad:24px}
+@media (max-width:1023px){.admin-shell{--admin-pad:16px}}
+@media (max-width:640px){
+  .admin-shell{--admin-pad:12px}
+  .admin-shell table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .admin-shell img,.admin-shell video{max-width:100%}
 }

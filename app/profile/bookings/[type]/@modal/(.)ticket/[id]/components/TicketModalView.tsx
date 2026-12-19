@@ -8,17 +8,13 @@ import {
   CalendarDays,
   Clock3,
   CreditCard,
-  Check,
-  Copy,
   Hash,
   MapPin,
   Ticket,
   ReceiptIndianRupee,
   RotateCcw,
-  TrainFront,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { toast } from "@/lib/toast";
 import { cinemas } from "@/app/movies/[id]/components/Cinemas";
 import { BOOKING_STATUS, SHOW_TYPE } from "@/constants/Constants";
 import type { Booking } from "@/types/Booking";
@@ -34,9 +30,9 @@ type TicketModalViewProps = {
   payment: Payment | null;
   show: { name: string; imageUrl?: string };
   closeHref: string;
-  /** Booking category (movies | sports | events | gaming | trains …) — drives labels. */
+  /** Booking category (movies | sports | events | gaming …) — drives labels. */
   type?: string;
-  /** Status to display when it differs from booking.status (trains mark past journeys expired). */
+  /** Status to display when it differs from booking.status. */
   displayStatus?: string;
   cancelEndpoint?: string;
   cancelMethod?: "PATCH" | "PUT";
@@ -49,7 +45,6 @@ const KICKER: Record<string, string> = {
   gaming: "Gaming pass",
   games: "Gaming pass",
   concerts: "Concert pass",
-  trains: "Train ticket",
 };
 
 const STATUS_TONE: Record<string, string> = {
@@ -131,19 +126,16 @@ export default function TicketModalView({
   cancelEndpoint,
   cancelMethod,
 }: TicketModalViewProps) {
-  const isTrain = booking.showType === SHOW_TYPE.TRAIN || type === "trains";
   const isMovie = booking.showType === SHOW_TYPE.MOVIE || type === "movies";
   const status = String(displayStatus || booking.status || "");
   const statusLabel = status === BOOKING_STATUS.UPCOMING ? "Upcoming" : status.replace(/_/g, " ");
-  const venue = isTrain
-    ? booking.cinemaId || "—"
-    : isMovie
-      ? cinemas.find((c) => c.id === booking.cinemaId)?.name || booking.cinemaId || "Unknown cinema"
-      : booking.cinemaId || "—";
-  const venueLabel = isTrain ? "Route" : isMovie ? "Cinema" : "Venue";
-  const timeLabel = isTrain ? "Departure" : isMovie ? "Show time" : "Start time";
+  const venue = isMovie
+    ? cinemas.find((c) => c.id === booking.cinemaId)?.name || booking.cinemaId || "Unknown cinema"
+    : booking.cinemaId || "—";
+  const venueLabel = isMovie ? "Cinema" : "Venue";
+  const timeLabel = isMovie ? "Show time" : "Start time";
   const seatLabel = booking.tickets?.length ? "Ticket codes" : "Seats";
-  const kicker = KICKER[type ?? ""] ?? (isTrain ? "Train ticket" : isMovie ? "Movie ticket" : "Ticket");
+  const kicker = KICKER[type ?? ""] ?? (isMovie ? "Movie ticket" : "Ticket");
 
   const seats = booking.seatIds ?? [];
   const paymentStatus = payment?.status ?? null;
@@ -216,19 +208,7 @@ export default function TicketModalView({
           </div>
 
           <div className={styles.sections}>
-            <Section title={isTrain ? "Journey" : "Booking"} icon={BadgeCheck}>
-              {isTrain ? (
-                <>
-                  <Row icon={Hash} label="PNR" value={<PnrValue pnr={booking.pnr} />} stack />
-                  <Row icon={TrainFront} label="Train" value={booking.trainName ? `${booking.trainName}${booking.trainNumber ? ` #${booking.trainNumber}` : ""}` : "—"} />
-                  <Row icon={CalendarDays} label="Journey date" value={formatDate(booking.date) ?? booking.date} />
-                  <Row icon={Clock3} label="Departure" value={booking.slot} />
-                  <Row icon={Clock3} label="Arrival" value={booking.arrivalTime || "—"} />
-                  <Row icon={MapPin} label="Route" value={venue} />
-                  <Row icon={Ticket} label="Seat status" value={formatSeatStatus(booking)} />
-                  <Row icon={Armchair} label="Seats" value={seats.length ? seats.join(", ") : "—"} />
-                </>
-              ) : (
+            <Section title="Booking" icon={BadgeCheck}>
                 <>
                   <Row icon={CalendarDays} label="Date" value={formatDate(booking.date) ?? booking.date} />
                   <Row icon={Clock3} label={timeLabel} value={booking.slot} />
@@ -240,7 +220,6 @@ export default function TicketModalView({
                   <Row icon={CalendarDays} label="Booked on" value={formatDate(booking.createdAt) ?? "—"} />
                   <Row icon={BadgeCheck} label="Status" value={<Chip tone={STATUS_TONE[status.toLowerCase()] ?? "tone-expired"}>{statusLabel}</Chip>} />
                 </>
-              )}
             </Section>
 
             <Section title="Payment" icon={CreditCard}>
@@ -307,8 +286,7 @@ export default function TicketModalView({
               amount={booking.amount}
               posterUrl={show.imageUrl}
               pdfRows={[
-                [isTrain ? "Train" : "Show", show.name],
-                ["PNR", isTrain ? booking.pnr : undefined],
+                ["Show", show.name],
                 [venueLabel, venue],
                 ["Date", formatDate(booking.date) ?? booking.date],
                 [timeLabel, booking.slot],
@@ -324,41 +302,4 @@ export default function TicketModalView({
       </div>
     </div>
   );
-}
-
-/** PNR with a copy button — trains only. */
-function PnrValue({ pnr }: { pnr?: string }) {
-  const [copied, setCopied] = useState(false);
-
-  if (!pnr) return <>—</>;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(pnr);
-      setCopied(true);
-      toast.success("PNR copied.");
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error("Unable to copy PNR right now.");
-    }
-  };
-
-  return (
-    <span className={styles.pnr}>
-      <span className={styles.mono}>{pnr}</span>
-      <button type="button" onClick={copy} className={styles.copyBtn} aria-label="Copy PNR">
-        {copied ? <Check className={styles.rowIcon} /> : <Copy className={styles.rowIcon} />}
-        {copied ? "Copied" : "Copy"}
-      </button>
-    </span>
-  );
-}
-
-function formatSeatStatus(booking: Booking) {
-  const status = booking.seatStatus
-    ? booking.seatStatus.replace(/_/g, " ").replace(/w/g, (char) => char.toUpperCase())
-    : "Confirmed";
-
-  if (!booking.waitlistNumbers?.length) return status;
-  return `${status} (${booking.waitlistNumbers.map((n) => `WL${n}`).join(", ")})`;
 }

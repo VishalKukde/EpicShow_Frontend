@@ -16,7 +16,7 @@ interface AuthContextType {
   accessToken: string | null;
   loading: boolean;
   register: (name: string, email: string, password: string, referralCode?: string) => Promise<void>;
-  login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<User | null>;
   adminLogin: (email: string, password: string, token: string) => Promise<string>;
   logout: () => Promise<void>;
   updateUser: (data: Partial<User>) => void;
@@ -182,6 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(data.user);
     setToken(data.accessToken);
     setAccessToken(data.accessToken);
+    return data.user ?? null;
   }
 
   /**

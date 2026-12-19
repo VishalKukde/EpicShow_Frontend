@@ -53,7 +53,6 @@ export const releases: Release[] = [
     releaseDate: "September 2026",
     status: "previous",
     features: [
-      { title: "Train Booking", status: "released" },
       { title: "AI Assistant", status: "released" },
       { title: "Admin Dashboard", status: "released" },
 

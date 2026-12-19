@@ -1,5 +1,6 @@
 "use client";
 
+import { InstallButton } from "@/components/pwa/Pwa";
 import { useAuth } from "@/context/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -10,11 +11,9 @@ import ProThemeModal from "./ProThemeModal";
 import {
   User,
   Settings,
-  Sparkles,
   ChevronRight,
   Ticket,
-  Crown,
-  BadgeCheck,
+  LogOut,
   Moon,
   Sun,
 } from "lucide-react";
@@ -32,12 +31,11 @@ type NavAction = {
 const MENU_ACTIONS: NavAction[] = [
   { icon: User, label: "My Profile", href: "/profile" },
   { icon: Ticket, label: "My Bookings", href: "/profile/bookings/movies" },
-  { icon: Crown, label: "Subscription", href: "/profile/subscription" },
   { icon: Settings, label: "Settings", href: "/profile/account-settings" },
 ];
 
 export default function ProfileDropdown() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { mode, isPro, changeTheme } = useThemePreference();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const closeUpgrade = useCallback(() => setUpgradeOpen(false), []);
@@ -106,8 +104,11 @@ export default function ProfileDropdown() {
     router.push(href);
   };
 
-  const membershipLabel = user.membership || "Free";
-  const isProMember = String(membershipLabel).toLowerCase() === "pro";
+  const handleLogout = async () => {
+    setOpen(false);
+    await logout();
+    router.replace("/login");
+  };
 
   return (
     <>
@@ -159,81 +160,62 @@ export default function ProfileDropdown() {
             className="absolute right-0 top-full pt-4"
           >
           <div
-            className={`w-[17rem] overflow-hidden rounded-3xl border shadow-[0_24px_60px_-16px_rgba(15,23,42,0.35)] ring-1 select-none ${dark
-                ? "border-zinc-700/70 bg-zinc-950 ring-white/5"
-                : "border-slate-200 bg-white ring-black/5"
+            className={`relative w-[16.5rem] overflow-hidden rounded-[22px] border select-none ${dark
+                ? "border-white/10 bg-gradient-to-b from-zinc-900/95 to-zinc-950/95 shadow-[0_28px_70px_-18px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
+                : "border-slate-200/80 bg-gradient-to-b from-white to-slate-50/80 shadow-[0_28px_70px_-20px_rgba(30,41,59,0.35)] backdrop-blur-2xl"
               }`}
           >
-            <div
-              className={`px-3 pb-3 pt-3 ${dark
-                  ? "bg-[radial-gradient(circle_at_top_right,rgba(79,70,229,0.22),transparent_58%),linear-gradient(180deg,rgba(39,39,42,0.95),rgba(24,24,27,0.98))]"
-                  : "bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.14),transparent_58%),linear-gradient(180deg,#ffffff,#f8fafc)]"
-                }`}
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  className={`relative h-10 w-10 rounded-4xl p-[2px] ${user?.membership === "pro"
-                      ? "bg-gradient-to-tr from-amber-400/40 to-amber-400/10 ring-1 ring-amber-400/30"
-                      : ""
-                    }`}
-                >
-                  <div className="relative h-full w-full overflow-hidden rounded-2xl border border-white/50 shadow-sm">
-                    <Image
-                      src={user.avatar || "/assets/profiles/user.webp"}
-                      alt="Profile avatar"
-                      fill
-                      className="object-cover"
-                      sizes="40px"
-                    />
-                  </div>
-                </div>
+            <div aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/80 to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-indigo-500/10 blur-2xl" />
 
-                <div className="min-w-0 flex-1">
-                  <p className={`truncate text-sm font-semibold ${dark ? "text-zinc-100" : "text-slate-900"}`}>
-                    {user.name}
-                  </p>
-                  <p className={`truncate text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
-                    {user.email}
-                  </p>
-                </div>
+            <p className={`relative px-5 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[0.2em] ${dark ? "text-zinc-500" : "text-slate-400"}`}>
+              Account
+            </p>
 
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] ${isProMember
-                      ? dark
-                        ? "border-amber-400/40 bg-amber-400/10 text-amber-200"
-                        : "border-amber-200 bg-amber-50 text-amber-700"
-                      : dark
-                        ? "border-indigo-400/40 bg-indigo-400/10 text-indigo-200"
-                        : "border-indigo-200 bg-indigo-50 text-indigo-700"
-                    }`}
-                >
-                  <Sparkles className="h-3 w-3" />
-                  {membershipLabel}
-                </span>
-              </div>
-
-            </div>
-
-            <div className="p-1.5">
+            <div className="relative px-2 pb-1">
               {MENU_ACTIONS.map((item) => (
                 <MenuItem
                   key={item.label}
                   dark={dark}
-                  icon={<item.icon className="h-4 w-4" />}
+                  icon={<item.icon className="h-3.5 w-3.5" />}
                   label={item.label}
                   onClick={() => handleNavigate(item.href)}
                   highlight={item.highlight}
                 />
               ))}
+              <div className="px-1 py-1 empty:hidden lg:hidden [&>button]:w-full [&>button]:justify-center">
+                <InstallButton site compact />
+              </div>
+            </div>
+
+            <div className="relative px-2">
+              <div className={`mx-3 mb-1 h-px bg-gradient-to-r from-transparent to-transparent ${dark ? "via-white/12" : "via-slate-300/70"}`} />
+              <button
+                type="button"
+                onClick={handleLogout}
+                className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-[13px] font-semibold transition ${
+                  dark ? "text-rose-300 hover:bg-rose-500/10" : "text-rose-600 hover:bg-rose-50"
+                }`}
+              >
+                <span
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-xl border transition ${
+                    dark ? "border-rose-400/20 bg-rose-500/10 text-rose-300" : "border-rose-100 bg-rose-50 text-rose-500"
+                  }`}
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </span>
+                Log out
+              </button>
             </div>
 
             <ThemeSwitch mode={mode} isPro={isPro} onSelect={handleThemeSelect} />
 
-            <div className={`px-3 pb-3 pt-2 text-[11px] ${dark ? "text-zinc-500" : "text-slate-500"}`}>
-              <div className="inline-flex items-center gap-1">
-                <BadgeCheck className="h-3.5 w-3.5" />
-                Account secured and active
-              </div>
+            <div className={`relative mt-3 flex items-center gap-2 border-t px-5 py-3 text-[11px] font-medium ${dark ? "border-white/8 bg-black/20 text-zinc-500" : "border-slate-200/70 bg-slate-100/60 text-slate-500"}`}>
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              </span>
+              Account secured and active
             </div>
           </div>
           </motion.div>
@@ -262,16 +244,16 @@ function ThemeSwitch({
   ];
 
   return (
-    <div className={`mx-3 border-t pt-3 ${dark ? "border-zinc-800" : "border-slate-100"}`}>
-      <p className={`mb-2 text-xs font-semibold ${dark ? "text-zinc-400" : "text-slate-500"}`}>Appearance</p>
+    <div className="relative px-5 pt-3">
+      <p className={`mb-2 text-[10px] font-bold uppercase tracking-[0.2em] ${dark ? "text-zinc-500" : "text-slate-400"}`}>Appearance</p>
       <div
         role="group"
         aria-label="Theme"
-        className={`relative grid grid-cols-2 rounded-xl p-1 ${dark ? "bg-zinc-900" : "bg-slate-100"}`}
+        className={`relative grid grid-cols-2 rounded-2xl border p-1 ${dark ? "border-white/8 bg-black/30" : "border-slate-200 bg-slate-100/80"}`}
       >
         <span
           aria-hidden
-          className={`absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-lg shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-xl shadow-md transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             dark ? "translate-x-full bg-indigo-600" : "translate-x-0 bg-white"
           }`}
         />
@@ -283,7 +265,7 @@ function ThemeSwitch({
               type="button"
               aria-pressed={selected}
               onClick={() => onSelect(value)}
-              className={`relative z-10 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-[13px] font-semibold transition-colors ${
+              className={`relative z-10 flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-1.5 text-[12px] font-semibold transition-colors ${
                 selected
                   ? dark
                     ? "text-white"
@@ -324,24 +306,24 @@ function MenuItem({
   return (
     <button
       onClick={onClick}
-      className={`group flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-sm font-medium transition cursor-pointer ${highlight
+      className={`group flex w-full items-center justify-between rounded-2xl px-3 py-2 text-[13px] font-semibold transition cursor-pointer ${highlight
           ? dark
             ? "bg-gradient-to-r from-indigo-500/18 to-violet-500/18 text-indigo-100 ring-1 ring-indigo-400/35 hover:bg-gradient-to-r hover:from-indigo-500/25 hover:to-violet-500/25"
             : "bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-700 ring-1 ring-indigo-200 hover:from-indigo-100 hover:to-violet-100"
           : dark
-            ? "text-zinc-200 hover:bg-zinc-900 hover:text-white"
-            : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+            ? "text-zinc-200 hover:bg-white/5 hover:text-white"
+            : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
         }`}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         <span
-          className={`inline-flex h-6 w-6 items-center justify-center rounded-md transition ${highlight
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-xl border transition ${highlight
               ? dark
                 ? "bg-indigo-500/20 text-indigo-200"
                 : "bg-indigo-100 text-indigo-700"
               : dark
-                ? "bg-zinc-800 text-zinc-400 group-hover:bg-zinc-700 group-hover:text-indigo-300"
-                : "bg-slate-100 text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-600"
+                ? "border-white/8 bg-white/5 text-zinc-400 group-hover:border-indigo-400/30 group-hover:bg-indigo-500/15 group-hover:text-indigo-300"
+                : "border-slate-200 bg-white text-slate-500 shadow-sm group-hover:border-indigo-200 group-hover:bg-indigo-50 group-hover:text-indigo-600"
             }`}
         >
           {icon}
@@ -349,7 +331,7 @@ function MenuItem({
         {label}
       </div>
       <ChevronRight
-        className={`h-4 w-4 transition-transform group-hover:translate-x-0.5 ${highlight
+        className={`h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 ${highlight
             ? dark
               ? "text-indigo-200"
               : "text-indigo-600"

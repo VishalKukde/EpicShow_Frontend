@@ -11,7 +11,6 @@ type FooterLink = { label: string; href: string };
 const BOOK_LINKS: FooterLink[] = [
   { label: "Movies", href: "/movies" },
   { label: "Sports", href: "/sports" },
-  { label: "Trains", href: "/trains" },
   { label: "Gaming", href: "/gaming" },
   { label: "Events", href: "/events" },
 ];

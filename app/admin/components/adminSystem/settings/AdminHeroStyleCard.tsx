@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Clapperboard, Loader2, Trophy } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clapperboard, Gamepad2, Loader2, Trophy } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { useSectionStore } from "@/store/sectionStore";
@@ -12,12 +12,26 @@ import SportsHero, {
   type HeroStat,
   type SportsHeroStyle,
 } from "@/app/sports/components/SportsHero";
-import MoviesHero, {
-  MOVIES_HERO_META,
-  MOVIES_HERO_STYLES,
-  isMoviesHeroStyle,
-  type MoviesHeroStyle,
-} from "@/app/movies/components/MoviesHero";
+
+import CategoryShowcaseHero, {
+  SHOWCASE_HERO_META,
+  SHOWCASE_HERO_STYLES,
+  isShowcaseHeroStyle,
+  type ShowcaseHeroStyle,
+} from "@/app/components/category/CategoryShowcaseHero";
+
+const EVENT_STATS = [
+  { label: "Events", value: 48 },
+  { label: "Upcoming", value: 21 },
+  { label: "Cities", value: 9 },
+  { label: "Categories", value: 6 },
+];
+
+const GAMING_STATS = [
+  { label: "Shows", value: 32 },
+  { label: "Upcoming", value: 14 },
+  { label: "Cities", value: 8 },
+];
 
 const SAMPLE_STATS: HeroStat[] = [
   { label: "Matches", value: 74 },
@@ -65,7 +79,7 @@ function HeroPreview({ render, style }: { render: Preview; style: string }) {
 }
 
 type PickerConfig = {
-  key: "sports" | "movies";
+  key: "sports" | "movies" | "events" | "gaming";
   title: string;
   description: string;
   icon: React.ReactNode;
@@ -97,11 +111,33 @@ const PICKERS: PickerConfig[] = [
     title: "Movies page hero",
     description: "Pick the design shown at the top of the Movies page.",
     icon: <Clapperboard size={18} />,
-    styles: MOVIES_HERO_STYLES,
-    fallback: "classic",
-    isStyle: isMoviesHeroStyle,
-    meta: MOVIES_HERO_META,
-    render: (style) => <MoviesHero style={style as MoviesHeroStyle} stats={MOVIE_STATS} />,
+    styles: SHOWCASE_HERO_STYLES,
+    fallback: "beams",
+    isStyle: isShowcaseHeroStyle,
+    meta: SHOWCASE_HERO_META,
+    render: (style) => <CategoryShowcaseHero variant="movies" style={style as ShowcaseHeroStyle} stats={MOVIE_STATS} preview />,
+  },
+  {
+    key: "events",
+    title: "Events page hero",
+    description: "Pick the design shown at the top of the Events page.",
+    icon: <CalendarDays size={18} />,
+    styles: SHOWCASE_HERO_STYLES,
+    fallback: "beams",
+    isStyle: isShowcaseHeroStyle,
+    meta: SHOWCASE_HERO_META,
+    render: (style) => <CategoryShowcaseHero variant="events" style={style as ShowcaseHeroStyle} stats={EVENT_STATS} preview />,
+  },
+  {
+    key: "gaming",
+    title: "Gaming page hero",
+    description: "Pick the design shown at the top of the Gaming page.",
+    icon: <Gamepad2 size={18} />,
+    styles: SHOWCASE_HERO_STYLES,
+    fallback: "beams",
+    isStyle: isShowcaseHeroStyle,
+    meta: SHOWCASE_HERO_META,
+    render: (style) => <CategoryShowcaseHero variant="gaming" style={style as ShowcaseHeroStyle} stats={GAMING_STATS} preview />,
   },
 ];
 

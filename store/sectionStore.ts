@@ -3,14 +3,13 @@
 import { create } from "zustand";
 import { apiFetch } from "@/lib/api";
 
-export type SectionKey = "movies" | "sports" | "trains" | "gaming" | "events";
+export type SectionKey = "movies" | "sports" | "gaming" | "events";
 
-export const SECTION_KEYS: SectionKey[] = ["movies", "sports", "trains", "gaming", "events"];
+export const SECTION_KEYS: SectionKey[] = ["movies", "sports", "gaming", "events"];
 
 export const SECTION_LABELS: Record<SectionKey, string> = {
   movies: "Movies",
   sports: "Sports",
-  trains: "Trains",
   gaming: "Gaming",
   events: "Events",
 };

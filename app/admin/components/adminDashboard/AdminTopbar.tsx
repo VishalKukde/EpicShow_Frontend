@@ -11,6 +11,7 @@ import {
   Copy,
   Key,
   LogOut,
+  Menu,
   Mail,
   Moon,
   Phone,
@@ -51,9 +52,10 @@ type AdminProfile = {
 type AdminTopbarProps = {
   activeArea: string;
   activeLabel: string;
+  onMenu?: () => void;
 };
 
-export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProps) {
+export default function AdminTopbar({ activeArea, activeLabel, onMenu }: AdminTopbarProps) {
   const router = useRouter();
   const { logout, user } = useAuth();
   const mode = useThemeStore((state) => state.mode);
@@ -108,20 +110,29 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0 24px",
+        padding: "0 var(--admin-pad, 24px)",
         zIndex: 30,
       }}
-      className="select-none"
+      className="admin-topbar select-none"
     >
       {/* Left Section: Breadcrumb & Title */}
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+        <button
+          type="button"
+          onClick={onMenu}
+          aria-label="Open navigation menu"
+          className="admin-menu-btn grid lg:hidden"
+          style={{ width: 36, height: 36, borderRadius: 10, border: "1px solid var(--admin-border)", background: "var(--admin-surface)", color: "var(--admin-text)", placeItems: "center", cursor: "pointer", flexShrink: 0 }}
+        >
+          <Menu size={18} />
+        </button>
         <div
+          className="admin-topbar-tile hidden sm:grid"
           style={{
             width: 36,
             height: 36,
             borderRadius: 10,
             background: "var(--admin-button)",
-            display: "grid",
             placeItems: "center",
             color: "#FFFFFF",
             boxShadow: "0 4px 14px rgba(108, 99, 255, 0.28)",
@@ -129,8 +140,8 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
         >
           <ShieldCheck size={18} strokeWidth={2.2} />
         </div>
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div style={{ minWidth: 0 }}>
+          <div className="hidden sm:flex" style={{ alignItems: "center", gap: 6 }}>
             <span style={{ color: "var(--admin-text-muted)", fontSize: 10.5, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".06em" }}>
               Admin
             </span>
@@ -139,7 +150,7 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
               {activeArea}
             </span>
           </div>
-          <p style={{ margin: 0, color: "var(--admin-text)", fontSize: 14, fontWeight: 900, letterSpacing: "-.02em" }}>
+          <p style={{ margin: 0, color: "var(--admin-text)", fontSize: 14, fontWeight: 900, letterSpacing: "-.02em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {activeLabel}
           </p>
         </div>
@@ -192,7 +203,7 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
           className="cursor-pointer select-none"
         >
           {mode === "dark" ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-indigo-500 dark:text-indigo-400" />}
-          <span>{mode === "dark" ? "Light" : "Dark"}</span>
+          <span className="hidden sm:inline">{mode === "dark" ? "Light" : "Dark"}</span>
         </button>
 
         {/* Profile Button */}
@@ -240,10 +251,10 @@ export default function AdminTopbar({ activeArea, activeLabel }: AdminTopbarProp
               initials(displayName)
             )}
           </div>
-          <span style={{ color: "var(--admin-text)", fontSize: 12.5, fontWeight: 800 }}>
+          <span className="hidden max-w-[120px] truncate md:inline" style={{ color: "var(--admin-text)", fontSize: 12.5, fontWeight: 800 }}>
             {displayName}
           </span>
-          <ChevronDown size={14} style={{ color: "var(--admin-text-muted)" }} />
+          <ChevronDown size={14} className="hidden md:block" style={{ color: "var(--admin-text-muted)" }} />
         </motion.button>
       </div>
 

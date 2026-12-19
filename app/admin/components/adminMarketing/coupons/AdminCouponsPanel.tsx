@@ -1207,7 +1207,6 @@ export default function AdminCouponsPanel() {
                                         <option value="Movies">Movies</option>
                                         <option value="Sports">Sports</option>
                                         <option value="Gaming">Gaming & Esports</option>
-                                        <option value="Transit & Trains">Transit & Trains</option>
                                         <option value="All Categories">All Categories</option>
                                     </select>
                                 </div>

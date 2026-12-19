@@ -37,9 +37,9 @@ const faqItems = [
   },
   {
     category: "Account",
-    question: "How do I update my profile or saved passengers?",
+    question: "How do I update my profile?",
     answer:
-      "Go to Profile > Saved Passengers or Account Settings to manage your personal contact information, default passenger list, and security preferences.",
+      "Go to Profile or Account Settings to manage your personal contact information and security preferences.",
   },
   {
     category: "Security",
@@ -100,7 +100,7 @@ export default function FAQPage() {
             Frequently Asked Questions
           </h1>
           <p className={`text-xs font-medium ${dark ? "text-zinc-400" : "text-slate-500"} dark:text-zinc-400`}>
-            Instant answers for ticketing, train PNRs, payments, wallet top-ups, and account management.
+            Instant answers for ticketing, payments, wallet top-ups, and account management.
           </p>
         </div>
       </div>

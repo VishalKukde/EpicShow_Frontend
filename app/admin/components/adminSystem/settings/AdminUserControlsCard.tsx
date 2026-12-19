@@ -100,7 +100,7 @@ export default function AdminUserControlsCard() {
             <SettingCard
                 icon={<Ticket size={17} />}
                 title="Seats per booking"
-                description="How many seats a member of each tier can hold in one booking. Applies to movies, sports and trains."
+                description="How many seats a member of each tier can hold in one booking. Applies to movies, sports and gaming."
             >
                 <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
                     {(["free", "pro"] as const).map((tier) => (

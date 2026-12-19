@@ -15,6 +15,7 @@ export function PwaHead({ manifest, themeColor = "#4f46e5" }: { manifest: string
       <link rel="manifest" href={manifest} />
       <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       <meta name="theme-color" content={themeColor} />
+      <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-title" content="EpicShow" />
     </>
@@ -30,7 +31,7 @@ const isStandalone = () => window.matchMedia("(display-mode: standalone)").match
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 
 /** Shows nothing once installed. On iPhone, where browsers cannot prompt, it explains the manual step. */
-export function InstallButton({ dark = false, compact = false }: { dark?: boolean; compact?: boolean }) {
+export function InstallButton({ dark = false, compact = false, site = false }: { dark?: boolean; compact?: boolean; site?: boolean }) {
   const [event, setEvent] = useState<InstallEvent | null>(null);
   const [help, setHelp] = useState(false);
   const installed = useSyncExternalStore(subscribeStandalone, isStandalone, () => true);
@@ -46,7 +47,9 @@ export function InstallButton({ dark = false, compact = false }: { dark?: boolea
 
   if (installed || (!event && !ios)) return null;
 
-  const base = dark
+  const base = site
+    ? { background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text-primary)" }
+    : dark
     ? { background: "rgba(255,255,255,.06)", border: "1px solid rgba(148,163,184,.2)", color: "#f1f5f9" }
     : { background: "var(--admin-surface)", border: "1px solid var(--admin-border)", color: "var(--admin-text)" };
   return (

@@ -20,7 +20,6 @@ import {
 import { apiFetch } from "@/lib/api";
 import { hasMatchStarted } from "@/app/sports/data";
 import type { SportEvent } from "./AdminAddSportPanel";
-import SportsVisibilityCard from "./SportsVisibilityCard";
 
 type Filter = "UPCOMING" | "COMPLETED" | "HIDDEN" | "ALL";
 
@@ -364,26 +363,24 @@ export default function SportMatchManager({
   ];
 
   return (
-    <div className="space-y-5">
-      <SportsVisibilityCard />
-
+    <div className="space-y-3">
       {/* Toolbar */}
       <div
-        style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 18 }}
-        className="flex flex-wrap items-center justify-between gap-3 p-3"
+        style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
+        className="flex flex-wrap items-center justify-between gap-2 p-2"
       >
-        <div style={{ background: "var(--admin-soft)", border: "1px solid var(--admin-border)" }} className="flex items-center gap-1 rounded-xl p-1">
+        <div style={{ background: "var(--admin-soft)", border: "1px solid var(--admin-border)" }} className="flex items-center gap-0.5 rounded-lg p-0.5">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setFilter(tab.key)}
-              className={`cursor-pointer rounded-lg px-3.5 py-2 text-xs font-extrabold transition ${
+              className={`cursor-pointer rounded-md px-3 py-1.5 text-[11.5px] font-extrabold transition ${
                 filter === tab.key ? "bg-indigo-600 text-white shadow" : "text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
             >
               {tab.label}
-              <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] ${filter === tab.key ? "bg-white/20" : "bg-slate-500/15"}`}>
+              <span className={`ml-1 rounded-full px-1.5 text-[9.5px] ${filter === tab.key ? "bg-white/20" : "bg-slate-500/15"}`}>
                 {counts[tab.key]}
               </span>
             </button>
@@ -393,7 +390,7 @@ export default function SportMatchManager({
         <div className="flex flex-1 items-center justify-end gap-2">
           <div
             style={{ background: "var(--admin-soft)", border: "1px solid var(--admin-border)" }}
-            className="flex min-w-[200px] max-w-xs flex-1 items-center gap-2 rounded-xl px-3 py-2"
+            className="flex min-w-[180px] max-w-xs flex-1 items-center gap-2 rounded-lg px-2.5 py-1.5"
           >
             <Search size={14} className="text-slate-400" />
             <input
@@ -401,14 +398,14 @@ export default function SportMatchManager({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search team, venue, city…"
               style={{ color: "var(--admin-text)" }}
-              className="w-full bg-transparent text-xs font-semibold outline-none"
+              className="w-full bg-transparent text-[11.5px] font-semibold outline-none"
             />
           </div>
           <button
             type="button"
             onClick={onReload}
             disabled={loading}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-indigo-500 transition hover:bg-indigo-500/10 dark:border-slate-800 dark:text-indigo-400"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11.5px] font-bold text-indigo-500 transition hover:bg-indigo-500/10 dark:border-slate-800 dark:text-indigo-400"
           >
             {loading ? <Loader2 size={14} className="animate-spin" /> : <Database size={14} />}
             Refresh
@@ -435,7 +432,7 @@ export default function SportMatchManager({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {visible.map((item) => {
             const status = statusOf(item.date, item.time);
             const done = hasMatchStarted(item.date, item.time);
@@ -443,30 +440,30 @@ export default function SportMatchManager({
             return (
               <div
                 key={item._id}
-                style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 20 }}
-                className={`flex flex-col justify-between gap-4 p-5 shadow-lg transition hover:border-indigo-500/40 ${done || item.hidden ? "opacity-90" : ""}`}
+                style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 14 }}
+                className={`flex flex-col justify-between gap-2.5 p-3.5 shadow-sm transition hover:border-indigo-500/40 ${done || item.hidden ? "opacity-90" : ""}`}
               >
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-black uppercase text-indigo-500">
+                    <span className="truncate rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2 py-px text-[9.5px] font-black uppercase text-indigo-500">
                       {item.league}
                       {item.matchNo ? ` · ${item.matchNo}` : ""}
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5">
                       {item.hidden && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-500/30 bg-slate-500/15 px-2.5 py-0.5 text-[10px] font-black text-slate-400">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-500/30 bg-slate-500/15 px-2 py-px text-[9.5px] font-black text-slate-400">
                           <EyeOff size={11} /> Hidden
                         </span>
                       )}
-                      <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black ${status.tone}`}>{status.label}</span>
+                      <span className={`rounded-full border px-2 py-px text-[9.5px] font-black ${status.tone}`}>{status.label}</span>
                     </span>
                   </div>
 
-                  <h3 style={{ color: "var(--admin-text)" }} className="m-0 text-base font-black leading-tight">
+                  <h3 style={{ color: "var(--admin-text)" }} className="m-0 text-sm font-black leading-snug">
                     {item.teamA} <span className="text-xs text-indigo-500">VS</span> {item.teamB}
                   </h3>
 
-                  <div className="space-y-1.5 text-xs font-medium text-slate-400">
+                  <div className="space-y-1 text-[11px] font-medium text-slate-400">
                     <p className="m-0 flex items-center gap-1.5">
                       <CalendarClock size={14} className="text-indigo-500" />
                       <span>{prettyDate(item.date)}</span>
@@ -484,7 +481,7 @@ export default function SportMatchManager({
                   </div>
 
                   {item.prices && (
-                    <div className="flex items-center justify-between border-t border-slate-200 pt-2 text-[11px] font-mono dark:border-slate-800">
+                    <div className="flex items-center justify-between border-t border-slate-200 pt-1.5 text-[10.5px] font-mono dark:border-slate-800">
                       <span style={{ color: "var(--admin-text-secondary)" }}>Ticket rates</span>
                       <span className="font-bold text-indigo-500 dark:text-indigo-400">
                         ₹{item.prices.standard ?? 0} – ₹{item.prices.vip ?? 0}
@@ -497,11 +494,11 @@ export default function SportMatchManager({
                   <button
                     type="button"
                     onClick={() => setEditing(item)}
-                    className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition active:scale-95 ${
+                    className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl py-1.5 text-[11.5px] font-extrabold transition active:scale-95 ${
                       done ? "bg-emerald-500 text-white hover:bg-emerald-600" : "bg-indigo-600 text-white hover:bg-indigo-500"
                     }`}
                   >
-                    {done ? <CalendarPlus size={15} /> : <Pencil size={15} />}
+                    {done ? <CalendarPlus size={13} /> : <Pencil size={13} />}
                     {done ? "Reschedule" : "Edit"}
                   </button>
                   <button
@@ -510,7 +507,7 @@ export default function SportMatchManager({
                     disabled={togglingId === item._id}
                     aria-label={item.hidden ? `Show ${title} to customers` : `Hide ${title} from customers`}
                     title={item.hidden ? "Show to customers" : "Hide from customers"}
-                    className={`grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl border transition disabled:opacity-60 ${
+                    className={`grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border transition disabled:opacity-60 ${
                       item.hidden
                         ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-600 hover:text-white"
                         : "border-slate-500/30 bg-slate-500/10 text-slate-400 hover:bg-slate-600 hover:text-white"
@@ -523,7 +520,7 @@ export default function SportMatchManager({
                     onClick={() => onDelete(item._id, title)}
                     aria-label={`Delete ${title}`}
                     title="Delete match"
-                    className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 transition hover:bg-rose-600 hover:text-white"
+                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-500 transition hover:bg-rose-600 hover:text-white"
                   >
                     <Trash2 size={15} />
                   </button>

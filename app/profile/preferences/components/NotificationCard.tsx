@@ -37,7 +37,7 @@ export function NotificationCard({
         <ToggleRow
           dark={dark}
           title="Show reminders"
-          subtitle="Get a notification and email about 3 hours before your show or train"
+          subtitle="Get a notification and email about 3 hours before your show"
           checked={bookingReminders}
           onToggle={onToggleBookingReminders}
           icon={<Bell className="h-4 w-4" />}

@@ -14,8 +14,6 @@ const BOOKING_TYPE_META: Record<string, { label: string; category: string }> = {
     sports: { label: "Sports", category: "sports" },
     sport: { label: "Sports", category: "sports" },
     gaming: { label: "Gaming", category: "gaming" },
-    train: { label: "Train", category: "trains" },
-    trains: { label: "Train", category: "trains" },
     event: { label: "Event", category: "" },
 };
 

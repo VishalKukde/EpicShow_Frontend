@@ -53,16 +53,20 @@ export default function ApplyForm() {
   );
 
   return (
-    <div className="admin-shell" style={{ minHeight: "100vh", position: "relative", overflow: "hidden" }}>
+    <div className="admin-shell org-apply-root" style={{ height: "100dvh", position: "relative", overflow: "hidden" }}>
       <style>{`
-        .org-apply{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;max-width:1120px;margin:0 auto;padding:48px 24px;align-items:start}
+        @media(max-width:900px){.org-apply-root{height:auto!important;min-height:100dvh;overflow:visible!important}}
+        .org-apply{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;max-width:1120px;margin:0 auto;padding:40px 24px;height:100%;box-sizing:border-box;grid-template-rows:minmax(0,1fr);align-items:stretch}
+        .org-aside{align-self:start;max-height:100%;overflow-y:auto;scrollbar-width:none}
+        .org-aside::-webkit-scrollbar{display:none}
+        .org-form{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;align-self:start}
         .org-apply input:focus,.org-apply textarea:focus{border-color:var(--admin-primary);box-shadow:0 0 0 3px var(--admin-primary-soft)}
         .org-apply input,.org-apply textarea{transition:border-color .15s,box-shadow .15s;font-family:inherit}
-        @media(max-width:900px){.org-apply{grid-template-columns:1fr;padding:24px 16px 32px}.org-aside{position:static!important}}
+        @media(max-width:900px){.org-apply{grid-template-columns:1fr;grid-template-rows:none;height:auto;padding:24px 16px 32px}.org-aside{position:static!important;max-height:none;overflow:visible}.org-form{max-height:none;overflow:visible}}
       `}</style>
       <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(55% 40% at 15% 0%, var(--admin-primary-soft), transparent 70%), radial-gradient(45% 35% at 100% 10%, var(--admin-secondary-soft), transparent 70%)" }} />
       <div className="org-apply" style={{ position: "relative" }}>
-        <aside className="org-aside" style={{ position: "sticky", top: 48, display: "grid", gap: 22 }}>
+        <aside className="org-aside" style={{ display: "grid", gap: 22 }}>
           <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: "var(--admin-text-secondary)", textDecoration: "none" }}>
             <ArrowLeft size={14} /> Back to EpicShow
           </Link>
@@ -91,7 +95,7 @@ export default function ApplyForm() {
           </p>
         </aside>
 
-        <form onSubmit={submit} style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 24, padding: 28, display: "grid", gap: 16, boxShadow: "0 30px 60px -40px rgba(15,23,42,.35)" }}>
+        <form className="org-form" onSubmit={submit} style={{ background: "var(--admin-surface)", border: "1px solid var(--admin-border)", borderRadius: 24, padding: 28, display: "grid", gap: 16, boxShadow: "0 30px 60px -40px rgba(15,23,42,.35)" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
             {section(1, "Organization", "How attendees will see you")}
             <Field label="Organization name" span><input required style={input} value={f.name} onChange={set("name")} maxLength={120} /></Field>

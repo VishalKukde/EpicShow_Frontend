@@ -49,7 +49,6 @@ function formatPaymentStatus(status: string): PaymentStatus {
 function formatShowType(showType: string) {
   const value = (showType || "").toLowerCase();
   if (value === "movie") return "Movie";
-  if (value === "train") return "Train";
   if (value === "sport" || value === "sports") return "Sport";
   if (value === "event" || value === "events") return "Event";
   if (value === "gaming" || value === "games") return "Gaming";
@@ -105,7 +104,7 @@ export default function PaymentsPage() {
         const mapped = ((result?.transactions ?? []) as PaymentTransactionApiItem[]).map(
           (txn) => ({
             id: txn.id,
-            title: txn.title || (String(txn.showType || "").toLowerCase() === "train" ? "Train booking" : "Booking payment"),
+            title: txn.title || "Booking payment",
             date: formatDate(txn.date),
             showType: formatShowType(txn.showType),
             details: txn.details ?? null,

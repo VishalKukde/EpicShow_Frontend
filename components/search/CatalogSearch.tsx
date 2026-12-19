@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/api";
 import { toLocalDateString } from "@/lib/localDate";
 import styles from "./catalogSearch.module.css";
 
-type Category = "movies" | "events" | "sports" | "gaming" | "trains";
+type Category = "movies" | "events" | "sports" | "gaming";
 
 type SearchItem = {
   id: string;
@@ -35,10 +35,7 @@ type CatalogSearchProps = {
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 300;
 
-const buildHref = (category: Category, id: string, date: string) =>
-  category === "trains" && date > toLocalDateString()
-    ? `/trains/${id}?date=${date}`
-    : `/${category}/${id}`;
+const buildHref = (category: Category, id: string) => `/${category}/${id}`;
 
 const formatDay = (value: string) => {
   // A bare YYYY-MM-DD would otherwise be read as UTC midnight.
@@ -127,7 +124,7 @@ export default function CatalogSearch({ onSelect, inputRef, className = "" }: Ca
 
   const select = (index: number) => {
     const item = items[index];
-    if (item) onSelect(buildHref(item.category, item.id, date));
+    if (item) onSelect(buildHref(item.category, item.id));
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -160,7 +157,7 @@ export default function CatalogSearch({ onSelect, inputRef, className = "" }: Ca
             ref={inputRef}
             type="text"
             role="combobox"
-            aria-label="Search movies, events, sports, gaming and trains"
+            aria-label="Search movies, events, sports and gaming"
             aria-expanded={items.length > 0}
             aria-controls={listId}
             aria-autocomplete="list"
@@ -170,7 +167,7 @@ export default function CatalogSearch({ onSelect, inputRef, className = "" }: Ca
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search movies, events, sports, gaming, trains"
+            placeholder="Search movies, events, sports, gaming"
             className={styles.input}
           />
         </div>

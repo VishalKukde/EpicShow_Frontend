@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, CheckCircle2, Filter, MapPin, Sparkles } from "lucide-react";
 import PageTransition from "../components/PageTransition";
-import CategoryHero from "../components/CategoryHero";
+import CategoryShowcaseHero, { isShowcaseHeroStyle } from "../components/category/CategoryShowcaseHero";
+import { useSectionStore } from "@/store/sectionStore";
 import DateFilterSection from "../components/category/DateFilterSection";
 import {
   CategoryActionBar,
@@ -32,6 +33,8 @@ const toggle = (list: string[], value: string) =>
 export default function EventsPage() {
   const router = useRouter();
   const sectionBooking = useSectionBooking("events");
+  const sectionsLoaded = useSectionStore((s) => s.loaded);
+  const heroSetting = useSectionStore((s) => s.sections.events.heroStyle);
 
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,14 +89,23 @@ export default function EventsPage() {
   return (
     <PageTransition>
       <div className="bg-background min-h-screen select-none pb-12">
-        <CategoryHero title="Events" subtitle="Concerts, comedy, festivals and workshops" />
+        <CategoryShowcaseHero
+          variant="events"
+          style={sectionsLoaded ? (isShowcaseHeroStyle(heroSetting) ? heroSetting : "beams") : undefined}
+          loading={loading}
+          stats={[
+            { label: "Events", value: events.length },
+            { label: "Upcoming", value: events.filter((e) => !isPastEvent(e)).length },
+            { label: "Cities", value: availableCities.length },
+            { label: "Categories", value: availableCategories.length },
+          ]}
+        />
 
         {!sectionBooking.enabled && (
           <div className="max-w-7xl mx-auto px-5 mb-6">
             <SectionBookingBanner message={sectionBooking.message} />
           </div>
         )}
-
         <CategoryActionBar>
           <CategoryActionGroup>
             <CategoryBackButton onClick={() => router.replace("/")} />
