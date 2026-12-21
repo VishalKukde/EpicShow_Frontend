@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Badge, Btn, Empty, Field, Modal, Notice, Spinner, card, errorText, fmtDate, input, label, td, th } from "@/components/marketplace/ui";
 import { useOrganizer } from "./OrganizerContext";
 import { useOrgLoad } from "./useOrgLoad";
 
 type Member = { id: string; role: string; status: string; listingIds: string[]; user: { id: string; name: string; email: string; lastLogin?: string } };
-type DoorStaff = { id: string; name: string; enabled: boolean; listingIds: string[]; lastUsedAt?: string | null };
+type DoorStaff = { staffId: string | null; id: string; name: string; enabled: boolean; listingIds: string[]; lastUsedAt?: string | null };
 
 export function TeamPanel() {
   const { orgFetch, active } = useOrganizer();
@@ -15,7 +16,7 @@ export function TeamPanel() {
   const door = useOrgLoad<{ scanCode: string; staff: DoorStaff[] }>("/organizer/scanner-staff");
   const listings = useOrgLoad<{ listings: { _id: string; title: string }[] }>("/organizer/listings?limit=50");
   const activity = useOrgLoad<{ logs: { _id: string; action: string; actorName: string; actorRole: string; createdAt: string }[] }>("/organizer/activity");
-  const [form, setForm] = useState({ email: "", role: "event_manager", listingIds: [] as string[] });
+  const [shown, setShown] = useState<string[]>([]);
   const [msg, setMsg] = useState<{ tone: "red" | "green"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const writable = active?.organization.status === "active";
@@ -41,8 +42,6 @@ export function TeamPanel() {
       setBusy(false);
     }
   }
-  const scoped = form.role === "event_manager" || form.role === "checkin_staff";
-
   async function call(path: string, method: string, body?: object) {
     setBusy(true);
     setMsg(null);
@@ -61,37 +60,13 @@ export function TeamPanel() {
   return (
     <div style={{ display: "grid", gap: 14, paddingBottom: 32 }}>
       <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "var(--admin-text)" }}>Team & staff access</h1>
-      <section style={{ ...card, padding: 16, display: "grid", gap: 12 }}>
-        <strong style={{ fontSize: 13, color: "var(--admin-text)" }}>Add a team member</strong>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12 }}>
-          <Field label="Their EpicShow account email"><input style={input} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
-          <Field label="Role">
-            <select style={input} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-              {data?.roles.filter((r) => r !== "owner").map((r) => <option key={r} value={r}>{label(r)}</option>)}
-            </select>
-          </Field>
-        </div>
-        {scoped && (
-          <Field label="Assigned listings" hint="They can only work on these. Leave empty to assign later.">
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              {listings.data?.listings.map((l) => (
-                <label key={l._id} style={{ display: "flex", gap: 6, fontSize: 12.5, fontWeight: 700, color: "var(--admin-text)" }}>
-                  <input type="checkbox" checked={form.listingIds.includes(l._id)} onChange={(e) => setForm({ ...form, listingIds: e.target.checked ? [...form.listingIds, l._id] : form.listingIds.filter((x) => x !== l._id) })} />{l.title}
-                </label>
-              ))}
-            </div>
-          </Field>
-        )}
-        {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
-        <div><Btn variant="primary" busy={busy} disabled={!writable || !form.email} onClick={() => call("/organizer/team", "POST", form)}>Add member</Btn></div>
-      </section>
-
+      {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       {error && <Notice>{error}</Notice>}
       <section style={{ ...card, padding: 18, display: "grid", gap: 14 }}>
         <div>
           <strong style={{ fontSize: 14, color: "var(--admin-text)" }}>Door scanners</strong>
           <p style={{ margin: "4px 0 0", fontSize: 12.5, lineHeight: 1.55, color: "var(--admin-text-secondary)" }}>
-            Add door staff by name. They do not need an EpicShow account. Give them the link and their staff ID; they sign in with their name and ID on a phone, scan tickets and mark entry. They can open nothing else.
+            Add door staff by name. They do not need an EpicShow account. Give them their staff ID; on a phone they tap “Door staff: open ticket scanner” on the sign-in page (or open the link below), enter their name and ID, scan tickets and mark entry. They can open nothing else.
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -119,11 +94,23 @@ export function TeamPanel() {
         {door.loading && !door.data ? <Spinner /> : !door.data?.staff.length ? <Empty>No door staff yet.</Empty> : (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead><tr>{["Name", "Status", "Listings", "Last used", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+              <thead><tr>{["Name", "Staff ID", "Status", "Listings", "Last used", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {door.data.staff.map((d) => (
                   <tr key={d.id}>
                     <td style={td}><strong>{d.name}</strong></td>
+                    <td style={{ ...td, whiteSpace: "nowrap" }}>
+                      {d.staffId ? (
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                          <span style={{ minWidth: 70, fontFamily: "ui-monospace, monospace", fontWeight: 800, letterSpacing: ".12em" }}>{shown.includes(d.id) ? d.staffId : "•••••"}</span>
+                          <button type="button" onClick={() => setShown((list) => (list.includes(d.id) ? list.filter((x) => x !== d.id) : [...list, d.id]))} aria-label={`${shown.includes(d.id) ? "Hide" : "Show"} staff ID for ${d.name}`} aria-pressed={shown.includes(d.id)} style={{ display: "inline-grid", placeItems: "center", width: 30, height: 30, borderRadius: 8, border: "1px solid var(--admin-border)", background: "transparent", color: "var(--admin-text-secondary)", cursor: "pointer" }}>
+                            {shown.includes(d.id) ? <EyeOff size={15} /> : <Eye size={15} />}
+                          </button>
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: 11.5, color: "var(--admin-text-muted)" }}>Press “New ID” to see it</span>
+                      )}
+                    </td>
                     <td style={td}><Badge tone={d.enabled ? "green" : "grey"}>{d.enabled ? "Active" : "Disabled"}</Badge></td>
                     <td style={td}>{d.listingIds.length} listing(s)</td>
                     <td style={td}>{d.lastUsedAt ? fmtDate(d.lastUsedAt) : "Never"}</td>
@@ -172,7 +159,7 @@ export function TeamPanel() {
 
       {issued && (
         <Modal title="Staff ID created" onClose={() => setIssued(null)}>
-          <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.55, color: "var(--admin-text-secondary)" }}>Share these with <strong>{issued.name}</strong>. For security the staff ID is shown only now. If it is lost, create a new one.</p>
+          <p style={{ margin: "0 0 12px", fontSize: 13, lineHeight: 1.55, color: "var(--admin-text-secondary)" }}>Share these with <strong>{issued.name}</strong>. You can see the ID again in the list below with the eye button.</p>
           <div style={{ display: "grid", gap: 10 }}>
             <div style={{ padding: 14, borderRadius: 14, background: "var(--admin-primary-soft)", textAlign: "center" }}>
               <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--admin-text-muted)" }}>Staff ID</div>

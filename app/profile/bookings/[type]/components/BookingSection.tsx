@@ -107,7 +107,7 @@ export default function BookingSection({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -12 }}
         transition={{ duration: 0.35 }}
-        className="flex flex-col gap-3 pt-5 lg:pt-0"
+        className="flex flex-col gap-3.5 lg:gap-3"
       >
         <ProfilePageHeader
           icon={Ticket}

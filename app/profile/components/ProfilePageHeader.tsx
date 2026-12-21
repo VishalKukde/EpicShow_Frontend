@@ -16,7 +16,7 @@ export default function ProfilePageHeader({ icon: Icon, title, subtitle, actions
   const dark = useThemeStore((s) => s.mode === "dark");
   return (
     <header
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 ${
+      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 lg:py-2.5 ${
         dark ? "border-white/10 bg-zinc-900/60" : "border-slate-200 bg-white shadow-sm"
       }`}
     >
@@ -29,10 +29,10 @@ export default function ProfilePageHeader({ icon: Icon, title, subtitle, actions
           <Icon className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0">
-          <h1 className={`truncate text-base font-semibold tracking-tight sm:text-lg ${dark ? "text-zinc-50" : "text-slate-900"}`}>
+          <h1 className={`leading-snug lg:truncate text-base font-semibold tracking-tight sm:text-lg ${dark ? "text-zinc-50" : "text-slate-900"}`}>
             {title}
           </h1>
-          <p className={`truncate text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>{subtitle}</p>
+          <p className={`text-xs leading-relaxed lg:truncate ${dark ? "text-zinc-400" : "text-slate-500"}`}>{subtitle}</p>
         </div>
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}

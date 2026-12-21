@@ -142,7 +142,7 @@ function Login({ code, notice, onDone }: { code: string; notice: string; onDone:
         </label>
         <label style={{ display: "grid", gap: 6, fontSize: 12, fontWeight: 700, color: THEME.muted }}>
           Staff ID
-          <input className="sc-input" value={staffId} onChange={(e) => setStaffId(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="e.g. K7M2QX9A" style={{ letterSpacing: ".12em", fontFamily: "ui-monospace, monospace" }} required />
+          <input className="sc-input" value={staffId} onChange={(e) => setStaffId(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="5 characters" style={{ letterSpacing: ".12em", fontFamily: "ui-monospace, monospace" }} required />
         </label>
         {error && <div role="alert" style={{ padding: "10px 14px", borderRadius: 12, background: "rgba(239,68,68,.12)", color: "#fca5a5", fontSize: 13, fontWeight: 600 }}>{error}</div>}
         <button className="sc-btn" type="submit" disabled={busy || !name.trim() || !staffId.trim()}><KeyRound size={18} />{busy ? "Signing in…" : "Sign in"}</button>

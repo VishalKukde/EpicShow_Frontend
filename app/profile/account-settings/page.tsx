@@ -255,7 +255,7 @@ export default function AccountSettingsPage() {
       <section
         className={`flex flex-wrap items-center justify-between gap-3 rounded-3xl border p-4 sm:p-5 ${dark ? "border-rose-500/20 bg-rose-500/5" : "border-rose-200 bg-rose-50/60"}`}
       >
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[14rem] flex-1">
           <h3 className={`text-sm font-semibold ${dark ? "text-rose-300" : "text-rose-700"}`}>Danger Zone</h3>
           <p className={`mt-0.5 text-xs ${dark ? "text-zinc-400" : "text-slate-500"}`}>
             Permanently removing your account cancels active bookings, deletes wallet balances, and removes saved preferences.

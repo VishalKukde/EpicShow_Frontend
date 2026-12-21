@@ -3,46 +3,46 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, History, ScanLine } from "lucide-react";
+import { ScanLine } from "lucide-react";
+import { getApiBaseUrl } from "@/lib/api";
 
 const SESSION_PREFIX = "epicshow-scan:";
 const LAST_KEY = "epicshow:last-scanner";
 
-/** Accepts the full scanner link the organizer sent, or just the code at the end of it. */
-const codeFrom = (value: string) => {
-  const text = value.trim().split(/[?#]/)[0].replace(/\/+$/, "");
-  const code = text.includes("/scan/") ? text.split("/scan/")[1].split("/")[0] : text;
-  return /^[A-Za-z0-9_-]{8,40}$/.test(code) ? code : "";
-};
+const field = "h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-base font-semibold text-slate-100 outline-none focus:border-emerald-400";
 
-/** The way in for door staff who do not have their organizer's scanner link open. */
+/** The way in for door staff: their name and staff ID, then straight to the scanner. */
 export default function ScannerEntryPage() {
   const router = useRouter();
-  const [value, setValue] = useState("");
+  const [name, setName] = useState("");
+  const [staffId, setStaffId] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [last, setLast] = useState<{ code: string; name: string } | null>(null);
 
-  // A phone that has scanned before can go straight back.
+  // A phone that is still signed in goes straight back to its scanner.
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
     try {
-      let code = localStorage.getItem(LAST_KEY) || "";
-      if (!code) {
-        const key = Object.keys(localStorage).find((k) => k.startsWith(SESSION_PREFIX));
-        code = key ? key.slice(SESSION_PREFIX.length) : "";
-      }
-      if (!codeFrom(code)) return;
-      const session = JSON.parse(localStorage.getItem(SESSION_PREFIX + code) || "null");
-      setLast({ code, name: session?.organization?.name || "Your last scanner" });
+      const code = localStorage.getItem(LAST_KEY);
+      if (code && localStorage.getItem(SESSION_PREFIX + code)) router.replace(`/scan/${code}`);
     } catch { /* nothing saved */ }
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+  }, [router]);
 
-  const open = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const code = codeFrom(value);
-    if (!code) return setError("That does not look like a scanner link. Ask your organizer to send it again.");
-    router.push(`/scan/${code}`);
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/scanner/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, staffId }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message || "Could not sign in");
+      const { scanCode, ...session } = body;
+      localStorage.setItem(SESSION_PREFIX + scanCode, JSON.stringify(session));
+      localStorage.setItem(LAST_KEY, scanCode);
+      router.push(`/scan/${scanCode}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not sign in");
+      setBusy(false);
+    }
   };
 
   return (
@@ -51,36 +51,21 @@ export default function ScannerEntryPage() {
         <div className="text-center">
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-emerald-500/15 text-emerald-300"><ScanLine size={30} /></span>
           <h1 className="mt-4 text-2xl font-black tracking-tight">Ticket scanner</h1>
-          <p className="mt-1.5 text-sm leading-6 text-slate-400">Open the scanner link your organizer sent you. You will then sign in with your name and staff ID.</p>
+          <p className="mt-1.5 text-sm leading-6 text-slate-400">Enter your name and the staff ID your organizer gave you.</p>
         </div>
 
-        {last && (
-          <Link href={`/scan/${last.code}`} className="mt-6 flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-            <History size={18} className="shrink-0 text-emerald-300" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold">{last.name}</span>
-              <span className="block text-xs text-slate-400">Continue on this phone</span>
-            </span>
-            <ArrowRight size={17} className="shrink-0 text-emerald-300" />
-          </Link>
-        )}
-
-        <form onSubmit={open} className="mt-4 grid gap-3 rounded-3xl border border-white/10 bg-[#12162a] p-4">
+        <form onSubmit={submit} className="mt-6 grid gap-4 rounded-3xl border border-white/10 bg-[#12162a] p-5">
           <label className="grid gap-1.5 text-xs font-bold text-slate-400">
-            Scanner link or code
-            <input
-              value={value}
-              onChange={(e) => { setValue(e.target.value); setError(""); }}
-              placeholder="Paste the link here"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              className="h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-base font-semibold text-slate-100 outline-none focus:border-emerald-400"
-            />
+            Your name
+            <input value={name} onChange={(e) => { setName(e.target.value); setError(""); }} autoComplete="name" placeholder="As your organizer added it" className={field} />
+          </label>
+          <label className="grid gap-1.5 text-xs font-bold text-slate-400">
+            Staff ID
+            <input value={staffId} onChange={(e) => { setStaffId(e.target.value.toUpperCase()); setError(""); }} maxLength={10} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} placeholder="5 characters" className={`${field} tracking-[0.3em] placeholder:tracking-normal`} />
           </label>
           {error && <p role="alert" className="text-xs font-semibold text-rose-300">{error}</p>}
-          <button type="submit" disabled={!value.trim()} className="h-12 cursor-pointer rounded-xl bg-emerald-600 text-sm font-extrabold text-white transition hover:bg-emerald-500 disabled:opacity-50">
-            Open scanner
+          <button type="submit" disabled={busy || !name.trim() || !staffId.trim()} className="h-12 cursor-pointer rounded-xl bg-emerald-600 text-sm font-extrabold text-white transition hover:bg-emerald-500 disabled:opacity-50">
+            {busy ? "Signing in…" : "Open scanner"}
           </button>
         </form>
 

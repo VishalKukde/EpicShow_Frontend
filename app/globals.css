@@ -1708,3 +1708,27 @@ html.theme-dark .skeleton::after {
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after { animation: none; }
 }
+
+/* Profile pages on phones: one set of spacing and button sizes for all of them. */
+@media (max-width: 1023px) {
+  /* Clear of the fixed top bar, with the same side margin everywhere. */
+  main.profile-content {
+    padding-top: calc(3.5rem + 1rem);
+    padding-inline: 1rem;
+  }
+
+  /* The page's own wrapper gives up its margins, so they are not added twice. */
+  main.profile-content > div:not(.fixed) {
+    padding-inline: 0;
+    padding-top: 0;
+  }
+
+  main.profile-content > div.space-y-3 > * + * {
+    margin-top: 0.875rem;
+  }
+
+  /* Anything with a text label is big enough to tap. Switches keep their own shape. */
+  main.profile-content :is(button, a)[class*="px-"]:not([role="switch"]) {
+    min-height: 2.5rem;
+  }
+}

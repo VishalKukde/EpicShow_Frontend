@@ -120,7 +120,7 @@ export default function BookingCard({
             <div className={`flex items-center justify-between gap-3 border-t pt-3 ${dark ? "border-white/8" : "border-slate-100"}`}>
               <span className={`text-base font-semibold tabular-nums ${primaryText}`}>{amountLabel}</span>
 
-              <div className="flex flex-wrap items-center justify-end gap-1.5">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {canWriteReview ? (
                   <button
                     type="button"

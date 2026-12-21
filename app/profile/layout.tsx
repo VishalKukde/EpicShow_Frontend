@@ -21,7 +21,7 @@ export default function ProfileLayout({
 
   const mainClass = isChatRoute
     ? "flex-1 p-0 lg:p-0"
-    : "flex-1 p-0 pb-24 pt-14 lg:p-5 lg:pt-4";
+    : "profile-content flex-1 p-0 pb-24 pt-14 lg:p-5 lg:pt-4";
 
   if (!mounted) {
     return <div className="min-h-screen bg-[var(--background)]" />;

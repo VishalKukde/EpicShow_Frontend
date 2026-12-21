@@ -18,6 +18,13 @@ const routeTitle: Array<{ match: string; title: string }> = [
   { match: "/profile/report-issue", title: "Report Issue" },
   { match: "/profile/activity", title: "Activity" },
   { match: "/profile/menu", title: "Profile Menu" },
+  { match: "/profile/overview", title: "Overview" },
+  { match: "/profile/favorite", title: "Favorites" },
+  { match: "/profile/my-coupons", title: "My Coupons" },
+  { match: "/profile/notifications", title: "Notifications" },
+  { match: "/profile/refunds", title: "Refunds" },
+  { match: "/profile/reviews", title: "Your Reviews" },
+  { match: "/profile/share", title: "Invite & Share" },
   { match: "/profile", title: "Profile" },
   { match: "/my-coupons", title: "My Coupons" },
 ];
@@ -57,7 +64,7 @@ export default function MobileProfileHeader() {
           Back
         </button>
 
-        <p className="max-w-[120px] truncate text-center text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+        <p className="max-w-[180px] truncate text-center text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
           {pageTitle}
         </p>
 
