@@ -122,7 +122,7 @@ export default function SplashScreen() {
           ))}
           {Array.from({ length: 12 }, (_, i) => <span key={i} className="bit" style={{ background: SCENES[i % SCENES.length].color }} />)}
           {/* eslint-disable-next-line @next/next/no-img-element -- a fixed local icon shown before anything else loads */}
-          <img className="brand" src="/icons/icon-192.png" alt="" width={104} height={104} />
+          <img className="brand" src="/icons/icon-192.png?v=2" alt="" width={104} height={104} />
         </div>
         <div className="word">{"EpicShow".split("").map((c, i) => <span key={i} className="letter">{c}</span>)}</div>
         <div className="captions">

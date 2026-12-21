@@ -2,9 +2,9 @@
    workspace and door scanner), gives it an offline screen that also lists the customer's saved tickets
    (kept in IndexedDB by the app, never here), and shows phone push notifications. It never caches API
    responses or signed-in data, and it never touches requests to other origins (the API lives on another origin). */
-const VERSION = "epicshow-pwa-v4";
+const VERSION = "epicshow-pwa-v5";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png?v=2", "/icons/icon-512.png?v=2"];
 const IMAGE_CACHE = VERSION + "-images";
 const MAX_IMAGES = 80;
 
@@ -108,8 +108,8 @@ self.addEventListener("push", (event) => {
     self.registration
       .showNotification(title, {
         body: data.body || "",
-        icon: "/icons/icon-192.png",
-        badge: "/icons/icon-192.png",
+        icon: "/icons/icon-192.png?v=2",
+        badge: "/icons/icon-192.png?v=2",
         tag: data.tag || "epicshow",
         renotify: true,
         data: { url: data.url || "/profile/notifications" },

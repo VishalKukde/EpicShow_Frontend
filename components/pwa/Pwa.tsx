@@ -6,7 +6,7 @@ import { Download, Share } from "lucide-react";
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
 /** Registers the service worker and links the right manifest, tab colour and home-screen icon. */
-export function PwaHead({ manifest, themeColor = "#4f46e5", appleIcon = "/icons/apple-touch-icon.png", appTitle = "EpicShow" }: { manifest: string; themeColor?: string; appleIcon?: string; appTitle?: string }) {
+export function PwaHead({ manifest, themeColor = "#4f46e5", appleIcon = "/icons/apple-touch-icon.png?v=2", appTitle = "EpicShow" }: { manifest: string; themeColor?: string; appleIcon?: string; appTitle?: string }) {
   useEffect(() => {
     if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
   }, []);
