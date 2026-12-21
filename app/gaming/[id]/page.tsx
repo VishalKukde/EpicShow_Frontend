@@ -1,5 +1,6 @@
 "use client";
 
+import { DetailSkeleton } from "@/components/ui/Skeleton";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
@@ -116,13 +117,7 @@ export default function GamingDetailPage() {
   }, [item]);
 
   if (loading) {
-    return (
-      <div className="bg-background flex min-h-screen items-center justify-center px-5">
-        <p className="animate-pulse text-sm text-gray-500 dark:text-zinc-400">
-          Loading gaming details...
-        </p>
-      </div>
-    );
+    return <DetailSkeleton />;
   }
 
   if (error || !item) {

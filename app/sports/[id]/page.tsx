@@ -1,5 +1,6 @@
 "use client";
 
+import { DetailSkeleton } from "@/components/ui/Skeleton";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Calendar, ChevronDown, Clock, Crown, MapPin, ScrollText, ShieldCheck, Sparkles, Ticket, Users } from "lucide-react";
@@ -213,11 +214,13 @@ export default function SportDetailPage() {
 
   if (sportsBooking.loaded && !sportsBooking.live) return <SportsComingSoon />;
 
+  if (!match && matchLoading) return <DetailSkeleton />;
+
   if (!match) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f3f5fb] px-5 dark:bg-[#070b17]">
         <p className="text-sm text-slate-500 dark:text-white/60">
-          {matchLoading ? "Loading match..." : matchError || "Match not found"}
+          {matchError || "Match not found"}
         </p>
       </div>
     );

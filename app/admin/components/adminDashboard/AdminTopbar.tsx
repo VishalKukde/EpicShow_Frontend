@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { askLogout } from "@/store/logoutStore";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { apiFetch } from "@/lib/api";
@@ -278,7 +279,7 @@ export default function AdminTopbar({ activeArea, activeLabel, onMenu }: AdminTo
           fallbackName={displayName}
           fallbackEmail={displayEmail}
           onClose={() => setProfileOpen(false)}
-          onLogout={handleLogout}
+          onLogout={() => askLogout({ onConfirm: handleLogout })}
           onRetry={loadProfile}
         />
       )}

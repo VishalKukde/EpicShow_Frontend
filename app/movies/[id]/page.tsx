@@ -1,4 +1,5 @@
 "use client";
+import { DetailSkeleton } from "@/components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -92,13 +93,7 @@ export default function MovieDetailPage() {
 
   // 🌀 Loading UI
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600 text-lg animate-pulse">
-          Loading movie details...
-        </p>
-      </div>
-    );
+    return <DetailSkeleton />;
   }
 
   // ❌ Error UI

@@ -1,3 +1,6 @@
+import BookingConfirmed from "@/components/BookingConfirmed";
+import DirectionsButton from "@/components/DirectionsButton";
+import SeatPassButton from "@/components/SeatPassButton";
 import { Booking } from "@/types/Booking";
 import { Payment } from "@/types/Payment";
 import Link from "next/link";
@@ -58,6 +61,7 @@ export default async function Ticket({ id, status, bookingId }: Props) {
   return (
     <>
       <ResetGamingStores />
+      {status === "success" && booking && payment?.status === "success" && <BookingConfirmed bookingId={booking._id} />}
       <div className="h-screen bg-background flex items-center justify-center px-4 overflow-hidden select-none">
         <div className="w-full max-w-4xl relative">
           <AutoRedirect seconds={20} />
@@ -138,6 +142,12 @@ export default async function Ticket({ id, status, bookingId }: Props) {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-end gap-3 sm:gap-4">
+            {status === "success" && booking && (
+              <>
+                <DirectionsButton venue={booking.cinemaId} />
+                <SeatPassButton bookingId={booking._id} seatCount={booking.seatIds?.length ?? 0} />
+              </>
+            )}
             <DownloadTicketButton booking={booking} payment={payment} title={gaming?.title} />
             {booking ? (
               <TicketShareButton

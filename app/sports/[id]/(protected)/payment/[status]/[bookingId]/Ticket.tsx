@@ -1,3 +1,6 @@
+import BookingConfirmed from "@/components/BookingConfirmed";
+import DirectionsButton from "@/components/DirectionsButton";
+import SeatPassButton from "@/components/SeatPassButton";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Home, Ticket as TicketIcon } from "lucide-react";
@@ -121,6 +124,7 @@ export default async function Ticket({ id, status, bookingId }: Props) {
   return (
     <>
       <ResetSportStores />
+      {resolvedStatus === "success" && payment?.status === "success" && <BookingConfirmed bookingId={bookingId} />}
       <div className="h-screen bg-background flex items-center justify-center px-4 overflow-hidden select-none">
         <div className="w-full max-w-4xl relative">
         <div className="bg-white rounded-2xl border border-gray-200 shadow-lg relative overflow-hidden">
@@ -193,6 +197,12 @@ export default async function Ticket({ id, status, bookingId }: Props) {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3 sm:gap-4">
+          {resolvedStatus === "success" && (
+            <>
+              <DirectionsButton venue={venueLabel} />
+              <SeatPassButton bookingId={bookingId} seatCount={booking.seatIds?.length ?? 0} />
+            </>
+          )}
           <DownloadTicketButton
             booking={{
               _id: bookingId,

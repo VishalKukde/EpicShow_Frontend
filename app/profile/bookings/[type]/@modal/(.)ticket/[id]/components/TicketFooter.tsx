@@ -5,12 +5,15 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { apiFetch } from "@/lib/api";
 import TicketShareButton from "@/components/TicketShareButton";
+import DirectionsButton from "@/components/DirectionsButton";
+import SeatPassButton from "@/components/SeatPassButton";
 import SplitCostButton from "@/components/split/SplitCostButton";
 import { BOOKING_STATUS } from "@/constants/Constants";
 import { toast } from "@/lib/toast";
 import { downloadTicketPdf, type TicketPdfRow } from "@/lib/ticketPdf";
 
 type TicketFooterProps = {
+  venue?: string;
   showName?: string;
   bookingId: string;
   bookingStatus: string;
@@ -27,6 +30,7 @@ type TicketFooterProps = {
 };
 
 export default function TicketFooter({
+  venue,
   showName,
   bookingId,
   bookingStatus,
@@ -63,6 +67,8 @@ export default function TicketFooter({
     bookingStatus !== BOOKING_STATUS.FAILED &&
     bookingStatus !== BOOKING_STATUS.REFUNDED;
 
+  const chip = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 cursor-pointer sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm";
+
   const handleDownload = async () => {
     try {
       await downloadTicketPdf({
@@ -93,7 +99,13 @@ export default function TicketFooter({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-gray-200 bg-gray-50/70 p-2.5 sm:gap-3 sm:rounded-2xl sm:p-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {canDownload && (
+            <>
+              <DirectionsButton venue={venue} className={chip} />
+              <SeatPassButton bookingId={bookingId} seatCount={seatIds?.length ?? 0} className={chip} />
+            </>
+          )}
           {bookingStatus === BOOKING_STATUS.CANCELLED ? (
             <button
               disabled

@@ -12,6 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import ActiveSessionsCard from "./components/ActiveSessionsCard";
 import ChangePasswordModal from "./components/ChangePasswordModal";
 import PasswordCard from "./components/PasswordCard";
+import PasskeyCard from "./components/PasskeyCard";
 import SecurityTipsGrid from "./components/SecurityTipsGrid";
 import TwoFactorCard from "./components/TwoFactorCard";
 import { securityTips } from "./data";
@@ -69,6 +70,9 @@ export default function SecurityPage() {
             shown on customer accounts. */}
         <TwoFactorCard dark={dark} />
       </section>
+
+      {/* Admins always need their authenticator code, so a passkey is not offered to them. */}
+      {!isAdmin && <PasskeyCard dark={dark} />}
 
       <ActiveSessionsCard dark={dark} />
       <SecurityTipsGrid tips={securityTips} />

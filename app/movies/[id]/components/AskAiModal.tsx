@@ -246,14 +246,14 @@ export default function AskAiModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 px-3 py-6"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 sm:items-center sm:px-3 sm:py-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Ask AI"
     >
       <div
-        className={`relative h-[70vh] w-[70vw] max-w-3xl overflow-hidden rounded-2xl border shadow-2xl ${
+        className={`relative h-[85dvh] w-full max-w-3xl overflow-hidden rounded-t-3xl border pb-[env(safe-area-inset-bottom)] shadow-2xl sm:h-[70vh] sm:w-[70vw] sm:rounded-2xl sm:pb-0 ${
           dark ? "border-white/10 bg-slate-950 text-white" : "border-gray-200 bg-white text-gray-900"
         }`}
         onClick={(event) => event.stopPropagation()}

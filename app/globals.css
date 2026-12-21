@@ -1653,7 +1653,7 @@ html.theme-dark .admin-modal {
 /* Mobile: keep page content clear of the fixed bottom navigation bar. */
 @media (max-width: 1023px) {
   body.has-bottom-nav {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -1665,4 +1665,46 @@ html.theme-dark .admin-modal {
   .admin-shell{--admin-pad:12px}
   .admin-shell table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .admin-shell img,.admin-shell video{max-width:100%}
+}
+
+/* Loading placeholders: a soft band of light moving across grey shapes. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(120, 130, 155, 0.18);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: skeleton-sweep 1.4s infinite;
+}
+
+html.theme-dark .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+}
+
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
+/* Hidden at first, so a quick load never mentions the server. */
+.skeleton-slow {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0;
+  animation: skeleton-late 0.4s 5s forwards;
+}
+
+@keyframes skeleton-late {
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
 }

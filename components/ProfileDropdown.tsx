@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { ComponentType, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import Image from "next/image";
+import { askLogout } from "@/store/logoutStore";
 
 type NavAction = {
   icon: ComponentType<{ className?: string }>;
@@ -36,7 +37,7 @@ const MENU_ACTIONS: NavAction[] = [
 ];
 
 export default function ProfileDropdown() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { mode, isPro, changeTheme } = useThemePreference();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const closeUpgrade = useCallback(() => setUpgradeOpen(false), []);
@@ -105,10 +106,9 @@ export default function ProfileDropdown() {
     router.push(href);
   };
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     setOpen(false);
-    await logout();
-    router.replace("/login");
+    askLogout();
   };
 
   return (

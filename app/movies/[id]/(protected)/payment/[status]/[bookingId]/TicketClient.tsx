@@ -1,5 +1,8 @@
 "use client";
 
+import BookingConfirmed from "@/components/BookingConfirmed";
+import DirectionsButton from "@/components/DirectionsButton";
+import SeatPassButton from "@/components/SeatPassButton";
 import Image from "next/image";
 import Link from "next/link";
 import CopyButton from "../../components/CopyButton";
@@ -43,6 +46,7 @@ export default function TicketClient({ id, status, booking, payment, movie }: Ti
     return (
         <>
             <ResetStores />
+            {succeeded && booking && payment?.status === "success" && <BookingConfirmed bookingId={booking._id} />}
             <div className={`${luxStyles.lux} flex min-h-screen w-full select-none flex-col items-center justify-center bg-background px-4 py-4`}>
                 <main className="w-full max-w-xl">
                     <AutoRedirect seconds={20} />
@@ -125,6 +129,12 @@ export default function TicketClient({ id, status, booking, payment, movie }: Ti
                                 <RotateCcw size={16} />
                                 Try again
                             </Link>
+                        )}
+                        {succeeded && booking && (
+                            <>
+                                <DirectionsButton venue={venue} className={styles.ghost} />
+                                <SeatPassButton bookingId={booking._id} seatCount={booking.seatIds?.length ?? 0} className={styles.ghost} />
+                            </>
                         )}
                         <DownloadTicketButton booking={booking} payment={payment} title={movie?.name} venue={venue} />
                         {booking && (

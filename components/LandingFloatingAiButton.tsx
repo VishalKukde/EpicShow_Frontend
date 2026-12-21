@@ -19,7 +19,7 @@ export default function LandingFloatingAiButton() {
   if (isOpen) return null;
 
   return (
-    <div className="fixed bottom-20 right-4 sm:bottom-7 sm:right-7 z-[60] select-none">
+    <div className="fixed bottom-24 right-4 sm:bottom-24 lg:bottom-7 sm:right-7 z-[60] select-none">
       <button
         type="button"
         onClick={openAskEpicAi}

@@ -6,6 +6,7 @@ import { AlertTriangle, Camera, CameraOff, CheckCircle2, KeyRound, LogOut, QrCod
 import { getApiBaseUrl } from "@/lib/api";
 import { InstallButton, PwaHead } from "@/components/pwa/Pwa";
 import ScannerSplash from "@/components/pwa/ScannerSplash";
+import { askLogout } from "@/store/logoutStore";
 import { dropQueued, fingerprint, listQueue, loadPack, queueScan, savePack, tokenOf, type PackTicket, type QueuedScan } from "@/lib/offlineScan";
 
 type Session = { token: string; staff: { name: string; role: string }; organization: { name: string } };
@@ -79,7 +80,7 @@ export default function ScannerPage() {
       {session ? (
         <Scanner session={session} onExpire={(m) => signOut(m)} onSignOut={() => signOut()} />
       ) : (
-        <Login code={code} notice={notice} onDone={(s) => { window.localStorage.setItem(KEY(code), JSON.stringify(s)); setSession(s); setNotice(""); }} />
+        <Login code={code} notice={notice} onDone={(s) => { window.localStorage.setItem(KEY(code), JSON.stringify(s)); window.localStorage.setItem("epicshow:last-scanner", code); setSession(s); setNotice(""); }} />
       )}
     </Shell>
   );
@@ -388,7 +389,7 @@ function Scanner({ session, onExpire, onSignOut }: { session: Session; onExpire:
           <div style={{ fontSize: 15, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{session.organization.name}</div>
           <div style={{ fontSize: 12, color: THEME.muted }}>{session.staff.name} · Entry scanner</div>
         </div>
-        <button type="button" onClick={onSignOut} aria-label="Sign out" style={{ display: "grid", placeItems: "center", width: 40, height: 40, borderRadius: 12, background: "rgba(255,255,255,.06)", border: `1px solid ${THEME.line}`, color: THEME.muted, cursor: "pointer" }}><LogOut size={17} /></button>
+        <button type="button" onClick={() => askLogout({ title: "Sign out?", message: "You will need your name and staff ID to sign in again. Scans waiting to sync stay on this phone.", onConfirm: onSignOut })} aria-label="Sign out" style={{ display: "grid", placeItems: "center", width: 40, height: 40, borderRadius: 12, background: "rgba(255,255,255,.06)", border: `1px solid ${THEME.line}`, color: THEME.muted, cursor: "pointer" }}><LogOut size={17} /></button>
       </header>
 
       {(!online || queued > 0 || issues.length > 0 || packInfo) && (

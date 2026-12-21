@@ -1229,7 +1229,7 @@ export default function AskEpicAiPanel({
     >
       {/* Header */}
       <header
-        className={`sticky top-0 z-30 flex shrink-0 items-center gap-2.5 border-b px-3 pt-[calc(env(safe-area-inset-top)+0.4rem)] pb-2 text-white sm:px-3.5 ${panelTone.header}`}
+        className={`sticky top-0 z-30 flex shrink-0 items-center gap-2.5 border-b px-3 pt-[calc(env(safe-area-inset-top)+0.9rem)] pb-4 lg:pt-[calc(env(safe-area-inset-top)+0.4rem)] lg:pb-2 text-white sm:px-3.5 ${panelTone.header}`}
       >
         {showMobileBack ? (
           onMobileBack ? (
@@ -1252,7 +1252,7 @@ export default function AskEpicAiPanel({
           )
         ) : null}
 
-        <span className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-400/40 to-violet-400/30 ring-1 ring-white/25">
+        <span className="relative inline-flex h-10 w-10 lg:h-8 lg:w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-400/40 to-violet-400/30 ring-1 ring-white/25">
           <Bot className="h-4 w-4" />
           <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-900" />
         </span>
@@ -1261,7 +1261,7 @@ export default function AskEpicAiPanel({
           <p className="flex items-center gap-1.5 truncate text-sm font-semibold tracking-tight">
             Epic AI <Sparkles className="h-3.5 w-3.5 text-amber-300" />
           </p>
-          <p className="truncate text-[10.5px] text-indigo-100/70">Movies, events, sports &amp; your bookings</p>
+          <p className="text-[10.5px] leading-tight text-indigo-100/70 lg:truncate">Movies, events, sports &amp; your bookings</p>
         </div>
 
         <div className="ml-auto flex items-center gap-1">
@@ -1270,7 +1270,7 @@ export default function AskEpicAiPanel({
             type="button"
             onClick={resetConversation}
             title="Reset Conversation"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+            className="inline-flex h-9 w-9 lg:h-7 lg:w-7 cursor-pointer items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
             aria-label="Reset Conversation"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -1281,7 +1281,7 @@ export default function AskEpicAiPanel({
               <button
                 type="button"
                 onClick={onDesktopClose}
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+                className="inline-flex h-9 w-9 lg:h-7 lg:w-7 cursor-pointer items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
@@ -1289,7 +1289,7 @@ export default function AskEpicAiPanel({
             ) : (
               <Link
                 href={closeHref}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+                className="inline-flex h-10 w-10 lg:h-8 lg:w-8 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
@@ -1401,7 +1401,7 @@ export default function AskEpicAiPanel({
         {voice.error && (
           <p role="alert" className="mb-1.5 px-1 text-[11.5px] font-medium text-rose-500">{voice.error}</p>
         )}
-        <form onSubmit={onSubmit} className={`flex items-center gap-2 rounded-xl px-2 py-1 shadow-sm ${panelTone.input}`}>
+        <form onSubmit={onSubmit} className={`flex items-center gap-2 rounded-2xl px-2 py-2 shadow-sm lg:rounded-xl lg:py-1 ${panelTone.input}`}>
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -1409,7 +1409,7 @@ export default function AskEpicAiPanel({
             placeholder={
               isStreaming ? "Epic AI is replying..." : voice.listening ? "Listening... speak now" : "Ask anything (e.g. upcoming movies, my tickets)..."
             }
-            className="hero-search-input min-w-0 flex-1 rounded-xl bg-transparent px-2 py-1 text-[13px] outline-none disabled:opacity-60"
+            className="hero-search-input min-w-0 flex-1 rounded-xl bg-transparent px-2 py-2.5 text-base lg:py-1 lg:text-[13px] outline-none disabled:opacity-60"
           />
           {speechOutputSupported() && (
             <button
@@ -1418,7 +1418,7 @@ export default function AskEpicAiPanel({
               aria-pressed={speakOn}
               aria-label={speakOn ? "Turn off reading replies aloud" : "Read replies aloud"}
               title={speakOn ? "Replies are read aloud" : "Read replies aloud"}
-              className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${speakOn ? "bg-indigo-500/15 text-indigo-500" : "text-slate-400 hover:text-slate-600"}`}
+              className={`inline-flex h-11 w-11 lg:h-8 lg:w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${speakOn ? "bg-indigo-500/15 text-indigo-500" : "text-slate-400 hover:text-slate-600"}`}
             >
               {speakOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
@@ -1431,7 +1431,7 @@ export default function AskEpicAiPanel({
               aria-pressed={voice.listening}
               aria-label={voice.listening ? "Stop listening" : "Speak your question"}
               title={voice.listening ? "Stop listening" : "Speak your question"}
-              className={`relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${voice.listening ? "bg-rose-500 text-white" : "bg-slate-500/10 text-slate-500 hover:text-indigo-500"}`}
+              className={`relative inline-flex h-11 w-11 lg:h-8 lg:w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${voice.listening ? "bg-rose-500 text-white" : "bg-slate-500/10 text-slate-500 hover:text-indigo-500"}`}
             >
               {voice.listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/40" aria-hidden />}
               <Mic className="relative h-4 w-4" />
@@ -1440,7 +1440,7 @@ export default function AskEpicAiPanel({
           <button
             type="submit"
             disabled={!input.trim() || isStreaming}
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-indigo-600 text-white transition hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+            className="inline-flex h-11 w-11 lg:h-8 lg:w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-indigo-600 text-white transition hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
             aria-label="Send message"
           >
             <SendHorizontal className="h-4 w-4" />

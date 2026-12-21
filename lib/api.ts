@@ -3,6 +3,7 @@
 
 import { getToken, setToken } from "@/lib/tokenStore";
 import { toast } from "@/lib/toast";
+import { trackRequest } from "@/lib/serverActivity";
 
 export function getApiBaseUrl(): string {
   if (typeof window !== "undefined") {
@@ -90,6 +91,7 @@ export async function apiFetch<T = any>(path: string, options: ApiRequestOptions
   };
 
   const makeRequest = async (accessToken: string | null) => {
+    const done = trackRequest(path);
     return fetch(`${getApiBaseUrl()}${path}`, {
       ...requestOptions,
       credentials: "include",
@@ -98,7 +100,10 @@ export async function apiFetch<T = any>(path: string, options: ApiRequestOptions
         ...(requestOptions.headers || {}),
         ...(!publicRequest && accessToken && { Authorization: `Bearer ${accessToken}` }),
       },
-    });
+    }).then(
+      (res) => { done(true); return res; },
+      (error) => { done(false); throw error; }
+    );
   };
 
   try {
@@ -194,6 +199,7 @@ export async function apiDownload(path: string, options: ApiRequestOptions = {})
   };
 
   const makeRequest = async (accessToken: string | null) => {
+    const done = trackRequest(path);
     return fetch(`${getApiBaseUrl()}${path}`, {
       ...requestOptions,
       credentials: "include",
@@ -201,7 +207,10 @@ export async function apiDownload(path: string, options: ApiRequestOptions = {})
         ...(requestOptions.headers || {}),
         ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
       },
-    });
+    }).then(
+      (res) => { done(true); return res; },
+      (error) => { done(false); throw error; }
+    );
   };
 
   try {

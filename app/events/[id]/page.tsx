@@ -1,5 +1,6 @@
 "use client";
 
+import { DetailSkeleton } from "@/components/ui/Skeleton";
 import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
@@ -50,12 +51,7 @@ export default function EventDetailPage() {
   const soft = dark ? "text-zinc-400" : "text-slate-600";
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl space-y-4 px-4 pt-24">
-        <div className={`h-72 animate-pulse rounded-3xl ${dark ? "bg-zinc-800" : "bg-slate-200"}`} />
-        <div className={`h-40 animate-pulse rounded-3xl ${dark ? "bg-zinc-800" : "bg-slate-200"}`} />
-      </div>
-    );
+    return <DetailSkeleton />;
   }
 
   if (!event) {

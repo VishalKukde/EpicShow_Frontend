@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { signInWithPasskey } from "@/lib/passkey";
 import { User, AuthResponse } from "@/types/Auth";
 import { getToken, setToken } from "@/lib/tokenStore";
 import { useBookingStore } from "@/store/bookingStore";
@@ -17,6 +18,7 @@ interface AuthContextType {
   loading: boolean;
   register: (name: string, email: string, password: string, referralCode?: string) => Promise<void>;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<User | null>;
+  passkeyLogin: (rememberMe?: boolean) => Promise<User | null>;
   adminLogin: (email: string, password: string, token: string) => Promise<string>;
   logout: () => Promise<void>;
   updateUser: (data: Partial<User>) => void;
@@ -185,6 +187,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return data.user ?? null;
   }
 
+  /** Fingerprint or face sign-in with a passkey saved on this device. */
+  async function passkeyLogin(rememberMe = false) {
+    const data = await signInWithPasskey(rememberMe);
+    clearGuestFlag();
+    setUser(data.user);
+    setToken(data.accessToken);
+    setAccessToken(data.accessToken);
+    return data.user ?? null;
+  }
+
   /**
    * Admin sign-in. Needs email, password AND an authenticator code — the
    * backend refuses unless all three check out, and returns where to land.
@@ -230,7 +242,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, updateUser, accessToken, loading, register, login, adminLogin, logout }}
+      value={{ user, updateUser, accessToken, loading, register, login, passkeyLogin, adminLogin, logout }}
     >
       {children}
     </AuthContext.Provider>

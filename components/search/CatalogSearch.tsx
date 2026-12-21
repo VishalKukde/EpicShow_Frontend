@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import Image from "next/image";
-import { Search } from "lucide-react";
+import { createPortal } from "react-dom";
+import { CalendarDays, Check, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toLocalDateString } from "@/lib/localDate";
 import styles from "./catalogSearch.module.css";
@@ -48,8 +49,14 @@ export default function CatalogSearch({ onSelect, inputRef, className = "" }: Ca
   const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
-  const [city, setCity] = useState("");
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [date, setDate] = useState("");
+  // The popup edits a copy; nothing is searched until "Show results".
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [draftCities, setDraftCities] = useState<string[]>([]);
+  const [draftDate, setDraftDate] = useState("");
+  const city = selectedCities.join(",");
+  const filterCount = selectedCities.length + (date ? 1 : 0);
   const [cities, setCities] = useState<string[]>([]);
   const [response, setResponse] = useState<{ key: string; groups: SearchGroup[]; error: string } | null>(
     null
@@ -116,6 +123,23 @@ export default function CatalogSearch({ onSelect, inputRef, className = "" }: Ca
     };
   }, [requestKey]);
 
+  const openFilters = () => {
+    setDraftCities(selectedCities);
+    setDraftDate(date);
+    setFilterOpen(true);
+  };
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      setFilterOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [filterOpen]);
+
   useEffect(() => {
     listRef.current
       ?.querySelector('[aria-selected="true"]')
@@ -140,7 +164,7 @@ export default function CatalogSearch({ onSelect, inputRef, className = "" }: Ca
   };
 
   let message = "";
-  if (!requestKey) message = "Type at least 2 characters, or pick a city or date.";
+  if (!requestKey) message = "Type at least 2 characters, or use the filter.";
   else if (!loading && !error && items.length === 0) message = "Nothing matches your search.";
 
   // Position of each group's first option within the flat keyboard order.
@@ -172,42 +196,83 @@ export default function CatalogSearch({ onSelect, inputRef, className = "" }: Ca
           />
         </div>
 
-        <div className={styles.filters}>
-          <select
-            aria-label="City"
-            value={city}
-            onChange={(event) => setCity(event.target.value)}
-            className={styles.filter}
-          >
-            <option value="">All cities</option>
-            {cities.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <input
-            type="date"
-            aria-label="Date"
-            min={toLocalDateString()}
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-            className={styles.filter}
-          />
-          {city || date ? (
-            <button
-              type="button"
-              onClick={() => {
-                setCity("");
-                setDate("");
-              }}
-              className={styles.clear}
-            >
-              Clear filters
-            </button>
-          ) : null}
-        </div>
+        <button type="button" onClick={openFilters} className={styles.filterButton} aria-haspopup="dialog" aria-label={filterCount ? `Filters, ${filterCount} applied` : "Filters"}>
+          <SlidersHorizontal size={17} aria-hidden="true" />
+          <span className={styles.filterText}>Filter</span>
+          {filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
+        </button>
       </div>
+
+      {filterCount > 0 && (
+        <div className={styles.chips}>
+          {selectedCities.map((name) => (
+            <button key={name} type="button" className={styles.chip} onClick={() => setSelectedCities((list) => list.filter((c) => c !== name))} aria-label={`Remove ${name}`}>
+              {name}
+              <X size={12} aria-hidden="true" />
+            </button>
+          ))}
+          {date && (
+            <button type="button" className={styles.chip} onClick={() => setDate("")} aria-label="Remove date">
+              {formatDay(date)}
+              <X size={12} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {filterOpen &&
+        createPortal(
+          <div className={styles.overlay} onClick={(event) => { event.stopPropagation(); setFilterOpen(false); }}>
+            <div role="dialog" aria-modal="true" aria-label="Filter results" className={styles.dialog} onClick={(event) => event.stopPropagation()}>
+              <div className={styles.dialogHead}>
+                <strong>Filters</strong>
+                <button type="button" onClick={() => setFilterOpen(false)} aria-label="Close filters" className={styles.iconButton}>
+                  <X size={17} />
+                </button>
+              </div>
+
+              <div className={styles.dialogBody}>
+                <p className={styles.label}>
+                  <MapPin size={13} aria-hidden="true" /> City
+                  <span>{draftCities.length ? `${draftCities.length} selected` : "All cities"}</span>
+                </p>
+                <div className={styles.cityGrid}>
+                  {cities.map((name) => {
+                    const on = draftCities.includes(name);
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        aria-pressed={on}
+                        className={styles.city}
+                        onClick={() => setDraftCities((list) => (on ? list.filter((c) => c !== name) : [...list, name]))}
+                      >
+                        {on && <Check size={13} aria-hidden="true" />}
+                        {name}
+                      </button>
+                    );
+                  })}
+                  {!cities.length && <span className={styles.subtitle}>No cities to show yet.</span>}
+                </div>
+
+                <p className={styles.label}>
+                  <CalendarDays size={13} aria-hidden="true" /> Date
+                </p>
+                <input type="date" aria-label="Date" min={toLocalDateString()} value={draftDate} onChange={(event) => setDraftDate(event.target.value)} className={styles.date} />
+              </div>
+
+              <div className={styles.dialogFoot}>
+                <button type="button" className={styles.secondary} onClick={() => { setDraftCities([]); setDraftDate(""); }}>
+                  Clear all
+                </button>
+                <button type="button" className={styles.primary} onClick={() => { setSelectedCities(draftCities); setDate(draftDate); setFilterOpen(false); }}>
+                  Show results
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       <div className={styles.results}>
         <p role="status" className={loading || message ? styles.message : styles.srOnly}>

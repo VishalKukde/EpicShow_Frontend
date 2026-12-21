@@ -1,11 +1,15 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
+import { Fingerprint } from "lucide-react";
+import { passkeyError } from "@/lib/passkey";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Loader2, Lock, LogIn, Mail, ShieldCheck, Store, User } from "lucide-react";
+import { Loader2, Lock, LogIn, Mail, ScanLine, ShieldCheck, Store, User } from "lucide-react";
 import AuthShell, { AuthError } from "@/components/auth/AuthShell";
 import AuthField from "@/components/auth/AuthField";
 import AdminLoginForm, { type AdminStep } from "@/components/auth/AdminLoginForm";
@@ -16,6 +20,8 @@ type LoginTab = "customer" | "organizer" | "admin";
 const TAB_ORDER: LoginTab[] = ["customer", "organizer", "admin"];
 
 const SLIDE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const neverChanges = () => () => {};
 
 const DEMO_ACCOUNT = { email: "demo@gmail.com", password: "Demo$$123456" };
 
@@ -35,7 +41,8 @@ export default function LoginPage() {
 }
 
 function LoginPageContent() {
-    const { login } = useAuth();
+    const { login, passkeyLogin } = useAuth();
+    const passkeysSupported = useSyncExternalStore(neverChanges, browserSupportsWebAuthn, () => false);
     const router = useRouter();
     const searchParams = useSearchParams();
     const [tab, setTab] = useState<LoginTab>("customer");
@@ -78,6 +85,20 @@ function LoginPageContent() {
         }
     }
 
+    async function signInPasskey() {
+        try {
+            setError(null);
+            setLoading(true);
+            const signedIn = await passkeyLogin(rememberMe);
+            if (redirectPath) router.replace(safeRedirect(redirectPath));
+            else router.replace(signedIn?.role === "organizer" ? "/organizer" : "/");
+        } catch (err: unknown) {
+            setError(passkeyError(err));
+        } finally {
+            setLoading(false);
+        }
+    }
+
     function handleLogin(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         void signIn(email, password);
@@ -112,6 +133,14 @@ function LoginPageContent() {
                         >
                             Apply as an organizer
                         </button>
+                        {/* Door staff have no account: they sign in on the scanner itself. */}
+                        <Link
+                            href="/scan"
+                            className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 font-bold text-emerald-600 transition hover:bg-emerald-500/20"
+                        >
+                            <ScanLine size={16} aria-hidden="true" />
+                            Door staff: open ticket scanner
+                        </Link>
                     </>
                 ) : (
                     <>
@@ -205,6 +234,18 @@ function LoginPageContent() {
                         </button>
                     )}
                 </div>
+
+                {!isAdmin && passkeysSupported && (
+                    <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => void signInPasskey()}
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 py-3 text-sm font-bold text-indigo-600 transition hover:bg-indigo-500/20 disabled:opacity-60"
+                    >
+                        <Fingerprint size={16} aria-hidden="true" />
+                        Sign in with fingerprint or face
+                    </button>
+                )}
             </form>
             </>
             )}

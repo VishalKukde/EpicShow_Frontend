@@ -1,0 +1,19 @@
+.overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-end; justify-content: center; background: rgba(2, 6, 23, 0.6); backdrop-filter: blur(4px); }
+.sheet { width: 100%; max-width: 440px; max-height: 88dvh; overflow-y: auto; background: #fff; color: #0f172a; border-radius: 24px 24px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); }
+@media (min-width: 640px) { .overlay { align-items: center; padding: 16px; } .sheet { border-radius: 24px; } }
+.head { display: flex; justify-content: space-between; gap: 12px; }
+.title { font-size: 1.1rem; font-weight: 800; }
+.note { margin-top: 4px; font-size: 0.8rem; line-height: 1.5; color: #64748b; }
+.icon { display: inline-flex; width: 34px; height: 34px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: rgba(100, 116, 139, 0.14); cursor: pointer; }
+.label { margin: 16px 0 8px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #64748b; }
+.seats { display: flex; flex-wrap: wrap; gap: 8px; }
+.seat { min-width: 52px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid rgba(100, 116, 139, 0.35); font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.picked { border-color: #4f46e5; background: #4f46e5; color: #fff; }
+.input { width: 100%; margin-top: 12px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid rgba(100, 116, 139, 0.35); background: transparent; font-size: 1rem; }
+.primary { width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; background: #4f46e5; color: #fff; font-weight: 700; cursor: pointer; }
+.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.pass { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; background: rgba(100, 116, 139, 0.1); }
+.passText { flex: 1; min-width: 0; font-size: 0.85rem; font-weight: 700; }
+.passText small { display: block; font-weight: 500; color: #64748b; }
+:global(html.theme-dark) .sheet { background: #18181b; color: #f4f4f5; }
+:global(html.theme-dark) .note, :global(html.theme-dark) .label, :global(html.theme-dark) .passText small { color: #a1a1aa; }

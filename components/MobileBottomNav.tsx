@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, Heart, Home, User2 } from "lucide-react";
+import { Compass, Heart, Home, Ticket, User2 } from "lucide-react";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,6 +11,8 @@ import { motion } from "framer-motion";
 const items = [
   { href: "/", label: "Home", icon: Home },
   { href: "/explore", label: "Search", icon: Compass },
+  // The centre button: the tickets are what people need at the door.
+  { href: "/profile/bookings/movies", label: "Tickets", icon: Ticket },
   { href: "/profile/favorite", label: "Favorites", icon: Heart },
   { href: "/profile/menu", label: "Profile", icon: User2 },
 ];
@@ -20,8 +22,6 @@ export default function MobileBottomNav() {
   const { user, loading } = useAuth();
   const mode = useThemeStore((s) => s.mode);
   const dark = mode === "dark";
-  const showNav = true;
-  const isLandingPage = pathname === "/";
   const isProfileRoute = pathname.startsWith("/profile");
 
   const shouldHide =
@@ -29,7 +29,9 @@ export default function MobileBottomNav() {
     pathname === "/register" ||
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
-    (isProfileRoute && !pathname.startsWith("/profile/menu")) ||
+    // Profile sub-pages have their own header; the Tickets and Favorites tabs keep the bar.
+    (isProfileRoute && !/^\/profile\/(menu|favorite|bookings\/[^/]+\/?$)/.test(pathname)) ||
+    pathname === "/scan" ||
     pathname.startsWith("/my-coupons") ||
     pathname.startsWith("/scan/") ||
     pathname.startsWith("/admin") ||
@@ -53,103 +55,77 @@ export default function MobileBottomNav() {
     return null;
   }
 
-  const navBackgroundColor = "var(--bottom-nav-bg)";
   const handleExploreClick = () => {
     window.location.href = "/explore";
   };
   const navItems = user
     ? items
     : [
-        ...items.slice(0, 3),
+        ...items.slice(0, 4),
         { href: "/login", label: "Login", icon: User2 },
       ];
 
   return (
-    <nav
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-50 transition-all duration-300 ease-out lg:hidden ${
-        showNav ? "translate-y-0 opacity-100" : "translate-y-24 opacity-0"
-      }`}
-    >
-      <div className={`${showNav ? "pointer-events-auto" : "pointer-events-none"} w-full`}>
-        <div
-          className={`relative grid grid-cols-4 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(15,23,42,0.18)] backdrop-blur-2xl ${
-            dark ? "border-[#1b2540]/80" : "border-[#cfdaf6]/95"
-          }`}
-          style={{ backgroundColor: navBackgroundColor }}
-        >
+    <nav aria-label="Primary" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div
+        className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-end rounded-[26px] border px-1.5 py-1.5 backdrop-blur-2xl"
+        style={{
+          background: dark ? "rgba(17,17,22,.88)" : "rgba(255,255,255,.9)",
+          borderColor: dark ? "rgba(255,255,255,.09)" : "rgba(15,23,42,.07)",
+          boxShadow: dark ? "0 18px 40px -12px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.05)" : "0 18px 40px -14px rgba(30,41,59,.32), inset 0 1px 0 rgba(255,255,255,.9)",
+        }}
+      >
         {navItems.map((item) => {
-          const active =
-            pathname === item.href ||
-            pathname.startsWith(item.href + "/") ||
-            (item.href === "/profile/menu" && isProfileRoute);
-
           const Icon = item.icon;
-          const isExplore = item.href === "/explore";
+          const isTickets = item.label === "Tickets";
+          const active = isTickets
+            ? pathname.startsWith("/profile/bookings")
+            : item.href === "/"
+              ? pathname === "/"
+              : pathname === item.href || pathname.startsWith(item.href + "/");
+          const idle = dark ? "#8b8b98" : "#64748b";
+          const on = dark ? "#c7d2fe" : "#4338ca";
 
-          const content = (
-            <>
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-0.5 px-1 py-1"
+          const content = isTickets ? (
+            <motion.span whileTap={{ scale: 0.92 }} className="flex flex-col items-center gap-1">
+              <span
+                className="-mt-6 grid h-[52px] w-[52px] place-items-center rounded-[19px] text-white"
+                style={{
+                  background: "linear-gradient(140deg,#6366f1 0%,#4f46e5 45%,#7c3aed 100%)",
+                  boxShadow: "0 12px 24px -8px rgba(79,70,229,.75), inset 0 1px 0 rgba(255,255,255,.3)",
+                  outline: `4px solid ${dark ? "#0b0b10" : "#ffffff"}`,
+                }}
               >
-                <span className="inline-flex items-center justify-center rounded-full p-1">
-                  <Icon
-                    className={`h-4 w-4 transition-transform duration-200 ${
-                      dark
-                        ? active
-                          ? "text-blue-300"
-                          : "text-zinc-400"
-                        : active
-                          ? "text-blue-700"
-                          : "text-gray-600"
-                    }`}
-                  />
-                </span>
-                <span className="tracking-[0.01em]">{item.label}</span>
-              </motion.div>
-
-              {active ? (
+                <Icon className="h-[22px] w-[22px] -rotate-12" />
+              </span>
+              <span className="text-[10px] font-bold" style={{ color: active ? on : idle }}>{item.label}</span>
+            </motion.span>
+          ) : (
+            <motion.span whileTap={{ scale: 0.9 }} className="relative flex h-12 w-full flex-col items-center justify-center gap-1">
+              {active && (
                 <motion.span
-                  layoutId="mobile-nav-active-divider"
-                  transition={{ type: "spring", stiffness: 520, damping: 36 }}
-                  className={`pointer-events-none absolute -bottom-1 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full ${
-                    dark ? "bg-blue-300" : "bg-blue-700"
-                  }`}
+                  layoutId="mobile-nav-pill"
+                  transition={{ type: "spring", stiffness: 500, damping: 36 }}
+                  className="absolute inset-x-1 inset-y-0 rounded-[18px]"
+                  style={{ background: dark ? "rgba(99,102,241,.17)" : "rgba(79,70,229,.09)" }}
                 />
-              ) : null}
-            </>
+              )}
+              <Icon className="relative h-[19px] w-[19px]" strokeWidth={active ? 2.4 : 1.9} style={{ color: active ? on : idle }} />
+              <span className="relative text-[10px] font-semibold" style={{ color: active ? on : idle }}>{item.label}</span>
+            </motion.span>
           );
 
-          const sharedClassName = `relative flex h-12 flex-col items-center justify-center rounded-xl text-[10px] font-medium transition-colors duration-200 ${
-            dark
-              ? active
-                ? "text-blue-300"
-                : "text-zinc-400"
-              : active
-                ? "text-blue-700"
-                : "text-gray-600"
-          }`;
-
-          if (isExplore) {
-            return (
-              <button
-                key={item.href}
-                type="button"
-                onClick={handleExploreClick}
-                className={sharedClassName}
-              >
-                {content}
-              </button>
-            );
-          }
-
-          return (
-            <Link key={item.href} href={item.href} className={sharedClassName}>
+          const className = "flex min-w-0 justify-center";
+          return item.href === "/explore" ? (
+            <button key={item.href} type="button" onClick={handleExploreClick} className={className} aria-current={active ? "page" : undefined}>
+              {content}
+            </button>
+          ) : (
+            <Link key={item.href} href={item.href} className={className} aria-current={active ? "page" : undefined}>
               {content}
             </Link>
           );
         })}
-        </div>
       </div>
     </nav>
   );

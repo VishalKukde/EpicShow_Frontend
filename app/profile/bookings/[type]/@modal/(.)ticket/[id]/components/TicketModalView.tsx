@@ -273,6 +273,7 @@ export default function TicketModalView({
 
           <div className={styles.footer}>
             <TicketFooter
+              venue={venue === "—" ? undefined : venue}
               showName={show.name}
               bookingId={id}
               bookingStatus={status}

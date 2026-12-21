@@ -34,8 +34,10 @@ export function AppOfflineCard({ dark }: { dark: boolean }) {
         if (next === "on") toast.success("Phone notifications turned on.");
         else if (next === "denied") toast.error("Notifications are blocked in your browser settings.");
       }
-    } catch {
-      toast.error("Could not change notifications. Please try again.");
+    } catch (err) {
+      // Say what actually went wrong (server not set up, signed out, the browser's push service refusing).
+      const reason = err instanceof Error && err.message ? ` ${err.message}` : " Please try again.";
+      toast.error(`Could not change notifications.${reason}`);
     } finally {
       setBusy(false);
     }

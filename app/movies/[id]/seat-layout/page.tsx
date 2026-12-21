@@ -1,5 +1,6 @@
 "use client";
 
+import { SeatSkeleton } from "@/components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import SeatsQuickAction from "./components/SeatsQuickAction";
 import ScreenIndicator from "./components/ScreenIndicator";
@@ -136,25 +137,7 @@ function SeatLayoutContent() {
 
 {/* Loader */}
 {seats.length ===  0 ? (
-  <div className="h-135 flex flex-col items-center justify-center py-16 ">
-    <div className="h-12 w-12 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin" />
-
-    <p
-      className={`mt-4 text-base font-semibold ${
-        mode === "dark" ? "text-zinc-100" : "text-slate-900"
-      }`}
-    >
-      Please wait
-    </p>
-
-    <p
-      className={`mt-1 text-sm ${
-        mode === "dark" ? "text-zinc-400" : "text-slate-500"
-      }`}
-    >
-      Loading seat layout...
-    </p>
-  </div>
+  <SeatSkeleton />
 ) : (
   /* 🪑 Seats */
   <Seats

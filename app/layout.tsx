@@ -1,3 +1,4 @@
+import ServerWakeNotice from "@/components/ServerWakeNotice";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "sweetalert2/dist/sweetalert2.min.css";
@@ -16,6 +17,7 @@ import SitePwaHead from "@/components/pwa/SitePwaHead";
 import RoleLaunchRedirect from "@/components/pwa/RoleLaunchRedirect";
 import OfflineTicketsSync from "@/components/pwa/OfflineTicketsSync";
 import SplashScreen from "@/components/pwa/SplashScreen";
+import LogoutConfirmHost from "@/components/LogoutConfirmHost";
 
 const siteUrl = "https://epicshow.vercel.app";
 
@@ -140,6 +142,8 @@ export default function RootLayout({
         <SplashScreen />
         <AuthProvider>
           <SitePwaHead />
+          <LogoutConfirmHost />
+          <ServerWakeNotice />
           <RoleLaunchRedirect />
           <OfflineTicketsSync />
           <GlobalErrorToastBridge />

@@ -10,6 +10,7 @@ import { ORG_NAV } from "./components/nav";
 import { Badge, Notice } from "@/components/marketplace/ui";
 import ApplyForm from "./components/ApplyForm";
 import { InstallButton } from "@/components/pwa/Pwa";
+import { askLogout } from "@/store/logoutStore";
 
 const SELECT_CSS = `
 .org-shell{--org-pad:20px}@media(max-width:640px){.org-shell{--org-pad:12px}.org-shell img,.org-shell video{max-width:100%}}
@@ -22,8 +23,6 @@ const SELECT_CSS = `
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { active, memberships, can, selectOrg } = useOrganizer();
-  const { logout } = useAuth();
-  const router = useRouter();
   const pathname = usePathname();
   // The drawer belongs to the page it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -81,7 +80,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       )}
       <div style={{ flex: 1, minHeight: 0, minWidth: 0, overflowY: "auto", overflowX: "hidden", padding: "16px" }}>{nav}</div>
       <div style={{ borderTop: "1px solid var(--admin-border)", padding: "10px 16px", display: "flex", gap: 8 }}>
-        <button type="button" onClick={async () => { await logout(); router.replace("/login"); }} className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40" style={{ background: "none", border: "none" }}><LogOut className="h-4 w-4" />Sign out</button>
+        <button type="button" onClick={() => askLogout()} className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-extrabold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40" style={{ background: "none", border: "none" }}><LogOut className="h-4 w-4" />Sign out</button>
       </div>
     </>
   );
