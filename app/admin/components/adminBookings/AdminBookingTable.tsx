@@ -104,6 +104,8 @@ const cellStyle: CSSProperties = {
     color: "var(--admin-text)",
     fontSize: 12,
     verticalAlign: "middle",
+    maxWidth: 260,
+    overflowWrap: "anywhere",
 };
 
 export default function AdminBookingTable({ type }: { type: BookingType }) {
@@ -221,9 +223,9 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                         flexWrap: "wrap",
                     }}
                 >
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", width: "100%", justifyContent: "flex-end" }}>
                         {/* Search Input */}
-                        <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+                        <div style={{ position: "relative", display: "flex", alignItems: "center", flex: "1 1 180px", maxWidth: 260 }}>
                             <Search size={14} style={{ position: "absolute", left: 12, color: "var(--admin-text-secondary)", pointerEvents: "none" }} />
                             <input
                                 type="text"
@@ -241,7 +243,7 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                                     color: "var(--admin-text)",
                                     fontSize: 12,
                                     fontWeight: 600,
-                                    width: 220,
+                                    width: "100%",
                                     outline: "none",
                                 }}
                             />
@@ -278,9 +280,51 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                     </div>
                 )}
 
-                {/* Scrollable Table Body */}
-                <div style={{ maxHeight: "max(280px, calc(100vh - 290px))", overflowY: "auto", position: "relative" }}>
-                    <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0 }}>
+                {/* Mobile: one card per booking */}
+                <div className="grid gap-3 p-3 md:hidden">
+                    {loading && Array.from({ length: 4 }, (_, index) => (
+                        <div key={index} style={{ height: 120, borderRadius: 14, background: "var(--admin-soft)", opacity: 0.6 }} />
+                    ))}
+                    {!loading && filteredRows.length === 0 && (
+                        <p style={{ margin: 0, padding: 28, textAlign: "center", color: "var(--admin-text-secondary)", fontWeight: 700, fontSize: 13 }}>
+                            No bookings found matching search criteria.
+                        </p>
+                    )}
+                    {!loading && filteredRows.map((row) => {
+                        const colors = STATUS_COLORS[row.status] || { bg: "rgba(148, 163, 184, 0.14)", text: "#94A3B8", border: "rgba(148, 163, 184, 0.28)" };
+                        return (
+                            <div key={row._id} style={{ border: "1px solid var(--admin-border)", borderRadius: 14, padding: 14, background: "var(--admin-soft)", display: "grid", gap: 10 }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+                                    <div style={{ minWidth: 0 }}>
+                                        <strong style={{ display: "block", color: "var(--admin-text)", fontSize: 14, overflowWrap: "anywhere" }}>{row.title || "-"}</strong>
+                                        <span style={{ color: "var(--admin-text-secondary)", fontSize: 11.5 }}>
+                                            {row.ticketCount || 0} tickets • <span style={{ color: "#10B981", fontWeight: 700 }}>{formatCurrency(row.saleAmount || row.amount || 0)}</span>
+                                        </span>
+                                    </div>
+                                    <span style={{ background: colors.bg, color: colors.text, border: `1px solid ${colors.border}`, borderRadius: 999, padding: "3px 9px", fontSize: 10.5, fontWeight: 900, textTransform: "uppercase", whiteSpace: "nowrap", flexShrink: 0 }}>
+                                        {row.status}
+                                    </span>
+                                </div>
+                                <div style={{ display: "grid", gap: 4, fontSize: 12, color: "var(--admin-text)" }}>
+                                    <span style={{ overflowWrap: "anywhere" }}><b>{row.userName || "Guest User"}</b> <span style={{ color: "var(--admin-text-secondary)" }}>· {row.userEmail || "No email"}</span></span>
+                                    <span style={{ color: "var(--admin-text-secondary)" }}>{formatDate(row.bookingTime || row.createdAt)}</span>
+                                    <span style={{ color: "var(--admin-text-secondary)", overflowWrap: "anywhere" }}>{venueName(row)}</span>
+                                </div>
+                                <button
+                                    onClick={() => setSelectedRow(row)}
+                                    style={{ border: "1px solid var(--admin-primary-border)", background: "transparent", color: "var(--admin-primary)", borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer" }}
+                                    className="cursor-pointer select-none"
+                                >
+                                    View details
+                                </button>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                {/* Desktop: scrollable table */}
+                <div className="hidden md:block" style={{ maxHeight: "max(280px, calc(100vh - 290px))", overflow: "auto", position: "relative" }}>
+                    <table style={{ width: "100%", minWidth: 980, tableLayout: "auto", borderCollapse: "separate", borderSpacing: 0 }}>
                         <thead style={{ position: "sticky", top: 0, zIndex: 10 }}>
                             <tr style={{ background: "var(--admin-surface)", backdropFilter: "blur(8px)" }}>
                                 {["Title / Show Name", "Customer", "Booking Status", "Booking Time", "Theater / Venue", "Actions"].map((head) => (
@@ -329,17 +373,17 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
 
                                     return (
                                         <tr key={row._id} style={{ background: "transparent" }}>
-                                            <td style={cellStyle}>
+                                            <td style={{ ...cellStyle, minWidth: 190 }}>
                                                 <strong style={{ color: "var(--admin-text)", fontSize: 13, display: "block" }}>{row.title || "-"}</strong>
                                                 <div style={{ color: "var(--admin-text-secondary)", fontSize: 11.5, marginTop: 2 }}>
                                                     {row.ticketCount || 0} tickets • <span style={{ color: "#10B981", fontWeight: 700 }}>{formatCurrency(row.saleAmount || row.amount || 0)}</span>
                                                 </div>
                                             </td>
-                                            <td style={cellStyle}>
+                                            <td style={{ ...cellStyle, minWidth: 190 }}>
                                                 <strong style={{ color: "var(--admin-text)", fontSize: 13, display: "block" }}>{row.userName || "Guest User"}</strong>
                                                 <div style={{ color: "var(--admin-text-secondary)", fontSize: 11.5, marginTop: 1 }}>{row.userEmail || "No email"}</div>
                                             </td>
-                                            <td style={cellStyle}>
+                                            <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>
                                                 <span
                                                     style={{
                                                         background: colors.bg,
@@ -359,9 +403,9 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                                                     {row.status}
                                                 </span>
                                             </td>
-                                            <td style={cellStyle}>{formatDate(row.bookingTime || row.createdAt)}</td>
-                                            <td style={cellStyle}>{venueName(row)}</td>
-                                            <td style={cellStyle}>
+                                            <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>{formatDate(row.bookingTime || row.createdAt)}</td>
+                                            <td style={{ ...cellStyle, minWidth: 150 }}>{venueName(row)}</td>
+                                            <td style={{ ...cellStyle, whiteSpace: "nowrap" }}>
                                                 <button
                                                     onClick={() => setSelectedRow(row)}
                                                     style={{
@@ -388,7 +432,7 @@ export default function AdminBookingTable({ type }: { type: BookingType }) {
                 </div>
 
                 {/* Footer Pagination Bar */}
-                <div style={{ padding: "14px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid var(--admin-border)", background: "var(--admin-surface)" }}>
+                <div style={{ padding: "14px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, borderTop: "1px solid var(--admin-border)", background: "var(--admin-surface)" }}>
                     <span style={{ color: "var(--admin-text-secondary)", fontSize: 13 }}>
                         Showing page {pagination?.page || page} of {pagination?.totalPages || 1} • {pagination?.total || 0} records
                     </span>

@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import JsonLd from "@/components/seo/JsonLd";
 
 type MovieMetadataPayload = {
   name?: string;
   description?: string;
   imageUrl?: string;
+  genre?: string[];
+  language?: string;
+  runtimeMinutes?: number;
+  releaseDate?: string;
+  rating?: number;
+  avg_rating?: number;
+  total_reviews?: number;
 };
 
 const DEFAULT_DESCRIPTION =
@@ -137,10 +145,42 @@ export async function generateMetadata({
   };
 }
 
-export default function MovieDetailLayout({
+export default async function MovieDetailLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ id: string }>;
 }) {
-  return children;
+  const { id } = await params;
+  const movie = await fetchMovie(id);
+  const baseUrl = await resolveBaseUrl();
+  const reviews = movie?.total_reviews || 0;
+  const released = movie?.releaseDate ? new Date(movie.releaseDate) : null;
+
+  return (
+    <>
+      {movie?.name && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "Movie",
+            name: movie.name,
+            description: sanitizeText(movie.description, DEFAULT_DESCRIPTION, 300),
+            image: movie.imageUrl,
+            url: `${baseUrl}/movies/${encodeURIComponent(id)}`,
+            genre: movie.genre,
+            inLanguage: movie.language,
+            duration: movie.runtimeMinutes ? `PT${movie.runtimeMinutes}M` : undefined,
+            datePublished: released && !Number.isNaN(released.getTime()) ? released.toISOString().slice(0, 10) : undefined,
+            aggregateRating:
+              reviews > 0 && movie.avg_rating
+                ? { "@type": "AggregateRating", ratingValue: movie.avg_rating, reviewCount: reviews, bestRating: 5, worstRating: 1 }
+                : undefined,
+          }}
+        />
+      )}
+      {children}
+    </>
+  );
 }

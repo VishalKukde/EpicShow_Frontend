@@ -2,48 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import type { MovieRowItem } from "@/app/components/MovieRow";
+import {
+  onlyReleased,
+  toLandingMovies,
+  type LandingInitialData,
+  type LandingMovie,
+} from "./landingMovies";
 
-export type LandingMovie = MovieRowItem & {
-  id: string;
-  backdropUrl?: string | null;
-  language?: string | null;
-  runtimeMinutes?: number | null;
-};
-
-type ApiMovie = {
-  _id?: string;
-  name?: string;
-  title?: string;
-  imageUrl?: string | null;
-  backdropUrl?: string | null;
-  description?: string | null;
-  genre?: string[] | string | null;
-  rating?: number | null;
-  releaseDate?: string | null;
-  language?: string | null;
-  runtimeMinutes?: number | null;
-};
-
-const toLandingMovie = (movie: ApiMovie): LandingMovie => ({
-  id: String(movie._id || movie.name || movie.title || ""),
-  title: movie.name || movie.title || "Untitled",
-  imageUrl: movie.imageUrl || null,
-  backdropUrl: movie.backdropUrl || null,
-  description: movie.description || null,
-  genre: Array.isArray(movie.genre)
-    ? movie.genre.filter(Boolean)
-    : movie.genre
-      ? [String(movie.genre)]
-      : [],
-  rating: typeof movie.rating === "number" && movie.rating > 0 ? movie.rating : null,
-  releaseDate: movie.releaseDate || null,
-  language: movie.language || null,
-  runtimeMinutes:
-    typeof movie.runtimeMinutes === "number" && movie.runtimeMinutes > 0
-      ? movie.runtimeMinutes
-      : null,
-});
+export type { LandingMovie };
 
 const fetchMovies = async (path: string) => {
   const data = await apiFetch(path, {
@@ -51,30 +17,30 @@ const fetchMovies = async (path: string) => {
     notifyOnError: false,
     publicRequest: true,
   });
-  const items: ApiMovie[] = Array.isArray(data) ? data : data?.movies ?? [];
-  return items.map(toLandingMovie).filter((m) => m.id);
+  return toLandingMovies(data);
 };
 
 /**
  * Loads the movie data every landing version works with:
  * released titles (`/movies/latest`) and upcoming titles (`/movies/upcoming`).
  */
-export function useLandingMovies({ latestLimit = 10 }: { latestLimit?: number } = {}) {
-  const [nowShowing, setNowShowing] = useState<LandingMovie[]>([]);
-  const [upcoming, setUpcoming] = useState<LandingMovie[]>([]);
-  const [nowShowingLoading, setNowShowingLoading] = useState(true);
-  const [upcomingLoading, setUpcomingLoading] = useState(true);
+export function useLandingMovies({
+  latestLimit = 10,
+  initial,
+}: { latestLimit?: number; initial?: LandingInitialData } = {}) {
+  // With server-loaded data the first render already has the movies, and the browser fetch is skipped.
+  const [nowShowing, setNowShowing] = useState<LandingMovie[]>(initial?.nowShowing ?? []);
+  const [upcoming, setUpcoming] = useState<LandingMovie[]>(initial?.upcoming ?? []);
+  const [nowShowingLoading, setNowShowingLoading] = useState(!initial);
+  const [upcomingLoading, setUpcomingLoading] = useState(!initial);
 
   useEffect(() => {
+    if (initial) return;
     let active = true;
 
     fetchMovies(`/movies/latest?limit=${latestLimit}`)
       .then((movies) => {
-        const now = Date.now();
-        const released = movies.filter(
-          (m) => !m.releaseDate || new Date(m.releaseDate).getTime() <= now
-        );
-        if (active) setNowShowing(released);
+        if (active) setNowShowing(onlyReleased(movies));
       })
       .catch(() => {
         if (active) setNowShowing([]);
@@ -97,6 +63,7 @@ export function useLandingMovies({ latestLimit = 10 }: { latestLimit?: number } 
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the server data is only a starting value
   }, [latestLimit]);
 
   return { nowShowing, upcoming, nowShowingLoading, upcomingLoading };

@@ -20,6 +20,7 @@ import RoleLaunchRedirect from "@/components/pwa/RoleLaunchRedirect";
 import OfflineTicketsSync from "@/components/pwa/OfflineTicketsSync";
 import SplashScreen from "@/components/pwa/SplashScreen";
 import LogoutConfirmHost from "@/components/LogoutConfirmHost";
+import JsonLd from "@/components/seo/JsonLd";
 
 const siteUrl = "https://epicshow.vercel.app";
 
@@ -97,7 +98,18 @@ export const metadata: Metadata = {
     
   },
   category: "Entertainment",
+  // Every page names itself as the preferred URL, so filtered or duplicate URLs do not compete.
+  alternates: { canonical: "./" },
+  keywords: ["movie tickets", "book movie tickets online", "event tickets", "sports tickets", "gaming tickets", "seat selection", "Epic Show"],
+  twitter: { card: "summary_large_image", title: "Epic Show - Premium Ticket Booking Platform", images: [`${siteUrl}/opengraph-image.png`] },
+  // Paste the codes from Google Search Console / Bing Webmaster Tools into these env vars.
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION, other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined },
 };
+
+const siteJsonLd = [
+  { "@context": "https://schema.org", "@type": "Organization", name: "Epic Show", url: siteUrl, logo: `${siteUrl}/icon.svg`, founder: { "@type": "Person", name: "Vishal Kukde" } },
+  { "@context": "https://schema.org", "@type": "WebSite", name: "Epic Show", url: siteUrl },
+];
 
 
 // New visitors always start in light. Dark shows only if it was chosen and saved.
@@ -141,6 +153,7 @@ export default function RootLayout({
       <body
         className="antialiased"
       >
+        <JsonLd data={siteJsonLd} />
         <SplashScreen />
         <AuthProvider>
           <SitePwaHead />

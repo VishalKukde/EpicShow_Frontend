@@ -4,6 +4,7 @@ import { dmSans, instrumentSerif, sora } from "@/lib/fonts";
 import LandingFooter from "./sections/LandingFooter";
 import HomeTestimonials from "@/app/components/HomeTestimonials";
 import { useLandingMovies } from "../shared/useLandingMovies";
+import type { LandingInitialData } from "../shared/landingMovies";
 import CinematicHero from "./sections/CinematicHero";
 import NowShowing from "./sections/NowShowing";
 import ComingSoon from "./sections/ComingSoon";
@@ -16,8 +17,8 @@ const display = sora;
 const body = dmSans;
 const serif = instrumentSerif;
 
-export default function LandingV2() {
-  const { nowShowing, upcoming, nowShowingLoading, upcomingLoading } = useLandingMovies({ latestLimit: 12 });
+export default function LandingV2({ initial }: { initial?: LandingInitialData }) {
+  const { nowShowing, upcoming, nowShowingLoading, upcomingLoading } = useLandingMovies({ latestLimit: 12, initial });
 
   return (
     <div className={`${styles.root} ${display.variable} ${body.variable} ${serif.variable} select-none`}>
