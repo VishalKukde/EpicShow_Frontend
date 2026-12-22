@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Instrument_Serif, Sora } from "next/font/google";
+import { instrumentSerif, sora } from "@/lib/fonts";
 import { useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { ArrowLeft, CheckCircle2, X } from "lucide-react";
@@ -16,8 +16,8 @@ import ProPlanCard from "./components/ProPlanCard";
 import { formatPlanDate, formatRupees, getPlanBenefits, proPrices } from "./data";
 import type { BillingCycle, SubscriptionStatusResponse } from "./types";
 
-const display = Sora({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic" });
+const display = sora;
+const serif = instrumentSerif;
 
 export default function SubscriptionPage() {
   const [cycle, setCycle] = useState<BillingCycle>("monthly");

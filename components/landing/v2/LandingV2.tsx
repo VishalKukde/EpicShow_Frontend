@@ -1,6 +1,6 @@
 "use client";
 
-import { DM_Sans, Instrument_Serif, Sora } from "next/font/google";
+import { dmSans, instrumentSerif, sora } from "@/lib/fonts";
 import LandingFooter from "./sections/LandingFooter";
 import HomeTestimonials from "@/app/components/HomeTestimonials";
 import { useLandingMovies } from "../shared/useLandingMovies";
@@ -12,9 +12,9 @@ import PerksSection from "./sections/PerksSection";
 import ProBand from "./sections/ProBand";
 import styles from "./landingV2.module.css";
 
-const display = Sora({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-lx-display" });
-const body = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-lx-body" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-lx-serif" });
+const display = sora;
+const body = dmSans;
+const serif = instrumentSerif;
 
 export default function LandingV2() {
   const { nowShowing, upcoming, nowShowingLoading, upcomingLoading } = useLandingMovies({ latestLimit: 12 });

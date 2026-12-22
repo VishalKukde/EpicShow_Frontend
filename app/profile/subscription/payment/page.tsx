@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { Sora } from "next/font/google";
+import { sora } from "@/lib/fonts";
 import Link from "next/link";
 import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -23,7 +23,7 @@ import PaymentMethodPicker from "../components/PaymentMethodPicker";
 import { formatPlanDate, formatRupees } from "../data";
 import type { BillingCycle, SubscriptionStatusResponse } from "../types";
 
-const display = Sora({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const display = sora;
 
 type CheckoutPreview = {
   billingCycle: BillingCycle;
