@@ -9,6 +9,7 @@ import {
   Check,
   Loader2,
   Mail,
+  PawPrint,
   Phone,
   Save,
   Sparkles,
@@ -20,6 +21,7 @@ import { apiFetch } from "@/lib/api";
 import Image from "next/image";
 import { useThemeStore } from "@/store/themeStore";
 import { toast } from "@/lib/toast";
+import PetPickerModal from "@/components/pet/PetPickerModal";
 
 type FormState = {
   fullName: string;
@@ -46,6 +48,7 @@ export default function AccountSettingsPage() {
 
   const [avatar, setAvatar] = useState("");
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [petModalOpen, setPetModalOpen] = useState(false);
 
 
   const [form, setForm] = useState<FormState>({
@@ -182,17 +185,30 @@ export default function AccountSettingsPage() {
           </div>
 
           {!loading && (
-            <button
-              type="button"
-              onClick={() => setAvatarModalOpen(true)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${dark
-                ? "bg-white/8 text-zinc-100 hover:bg-white/12"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-            >
-              <Camera className="h-3.5 w-3.5" />
-              <span>Change Avatar</span>
-            </button>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPetModalOpen(true)}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${dark
+                  ? "bg-white/8 text-zinc-100 hover:bg-white/12"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+              >
+                <PawPrint className="h-3.5 w-3.5" />
+                <span>Pets</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAvatarModalOpen(true)}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${dark
+                  ? "bg-white/8 text-zinc-100 hover:bg-white/12"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+              >
+                <Camera className="h-3.5 w-3.5" />
+                <span>Change Avatar</span>
+              </button>
+            </div>
           )}
         </div>
       </section>
@@ -269,6 +285,8 @@ export default function AccountSettingsPage() {
           Delete Account (Restricted)
         </button>
       </section>
+
+      <PetPickerModal open={petModalOpen} onClose={() => setPetModalOpen(false)} dark={dark} />
 
       <AvatarPickerModal
         key={`${avatarModalOpen}-${avatar}`}

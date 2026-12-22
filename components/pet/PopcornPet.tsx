@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { usePetStore } from "@/store/petStore";
 import styles from "./pet.module.css";
+import { PETS, PetBody, petById } from "./sprites";
 
 /**
  * Poppy, a popcorn kernel that lives on the EpicShow logo. It plays there, can be picked up and put
@@ -24,34 +26,7 @@ const PASTIMES: Act[] = ["sit", "paint", "look", "lift", "slip", "walk", "hide",
 const PAINT = "#6366f1, #6366f1";
 const RIDES: Record<Ride, number> = { wings: 3200, booster: 1900, hop: 1400 };
 
-// The body, one letter a pixel: o is the outline, c the popped corn, y the butter.
-const KERNEL = [
-  "......oooo......",
-  "..ooooccccoo....",
-  ".occccccyycoooo.",
-  ".occccccccccccco",
-  "oyyccccccccccyyo",
-  "oycccccccccccyco",
-  ".occccccccccccco",
-  ".occccccccccccco",
-  "occccccccccccco.",
-  "occccccccccccco.",
-  "oyccccccccccccco",
-  ".oyycccccccccyco",
-  "..ooocccooocccco",
-  ".....ooo...oooo.",
-];
-// Each colour is drawn as a single shape over the one before, so no hairlines show between pixels at small sizes.
-const shape = (letters: RegExp) =>
-  KERNEL.flatMap((row, y) => [...row.matchAll(letters)].map((run) => `M${2 + run.index} ${4 + y}h${run[0].length}v1h-${run[0].length}z`)).join("");
-const LAYERS = [
-  { d: shape(/[^.]+/g), fill: "#c2630a" },
-  { d: shape(/[cy]+/g), fill: "#fff3cf" },
-  { d: shape(/y+/g), fill: "#fcc63d" },
-];
-const LIMB = "#8a4306";
-const FACE = "#3f2a14";
-/** The colour it paints the logo: the site's indigo. */
+/** The colour it paints the logo: the site indigo. */
 const BLUE = "#6366f1";
 
 /** Draws rows of letters as pixels, joining neighbours of one colour into a single bar. */
@@ -85,6 +60,14 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 export default function PopcornPet() {
   const pathname = usePathname();
   const petRef = useRef<HTMLDivElement>(null);
+  const choice = usePetStore((state) => state.pet);
+  const enabled = usePetStore((state) => state.enabled);
+  const def = petById(choice) ?? PETS[0];
+
+  // The saved choice is read once the page is up, so the server and the first browser render agree.
+  useEffect(() => {
+    void usePetStore.persist.rehydrate();
+  }, []);
   // A new page puts the pet back on the logo.
   const sendHome = useRef(() => {});
 
@@ -94,6 +77,7 @@ export default function PopcornPet() {
 
   useEffect(() => {
     const pet = petRef.current;
+    if (!enabled) return;
     if (!pet) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -458,7 +442,9 @@ export default function PopcornPet() {
       pet.removeEventListener("click", swallow);
       document.querySelectorAll(`.${styles.puff}`).forEach((node) => node.remove());
     };
-  }, []);
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
     <div ref={petRef} className={styles.pet} style={{ visibility: "hidden" }} data-pet aria-hidden title="Drag me">
@@ -484,44 +470,7 @@ export default function PopcornPet() {
           ))}
         </g>
 
-        <g style={{ transform: "scaleX(var(--face, 1))", transformOrigin: "10px 11px" }}>
-          <g className={styles.leg} fill={LIMB}>
-            <rect x="6" y="17" width="2" height="4" />
-            <rect x="5" y="20" width="1" height="1" />
-          </g>
-          <g className={styles.leg} fill={LIMB}>
-            <rect x="12" y="17" width="2" height="4" />
-            <rect x="14" y="20" width="1" height="1" />
-          </g>
-          <g className={styles.body}>
-            <rect className={`${styles.arm} ${styles.armLeft}`} x="0" y="11" width="2" height="5" fill={LIMB} />
-            <rect className={`${styles.arm} ${styles.armRight}`} x="18" y="11" width="2" height="5" fill={LIMB} />
-            {LAYERS.map((layer) => (
-              <path key={layer.fill} d={layer.d} fill={layer.fill} />
-            ))}
-
-            <g className={styles.face}>
-              <g className={styles.eyes}>
-                <rect x="7" y="10" width="2" height="3" fill={FACE} />
-                <rect x="12" y="10" width="2" height="3" fill={FACE} />
-                <rect x="7" y="10" width="1" height="1" fill="#fff" />
-                <rect x="12" y="10" width="1" height="1" fill="#fff" />
-              </g>
-              <g className={styles.asleep} fill={FACE}>
-                <rect x="6" y="12" width="3" height="1" />
-                <rect x="12" y="12" width="3" height="1" />
-              </g>
-              <rect x="5" y="13" width="2" height="1" fill="#fb7185" opacity=".65" />
-              <rect x="14" y="13" width="2" height="1" fill="#fb7185" opacity=".65" />
-              <g className={styles.smile} fill={FACE}>
-                <rect x="9" y="14" width="1" height="1" />
-                <rect x="10" y="15" width="1" height="1" />
-                <rect x="11" y="14" width="1" height="1" />
-              </g>
-              <rect className={styles.surprised} x="9" y="14" width="3" height="3" fill={FACE} />
-            </g>
-          </g>
-        </g>
+        <PetBody def={def} />
 
         <g className={styles.brush}>
           <rect x="17" y="6" width="2" height="8" fill="#a16207" />

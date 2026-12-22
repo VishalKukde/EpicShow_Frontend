@@ -339,3 +339,28 @@
     animation: none !important;
   }
 }
+
+/* The pet shown on a picker card: it just breathes, and dances when pointed at. */
+.preview {
+  display: block;
+  width: 72px;
+  height: 78px;
+}
+.preview svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.preview[data-act="dance"] .body {
+  animation: dance 0.65s steps(4) infinite;
+}
+.preview[data-act="dance"] .armLeft {
+  animation: wave-left 0.33s steps(2, jump-none) infinite alternate;
+}
+.preview[data-act="dance"] .armRight {
+  animation: wave 0.33s steps(2, jump-none) infinite alternate-reverse;
+}
+.preview[data-act="dance"] .leg {
+  animation: step 0.3s steps(2, jump-none) infinite alternate;
+}
