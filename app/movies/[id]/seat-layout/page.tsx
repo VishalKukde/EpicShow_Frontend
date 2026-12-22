@@ -42,14 +42,22 @@ function SeatLayoutContent() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   const setSelectedSeats = useBookingStore((state) => state.setSeats);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const isPro = user?.membership === "pro";
   const ticketLimit = getTicketLimit(user?.membership);
   const preferredMovieSeat = user?.preferences?.seat?.movieSeat ?? "middle";
 
   const booking = useBookingStore();
   const { seats, setSeats } = useSeatLayout(booking);
-  const { toggleSeat } = useSeatActions(seats, setSeats, booking);
+  const { toggleSeat: pickSeat } = useSeatActions(seats, setSeats, booking);
+  const toggleSeat: typeof pickSeat = async (rowIndex, seatIndex) => {
+    if (authLoading) return;
+    if (!user) {
+      toast.error("Login required to select seats.");
+      return;
+    }
+    await pickSeat(rowIndex, seatIndex);
+  };
   useShowSeatRealtime(booking, setSeats, useBookingStore);
 
   const selectedSeats: Seat[] = seats

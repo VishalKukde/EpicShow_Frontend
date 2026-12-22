@@ -40,6 +40,12 @@ export const releases: Release[] = [
       { title: "Redesigned Profile Pages (Overview, Wallet, Bookings, Refunds & more)", status: "live" },
       { title: "Organizer Sign-in Tab", status: "live" },
       { title: "Train Booking Retired", status: "live" },
+      { title: "Ask Epic AI Bar (desktop & mobile)", status: "live" },
+      { title: "Book by Voice: Movies, Events, Sports & Gaming", status: "live" },
+      { title: "Cancel Bookings from the AI Chat, with Confirmation", status: "live" },
+      { title: "Scanned Tickets Protected from Cancellation", status: "live" },
+      { title: "Poppy, the Popcorn Pet on the Logo", status: "live" },
+      { title: "Premium Toast Notifications", status: "live" },
     ],
   },
   {

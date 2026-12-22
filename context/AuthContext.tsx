@@ -114,6 +114,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // just logs a 401 in the console. Remember the result for this tab instead.
       if (isKnownGuest() && !getToken()) {
         clearSession();
+        // Nothing more to wait for; pages that hold back until the login check ends can carry on.
+        if (!cancelled) setLoading(false);
         return;
       }
 

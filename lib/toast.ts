@@ -16,6 +16,14 @@ function getToastTimer() {
   return Number.isFinite(parsed) ? parsed : DEFAULT_TIMER_MS;
 }
 
+// Drawn in as the toast appears; the colour comes from the toast's level.
+const ICONS: Record<ToastLevel, string> = {
+  success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="app-toast-draw" pathLength="1" d="M5.5 12.8 10 17.2 18.5 7.6"/></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path class="app-toast-draw" pathLength="1" d="M7 7l10 10"/><path class="app-toast-draw app-toast-draw-late" pathLength="1" d="M17 7 7 17"/></svg>',
+  warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path class="app-toast-draw" pathLength="1" d="M12 6.5v7"/><circle class="app-toast-dot" cx="12" cy="17.6" r=".6" fill="currentColor"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path class="app-toast-draw" pathLength="1" d="M12 10.5v7"/><circle class="app-toast-dot" cx="12" cy="6.8" r=".6" fill="currentColor"/></svg>',
+};
+
 async function getSwal() {
   const mod = await import("sweetalert2");
   return mod.default;
@@ -31,32 +39,29 @@ async function fireToast(
 
   const Swal = await getSwal();
   const timer = getToastTimer();
-  const popupClass = options.slide
-    ? "app-toast-popup app-toast-slide"
-    : "app-toast-popup";
+  const popupClass = `app-toast-popup app-toast-${level}`;
 
   await Swal.fire({
     toast: true,
     icon: level,
+    iconHtml: ICONS[level],
     title: title || message,
     text: title ? message : undefined,
     position: options.position || "bottom-end",
     timer,
-    timerProgressBar: false,
+    timerProgressBar: true,
     showConfirmButton: false,
     showCloseButton: true,
-    showClass: {
-      popup: options.slide ? "app-toast-slide-in" : "",
-    },
-    hideClass: {
-      popup: options.slide ? "app-toast-slide-out" : "",
-    },
+    showClass: { popup: "app-toast-in", icon: "" },
+    hideClass: { popup: "app-toast-out" },
     customClass: {
       container: "app-toast-container",
       popup: popupClass,
       title: "app-toast-title",
       htmlContainer: "app-toast-text",
       closeButton: "app-toast-close",
+      icon: "app-toast-icon",
+      timerProgressBar: "app-toast-timer",
     },
     didOpen: (toast) => {
       const container = toast.parentElement as HTMLElement | null;

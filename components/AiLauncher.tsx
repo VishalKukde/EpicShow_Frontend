@@ -94,7 +94,7 @@ export default function AiLauncher() {
         }`}
       >
         <AnimatePresence>
-          {!barOpen && !chatOpen && !nearEnd && (
+          {pathname === "/" && !barOpen && !chatOpen && !nearEnd && (
             <motion.button
               type="button"
               data-ai-toggle
