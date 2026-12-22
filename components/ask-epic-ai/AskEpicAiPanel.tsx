@@ -35,6 +35,7 @@ import { speakReply, speechOutputSupported, stopSpeaking, useVoiceInput } from "
 import { useThemeStore } from "@/store/themeStore";
 import { getApiBaseUrl } from "@/lib/api";
 import { getToken } from "@/lib/tokenStore";
+import CancelBookingCard from "@/components/ask-epic-ai/CancelBookingCard";
 
 export type AskMessage = {
   id: string;
@@ -798,7 +799,7 @@ function ParsedMessageContent({
   if (!text || !text.trim()) return null;
 
   // Split by card delimiters
-  const cardRegex = /:::(movie-card|booking-card|sport-card|gaming-card|event-card)([\s\S]*?)(:::|$)/g;
+  const cardRegex = /:::(movie-card|booking-card|cancel-card|sport-card|gaming-card|event-card)([\s\S]*?)(:::|$)/g;
   const elements: React.ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -830,6 +831,8 @@ function ParsedMessageContent({
           booking={parsedData as unknown as BookingCardData}
         />
       );
+    } else if (cardType === "cancel-card" && /^[a-f0-9]{24}$/i.test(parsedData.id ?? "")) {
+      elements.push(<CancelBookingCard key={`cancel_${parsedData.id}`} bookingId={parsedData.id} />);
     } else if (cardType === "sport-card" && (parsedData.teams || parsedData.league)) {
       elements.push(
         <SportCard
@@ -1184,6 +1187,14 @@ export default function AskEpicAiPanel({
   };
 
   useEffect(() => { sendRef.current = (text) => void sendMessage(text); });
+
+  // Send what was typed in the launcher bar, once the saved chat has been restored.
+  const pendingPrompt = useAskEpicAiStore((state) => state.pendingPrompt);
+  useEffect(() => {
+    if (!pendingPrompt || loadedKey !== storageKey || isStreaming) return;
+    const prompt = useAskEpicAiStore.getState().takePrompt();
+    if (prompt) sendRef.current(prompt);
+  }, [pendingPrompt, loadedKey, storageKey, isStreaming]);
 
   // When a reply finishes streaming, read it aloud if the speaker is on.
   useEffect(() => {

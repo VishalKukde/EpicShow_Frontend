@@ -81,6 +81,13 @@ export default function AskEpicAiOverlay() {
     };
   }, [isOpen, close, requestClose]);
 
+  // The chat grows out of the thin field: first only that strip shows, then it unrolls upwards.
+  // The open shape reaches past the edges so the panel's shadow is not cut off.
+  const wide = typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+  const field = wide ? "inset(93% 6% 0% 6% round 24px)" : "inset(83% 4% 10% 4% round 24px)";
+  const full = wide ? "inset(-15% -15% -15% -15% round 24px)" : "inset(0% 0% 0% 0% round 0px)";
+  const smooth = [0.22, 1, 0.36, 1] as const;
+
   return (
     <AnimatePresence>
       {isOpen ? (
@@ -95,19 +102,19 @@ export default function AskEpicAiOverlay() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
             onClick={requestClose}
           />
 
           <div
-            className="absolute inset-0 lg:inset-auto lg:bottom-6 lg:right-6 lg:h-[min(500px,calc(var(--ask-epic-ai-vh,100dvh)-3rem))] lg:w-[372px]"
+            className="absolute inset-0 lg:inset-auto lg:bottom-2 lg:left-1/2 lg:h-[min(580px,calc(var(--ask-epic-ai-vh,100dvh)-3rem))] lg:w-[min(580px,calc(100vw-3rem))] lg:-translate-x-1/2"
             onClick={(event) => event.stopPropagation()}
           >
             <motion.div
-              initial={{ opacity: 0, y: 24, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.97 }}
-              transition={{ duration: 0.24, ease: "easeOut" }}
+              initial={{ opacity: 0.2, clipPath: field }}
+              animate={{ opacity: 1, clipPath: full }}
+              exit={{ opacity: 0, clipPath: field, transition: { duration: 0.32, ease: smooth } }}
+              transition={{ clipPath: { duration: 0.55, ease: smooth }, opacity: { duration: 0.3, ease: "easeOut" } }}
               className="h-full w-full"
             >
               <AskEpicAiPanel

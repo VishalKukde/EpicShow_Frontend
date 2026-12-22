@@ -8,6 +8,8 @@ import Navbar from "@/components/Navbar";
 import ThemeBridge from "@/components/ThemeBridge";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import AskEpicAiOverlay from "@/components/AskEpicAiOverlay";
+import AiLauncher from "@/components/AiLauncher";
+import PopcornPet from "@/components/pet/PopcornPet";
 import GlobalErrorToastBridge from "@/components/GlobalErrorToastBridge";
 
 import NotificationBridge from "./components/NotificationBridge";
@@ -158,6 +160,8 @@ export default function RootLayout({
           {children}
           {modal}
           <AskEpicAiOverlay />
+          <AiLauncher />
+          <PopcornPet />
           </SmoothScroll>
         </AuthProvider>
       </body>

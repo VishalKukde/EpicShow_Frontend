@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
+import { useVoiceReviewControls } from "@/hooks/useVoiceReviewControls";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
@@ -144,6 +145,8 @@ function SportsReviewPageContent() {
       setLoading(false);
     }
   };
+
+  useVoiceReviewControls(handleProceed);
 
   const handleToggleRewardRedemption = () => {
     setError(null);

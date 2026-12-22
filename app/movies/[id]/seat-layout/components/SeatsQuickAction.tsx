@@ -51,7 +51,7 @@ const SeatsQuickAction = ({ selectedSeats, totalPrice,goToReviewBooking }: Seats
             </div>
 
             {selectedSeats.length > 0 && (
-                <div ref={barRef} className={`${luxStyles.lux} ${luxStyles.bar} fixed bottom-0 left-0 right-0 z-50 px-4 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2`}>
+                <div ref={barRef} data-bottom-bar className={`${luxStyles.lux} ${luxStyles.bar} fixed bottom-0 left-0 right-0 z-50 px-4 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2`}>
                     <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
                         <div className="min-w-0">
                             <p className="truncate text-base font-semibold">

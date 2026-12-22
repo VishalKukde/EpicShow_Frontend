@@ -14,6 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import { useBookingStore } from "@/store/bookingStore";
 import { usePaymentStore } from "@/store/paymentStore";
+import { useVoiceReviewControls } from "@/hooks/useVoiceReviewControls";
 import { AnimatePresence } from "framer-motion";
 import { ArrowRight, BadgePercent, Crown, ShieldCheck } from "lucide-react";
 import { useRouter, useParams } from "next/navigation";
@@ -113,6 +114,8 @@ const TicketReview = () => {
       setLoading(false);
     }
   };
+
+  useVoiceReviewControls(handleProceedToPay);
 
   const handleToggleRewardRedemption = () => {
     setError(null);

@@ -301,39 +301,6 @@
   transform: scale(1.08);
 }
 
-/* Slide markers: a slim bar inside a comfortably large click area. */
-.bbDots {
-  position: absolute;
-  right: calc(var(--bb-gutter) - 4px);
-  bottom: 38px;
-  display: flex;
-}
-
-.bbDot {
-  padding: 12px 4px;
-  cursor: pointer;
-}
-
-.bbDot::before {
-  content: "";
-  display: block;
-  width: 18px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.35);
-  transition: width 0.35s ease, background-color 0.25s ease;
-}
-
-.bbDot:hover::before {
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.bbDotActive::before,
-.bbDotActive:hover::before {
-  width: 40px;
-  background: #fff;
-}
-
 .bbBone {
   display: block;
   border-radius: 14px;
@@ -354,11 +321,6 @@
 
   .hero {
     padding-bottom: 72px;
-  }
-
-  /* level with, and to the left of, the floating AI button */
-  .bbDots {
-    right: 104px;
   }
 
   /* The poster fallback sits on the right instead of being stretched across. */
@@ -697,29 +659,6 @@
 
 /* Sports: glass match card */
 
-/* Floating AI button: fades away over the footer.
-   The animation goes on the button's own fixed wrapper — transforming .aiDock itself would make it
-   the containing block for that fixed child, which then adds page height (a strip below the footer). */
-.aiDock > div {
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.aiDockHidden > div {
-  opacity: 0;
-  transform: translateY(18px) scale(0.9);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aiDock > div {
-    transition: opacity 0.2s ease;
-  }
-
-  .aiDockHidden > div {
-    transform: none;
-  }
-}
-
 /* ── Footer ─────────────────────────────── */
 .footer {
   position: relative;
@@ -949,7 +888,6 @@
     animation: none;
   }
 
-  .bbDot::before,
   .expTile,
   .expImage,
   .expArrow,

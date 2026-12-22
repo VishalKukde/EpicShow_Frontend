@@ -1,6 +1,7 @@
 "use client";
 
 import CheckoutNavbar from "@/components/checkout/CheckoutNavbar";
+import { useVoiceReviewControls } from "@/hooks/useVoiceReviewControls";
 import CoupenCard from "@/components/CoupenCard";
 import CouponModal from "@/components/CouponModal";
 import TicketCard from "@/components/TicketCard";
@@ -87,6 +88,8 @@ const GamingReview = () => {
       setLoading(false);
     }
   };
+
+  useVoiceReviewControls(handleProceedToPay);
 
   const handleToggleRewardRedemption = () => {
     setError(null);

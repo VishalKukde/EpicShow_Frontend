@@ -3,7 +3,6 @@
 import { DM_Sans, Instrument_Serif, Sora } from "next/font/google";
 import LandingFooter from "./sections/LandingFooter";
 import HomeTestimonials from "@/app/components/HomeTestimonials";
-import FloatingAiDock from "./sections/FloatingAiDock";
 import { useLandingMovies } from "../shared/useLandingMovies";
 import CinematicHero from "./sections/CinematicHero";
 import NowShowing from "./sections/NowShowing";
@@ -36,7 +35,6 @@ export default function LandingV2() {
 
         <LandingFooter />
       </div>
-      <FloatingAiDock />
     </div>
   );
 }

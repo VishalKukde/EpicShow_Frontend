@@ -1,0 +1,341 @@
+/* Poppy, the popcorn pet. Movement is driven from PopcornPet.tsx; this file only dresses each pose. */
+
+.pet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 55;
+  width: 28px;
+  height: 31px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+.pet[data-mode="drag"] {
+  cursor: grabbing;
+}
+
+.pet svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Poses change in jumps rather than gliding, like an old game sprite. */
+.body {
+  transform-origin: 10px 20px;
+  animation: breathe 1.2s steps(2, jump-none) infinite;
+}
+.eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: blink 3.6s steps(1) infinite;
+}
+.leg,
+.arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.surprised,
+.asleep,
+.snore,
+.heart,
+.wings,
+.brush,
+.sponge,
+.booster {
+  display: none;
+}
+
+/* Walking and waving */
+.pet[data-act="walk"] .leg {
+  animation: step 0.3s steps(2, jump-none) infinite alternate;
+}
+.pet[data-act="walk"] .leg + .leg {
+  animation-delay: -0.3s;
+}
+.pet[data-act="wave"] .armRight {
+  animation: wave 0.4s steps(3, jump-none) infinite alternate;
+}
+
+/* Glancing about, and a little dance */
+.pet[data-act="look"] .face {
+  animation: glance 2.8s steps(1) infinite;
+}
+.pet[data-act="dance"] .body {
+  animation: dance 0.65s steps(4) infinite;
+}
+.pet[data-act="dance"] .armLeft {
+  animation: wave-left 0.33s steps(2, jump-none) infinite alternate;
+}
+.pet[data-act="dance"] .armRight {
+  animation: wave 0.33s steps(2, jump-none) infinite alternate-reverse;
+}
+.pet[data-act="hop"] .body,
+.pet[data-act="happy"] .body {
+  animation: squish 0.6s steps(4) infinite;
+}
+
+/* Picked up: kicking, arms in the air, wide mouth */
+.pet[data-mode="drag"] .leg {
+  animation: step 0.2s steps(2, jump-none) infinite alternate;
+}
+.pet[data-mode="drag"] .leg + .leg {
+  animation-delay: -0.2s;
+}
+.pet[data-mode="drag"] .armLeft {
+  transform: rotate(150deg);
+}
+.pet[data-mode="drag"] .armRight {
+  transform: rotate(-150deg);
+}
+.pet[data-mode="drag"] .surprised {
+  display: inline;
+}
+.pet[data-mode="drag"] .smile {
+  display: none;
+}
+
+/* Holding on to the word, legs going */
+.pet[data-hold] .armLeft {
+  transform: rotate(172deg) scaleY(1.7);
+}
+.pet[data-hold] .armRight {
+  transform: rotate(-172deg) scaleY(1.7);
+}
+.pet[data-hold] .leg {
+  animation: step 0.24s steps(2, jump-none) infinite alternate;
+}
+.pet[data-hold] .leg + .leg {
+  animation-delay: -0.24s;
+}
+.pet[data-hold] .surprised {
+  display: inline;
+}
+.pet[data-hold] .smile {
+  display: none;
+}
+
+/* Painting the logo, and wiping it clean */
+.pet[data-tool="brush"] .brush {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: brush 0.45s ease-in-out infinite alternate;
+}
+.pet[data-tool="sponge"] .sponge {
+  display: inline;
+  animation: scrub 0.22s ease-in-out infinite alternate;
+}
+.pet[data-tool] .armRight {
+  transform: rotate(-150deg);
+}
+.pet[data-act="paint"] .leg {
+  animation: step 0.3s steps(2, jump-none) infinite alternate;
+}
+
+/* Heaving the word up: both arms under it, legs braced apart */
+.pet[data-lift] .armLeft {
+  transform: rotate(168deg) scaleY(1.6);
+}
+.pet[data-lift] .armRight {
+  transform: rotate(-168deg) scaleY(1.6);
+}
+.pet[data-lift] .leg {
+  transform: rotate(24deg);
+}
+.pet[data-lift] .leg + .leg {
+  transform: rotate(-24deg);
+}
+
+/* Behind the word: below the navigation bar, which is see-through apart from its letters */
+.pet[data-act="hide"] {
+  z-index: 49;
+}
+
+/* Dozing */
+.pet[data-act="sleep"] .eyes,
+.pet[data-act="sleep"] .smile {
+  display: none;
+}
+.pet[data-act="sleep"] .asleep,
+.pet[data-act="sleep"] .snore {
+  display: inline;
+}
+.snore {
+  animation: snore 1.8s steps(3) infinite;
+}
+
+.pet[data-act="happy"] .heart {
+  display: inline;
+  animation: rise 0.9s steps(6) forwards;
+}
+
+/* Rides home */
+.pet[data-ride="wings"] .wings,
+.pet[data-ride="booster"] .booster {
+  display: inline;
+}
+.pet[data-ride="hop"] .leg {
+  animation: step 0.2s steps(2, jump-none) infinite alternate;
+}
+.pet[data-ride="hop"] .leg + .leg {
+  animation-delay: -0.2s;
+}
+.wing {
+  transform-origin: 3px 12px;
+  animation: flap 0.42s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+.pet[data-ride="wings"] .leg {
+  transform: scaleY(0.7);
+}
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: flicker 0.14s steps(2, jump-none) infinite alternate;
+}
+
+.puff {
+  position: fixed;
+  z-index: 54;
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  pointer-events: none;
+  background: rgba(226, 232, 240, 0.75);
+}
+
+@keyframes breathe {
+  to {
+    transform: translateY(1px);
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.2);
+  }
+  97% {
+    transform: scaleY(1);
+  }
+}
+@keyframes step {
+  from {
+    transform: rotate(-30deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+@keyframes wave {
+  from {
+    transform: rotate(-105deg);
+  }
+  to {
+    transform: rotate(-165deg);
+  }
+}
+@keyframes wave-left {
+  from {
+    transform: rotate(105deg);
+  }
+  to {
+    transform: rotate(165deg);
+  }
+}
+@keyframes glance {
+  0% {
+    transform: translateX(-2px);
+  }
+  35% {
+    transform: translateX(2px);
+  }
+  70% {
+    transform: translate(0, -1px);
+  }
+}
+@keyframes dance {
+  0% {
+    transform: rotate(-9deg);
+  }
+  25% {
+    transform: translateY(-1px);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+  75% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes squish {
+  0% {
+    transform: scale(1.12, 0.86);
+  }
+  35% {
+    transform: scale(0.92, 1.1);
+  }
+  70% {
+    transform: scale(1, 1);
+  }
+}
+/* A quick strong down-stroke, then a slower lift with the wing drawn in. */
+@keyframes flap {
+  0%,
+  100% {
+    transform: rotate(32deg) scaleX(1);
+  }
+  40% {
+    transform: rotate(-38deg) scaleX(0.92);
+  }
+  72% {
+    transform: rotate(4deg) scaleX(0.7);
+  }
+}
+@keyframes scrub {
+  from {
+    transform: translate(-2px, 1px);
+  }
+  to {
+    transform: translate(1px, -1px);
+  }
+}
+@keyframes brush {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes snore {
+  50% {
+    opacity: 0.35;
+    transform: translate(1px, -2px);
+  }
+}
+@keyframes rise {
+  to {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+@keyframes flicker {
+  from {
+    transform: scaleY(0.7);
+  }
+  to {
+    transform: scaleY(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet * {
+    animation: none !important;
+  }
+}

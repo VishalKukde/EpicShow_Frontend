@@ -181,7 +181,7 @@ export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
 
   return (
     <>
-    <section ref={heroRef} className={styles.hero} style={glow}>
+    <section ref={heroRef} className={styles.hero} style={glow} data-voice-movie={active.id}>
       <Artwork key={active.id} movie={active} />
       <div className={styles.bbTint} style={glow} aria-hidden="true" />
 
@@ -244,24 +244,6 @@ export default function CinematicHero({ movies, loading }: CinematicHeroProps) {
             </div>
           </div>
       </div>
-
-      {latest.length > 1 && (
-        <div className={styles.bbDots} role="group" aria-label="Choose a movie" {...pauseProps}>
-          {latest.map((movie) => {
-            const isActive = movie.id === active.id;
-            return (
-              <button
-                key={movie.id}
-                type="button"
-                onClick={() => setSelectedId(movie.id)}
-                aria-label={`Show ${movie.title}`}
-                aria-pressed={isActive}
-                className={`${styles.bbDot} ${isActive ? styles.bbDotActive : ""}`}
-              />
-            );
-          })}
-        </div>
-      )}
     </section>
     <div className={styles.bbSpill} style={glow} aria-hidden="true" />
     </>

@@ -13,6 +13,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useBookingStore } from "@/store/bookingStore";
 import { useSeatLayout } from "@/hooks/useSeatLayout";
 import { useSeatActions } from "@/hooks/useSeatActions";
+import { useVoiceSeatControls } from "@/hooks/useVoiceSeatControls";
 import { useShowSeatRealtime } from "@/hooks/useShowSeatRealtime";
 import { toast } from "@/lib/toast";
 import { useAuth } from "@/context/AuthContext";
@@ -93,6 +94,8 @@ function SeatLayoutContent() {
     setSelectedSeats(selectedSeats, totalPrice);
     router.push(`/movies/${booking.item?._id}/review`);
   };
+
+  useVoiceSeatControls(seats, setSeats, goToReviewBooking);
 
   return (
     <PageTransition>

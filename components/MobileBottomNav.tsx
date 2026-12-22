@@ -1,18 +1,19 @@
 "use client";
 
-import { Compass, Heart, Home, Ticket, User2 } from "lucide-react";
+import { Compass, Heart, Home, User2 } from "lucide-react";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useThemeStore } from "@/store/themeStore";
 import { motion } from "framer-motion";
+import AiNavButton from "@/components/AiNavButton";
 
 const items = [
   { href: "/", label: "Home", icon: Home },
   { href: "/explore", label: "Search", icon: Compass },
-  // The centre button: the tickets are what people need at the door.
-  { href: "/profile/bookings/movies", label: "Tickets", icon: Ticket },
+  // The centre button opens Ask AI; tickets are under Profile, in My Bookings.
+  { href: "#ask-ai", label: "Ask AI", icon: Compass },
   { href: "/profile/favorite", label: "Favorites", icon: Heart },
   { href: "/profile/menu", label: "Profile", icon: User2 },
 ];
@@ -77,30 +78,14 @@ export default function MobileBottomNav() {
       >
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isTickets = item.label === "Tickets";
-          const active = isTickets
-            ? pathname.startsWith("/profile/bookings")
-            : item.href === "/"
-              ? pathname === "/"
-              : pathname === item.href || pathname.startsWith(item.href + "/");
+          if (item.href === "#ask-ai") return <AiNavButton key={item.href} dark={dark} />;
+          const active = item.href === "/"
+            ? pathname === "/"
+            : pathname === item.href || pathname.startsWith(item.href + "/");
           const idle = dark ? "#8b8b98" : "#64748b";
           const on = dark ? "#c7d2fe" : "#4338ca";
 
-          const content = isTickets ? (
-            <motion.span whileTap={{ scale: 0.92 }} className="flex flex-col items-center gap-1">
-              <span
-                className="-mt-6 grid h-[52px] w-[52px] place-items-center rounded-[19px] text-white"
-                style={{
-                  background: "linear-gradient(140deg,#6366f1 0%,#4f46e5 45%,#7c3aed 100%)",
-                  boxShadow: "0 12px 24px -8px rgba(79,70,229,.75), inset 0 1px 0 rgba(255,255,255,.3)",
-                  outline: `4px solid ${dark ? "#0b0b10" : "#ffffff"}`,
-                }}
-              >
-                <Icon className="h-[22px] w-[22px] -rotate-12" />
-              </span>
-              <span className="text-[10px] font-bold" style={{ color: active ? on : idle }}>{item.label}</span>
-            </motion.span>
-          ) : (
+          const content = (
             <motion.span whileTap={{ scale: 0.9 }} className="relative flex h-12 w-full flex-col items-center justify-center gap-1">
               {active && (
                 <motion.span

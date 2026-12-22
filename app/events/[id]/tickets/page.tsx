@@ -8,6 +8,7 @@ import { SectionBookingBanner, useSectionBooking } from "@/components/section/Se
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import { useEventBookingStore } from "@/store/eventBookingStore";
+import { useVoiceTicketControls } from "@/hooks/useVoiceTicketControls";
 import { useThemeStore } from "@/store/themeStore";
 import type { Event } from "@/types/Event";
 import { formatEventDate, formatEventTime } from "../../data";
@@ -25,8 +26,11 @@ export default function EventTicketsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     apiFetch(`/events/${id}`)
       .then((data: Event) => {
+        // A late reply from a superseded load would undo a newer choice.
+        if (!active) return;
         if (!data.bookable) {
           router.replace(`/events/${id}`);
           return;
@@ -38,7 +42,12 @@ export default function EventTicketsPage() {
           setQuantities(Object.fromEntries(saved.tickets.map((line) => [line.key, line.quantity])));
         }
       })
-      .catch(() => router.replace("/events"));
+      .catch(() => {
+        if (active) router.replace("/events");
+      });
+    return () => {
+      active = false;
+    };
   }, [id, router]);
 
   const lines = (event?.ticketTypes ?? [])
@@ -82,6 +91,8 @@ export default function EventTicketsPage() {
       setChecking(false);
     }
   };
+
+  useVoiceTicketControls(event, quantities, setQuantities, () => void handleContinue());
 
   const strong = dark ? "text-zinc-100" : "text-slate-900";
   const soft = dark ? "text-zinc-400" : "text-slate-500";
@@ -162,6 +173,7 @@ export default function EventTicketsPage() {
       </div>
 
       <div
+        data-bottom-bar
         className={`fixed inset-x-0 bottom-0 z-40 border-t px-4 py-4 backdrop-blur ${dark ? "border-zinc-800 bg-zinc-950/90" : "border-slate-200 bg-white/90"}`}
       >
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">

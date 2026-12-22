@@ -1,7 +1,7 @@
 "use client";
 
 import { DetailSkeleton } from "@/components/ui/Skeleton";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
@@ -10,6 +10,7 @@ import PageTransition from "@/app/components/PageTransition";
 import { apiFetch } from "@/lib/api";
 import { toLocalDateString } from "@/lib/localDate";
 import { useGamingBookingStore } from "@/store/gamingBookingStore";
+import { pageControls } from "@/store/voiceBookingStore";
 import type { Gaming } from "@/types/Gaming";
 import { toast } from "@/lib/toast";
 import {
@@ -116,6 +117,15 @@ export default function GamingDetailPage() {
     return item.venue || item.city || null;
   }, [item]);
 
+  // The assistant's "continue" does what the Proceed button does.
+  const bookRef = useRef<() => string>(() => "");
+  useEffect(() => {
+    pageControls.pass = { book: () => bookRef.current() };
+    return () => {
+      pageControls.pass = undefined;
+    };
+  }, []);
+
   if (loading) {
     return <DetailSkeleton />;
   }
@@ -183,6 +193,11 @@ export default function GamingDetailPage() {
     setShow(venueId, venueLabel, eventDate, eventTime);
     setSeats([], Number(item.price || 0));
     router.push(`/gaming/${id}/review`);
+  };
+
+  bookRef.current = () => {
+    handleBooking();
+    return canBook ? "Here is your pass. Check it, then say “continue” to go to payment." : `${ctaLabel}. This can't be booked right now.`;
   };
 
   const ctaClasses = `inline-flex items-center justify-center rounded-xl px-6 py-2.5 text-xs font-bold transition-all ${

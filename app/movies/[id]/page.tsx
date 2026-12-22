@@ -13,6 +13,7 @@ import NotifyMeButton from "@/components/alerts/NotifyMeButton";
 import { apiFetch } from "@/lib/api";
 import PageTransition from "@/app/components/PageTransition";
 import { useBookingStore } from "@/store/bookingStore";
+import { useVoiceBookingStore } from "@/store/voiceBookingStore";
 import { useThemeStore } from "@/store/themeStore";
 import type { Movie } from "@/types/Movie";
 import { toast } from "@/lib/toast";
@@ -43,6 +44,22 @@ export default function MovieDetailPage() {
   // const setBookingId = useBookingStore((s) => s.setBookingId);
   const setShow = useBookingStore((state) => state.setShow);
 
+
+  // Show on screen what has been said to the assistant about this movie.
+  useEffect(() => {
+    const apply = () => {
+      const draft = useVoiceBookingStore.getState().activeDraft();
+      if (!draft || draft.itemId !== id) return;
+      if (draft.date) setSelectedDate(draft.date);
+      setSelectedCinemaId(draft.cinemaId ?? null);
+      setSelectedCinema(draft.cinemaName ?? null);
+      setSelectedSlot(draft.slot ?? null);
+    };
+    queueMicrotask(apply);
+    return useVoiceBookingStore.subscribe((state, previous) => {
+      if (state.draft !== previous.draft) apply();
+    });
+  }, [id]);
 
   useEffect(() => {
     async function loadMovie() {
@@ -184,6 +201,7 @@ export default function MovieDetailPage() {
         {/* call to action button  */}
         {isReady && !isUpcoming && (
           <motion.div
+            data-bottom-bar
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.35, ease: "easeOut" }}

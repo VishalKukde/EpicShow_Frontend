@@ -8,7 +8,6 @@ import HeroCategoryCards from "@/components/hero/HeroCategoryCards";
 import HomeTestimonials from "@/app/components/HomeTestimonials";
 import { apiFetch } from "@/lib/api";
 import HeroSectionNewAgain from "@/components/HeroSectionNewAgain";
-import LandingFloatingAiButton from "@/components/LandingFloatingAiButton";
 
 function SectionLoader({ title }: { title: string }) {
   return (
@@ -184,7 +183,6 @@ export default function LandingV1() {
 
         <TrendingFooter />
       </div>
-      <LandingFloatingAiButton />
     </div>
   );
 }

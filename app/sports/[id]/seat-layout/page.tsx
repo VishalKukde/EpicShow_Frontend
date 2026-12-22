@@ -8,6 +8,7 @@ import StadiumView, { type StadiumStand } from "@/app/sports/components/StadiumV
 import { Seat, SeatRow } from "@/types/Seat";
 import { toast } from "@/lib/toast";
 import { useSportBookingStore } from "@/store/sportBookingStore";
+import { useVoiceStandControls } from "@/hooks/useVoiceStandControls";
 import { useAuth } from "@/context/AuthContext";
 import {
   isMatchCompleted,
@@ -312,6 +313,17 @@ function SportSeatLayoutContent() {
     setSelectedSeats(selectedSeats, totalPrice);
     router.push(`/sports/${booking.item?._id ?? match?._id}/review`);
   };
+
+  useVoiceStandControls({
+    matchId: takenSeats ? match?._id : undefined,
+    layouts: standLayouts,
+    stands: STANDS,
+    selected: selectedSeats,
+    setSelectedIds,
+    showStand: setActiveStandId,
+    limit: ticketLimit,
+    proceed: goToReviewBooking,
+  });
 
   if (!match) {
     return (

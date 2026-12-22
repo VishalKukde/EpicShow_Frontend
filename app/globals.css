@@ -1732,3 +1732,16 @@ html.theme-dark .skeleton::after {
     min-height: 2.5rem;
   }
 }
+
+/* The Ask AI field sits on frosted glass, so the input itself has no fill of its own. */
+html.theme-dark input.ai-field,
+html.theme-light input.ai-field {
+  background-color: transparent !important;
+}
+
+/* No focus box inside the Ask AI field; the blinking caret shows where typing goes. */
+input.ai-field:focus,
+input.ai-field:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
