@@ -13,6 +13,8 @@ import ResetStores from "../../components/ResetStore";
 import type { Booking } from "@/types/Booking";
 import type { Payment } from "@/types/Payment";
 import type { Movie } from "@/types/Movie";
+import type { FoodOrder } from "@/types/Food";
+import FoodOrderButton from "@/components/food/FoodOrderButton";
 import TicketShareButton from "@/components/TicketShareButton";
 import TicketQr from "@/components/TicketQr";
 import qrStyles from "@/components/TicketQr.module.css";
@@ -27,6 +29,7 @@ interface TicketClientProps {
     booking: Booking | null;
     payment: Payment | null;
     movie: Movie | null;
+    foodOrder?: FoodOrder | null;
 }
 
 const STATES = {
@@ -35,7 +38,7 @@ const STATES = {
     cancelled: { color: "#d97706", Icon: CircleAlert, title: "Booking cancelled", subtitle: "This booking request was cancelled." },
 };
 
-export default function TicketClient({ id, status, booking, payment, movie }: TicketClientProps) {
+export default function TicketClient({ id, status, booking, payment, movie, foodOrder }: TicketClientProps) {
     const state = STATES[status as keyof typeof STATES] ?? STATES.failed;
     const succeeded = status === "success";
     const venue = cinemas.find((cinema) => cinema.id === booking?.cinemaId)?.name ?? booking?.cinemaId ?? "Cinema";
@@ -99,6 +102,13 @@ export default function TicketClient({ id, status, booking, payment, movie }: Ti
                                     <p className="text-2xl font-bold">₹{booking.amount}</p>
                                 </div>
                                 {succeeded && <TicketQr bookingId={booking._id} className={qrStyles.block} />}
+                            </>
+                        )}
+
+                        {succeeded && foodOrder && (
+                            <>
+                                <div className={styles.tear} />
+                                <FoodOrderButton order={foodOrder} />
                             </>
                         )}
 

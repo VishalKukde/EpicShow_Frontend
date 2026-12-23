@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import { Badge, Btn, Empty, Field, Modal, Notice, Spinner, card, errorText, fmtDate, input, label, td, th } from "@/components/marketplace/ui";
+import { Badge, Btn, Empty, Field, Modal, Notice, Pager, Spinner, card, errorText, fmtDate, input, label, td, th } from "@/components/marketplace/ui";
 import { useOrganizer } from "./OrganizerContext";
 import { useOrgLoad } from "./useOrgLoad";
 
@@ -15,7 +15,8 @@ export function TeamPanel() {
   const { data, error, loading, reload } = useOrgLoad<{ roles: string[]; members: Member[] }>("/organizer/team");
   const door = useOrgLoad<{ scanCode: string; staff: DoorStaff[] }>("/organizer/scanner-staff");
   const listings = useOrgLoad<{ listings: { _id: string; title: string }[] }>("/organizer/listings?limit=50");
-  const activity = useOrgLoad<{ logs: { _id: string; action: string; actorName: string; actorRole: string; createdAt: string }[] }>("/organizer/activity");
+  const [activityPage, setActivityPage] = useState(1);
+  const activity = useOrgLoad<{ logs: { _id: string; action: string; actorName: string; actorRole: string; createdAt: string }[]; total: number; pages: number }>(`/organizer/activity?page=${activityPage}&limit=10`);
   const [shown, setShown] = useState<string[]>([]);
   const [msg, setMsg] = useState<{ tone: "red" | "green"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -191,8 +192,32 @@ export function TeamPanel() {
 
       <section style={{ ...card, padding: 14 }}>
         <strong style={{ fontSize: 12.5, color: "var(--admin-text)" }}>Team activity</strong>
-        {!activity.data?.logs.length && <p style={{ fontSize: 12.5, color: "var(--admin-text-secondary)" }}>No activity yet.</p>}
-        {activity.data?.logs.map((l) => <div key={l._id} style={{ fontSize: 12, padding: "4px 0", color: "var(--admin-text-secondary)" }}>{fmtDate(l.createdAt)} · {l.actorName || "System"} ({l.actorRole}) · {l.action}</div>)}
+        {activity.loading && !activity.data ? <Spinner /> : !activity.data?.logs.length ? (
+          <p style={{ fontSize: 12.5, color: "var(--admin-text-secondary)" }}>No activity yet.</p>
+        ) : (
+          <div style={{ marginTop: 10, maxHeight: 360, overflow: "auto", border: "1px solid var(--admin-border)", borderRadius: 12 }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
+              <thead>
+                <tr>
+                  {["Date & time", "Member", "Role", "Action"].map((h) => (
+                    <th key={h} style={{ ...th, position: "sticky", top: 0, background: "var(--admin-surface)", zIndex: 1 }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {activity.data.logs.map((l) => (
+                  <tr key={l._id}>
+                    <td style={{ ...td, whiteSpace: "nowrap" }}>{fmtDate(l.createdAt)}</td>
+                    <td style={td}>{l.actorName || "System"}</td>
+                    <td style={td}><Badge tone="grey">{l.actorRole || "system"}</Badge></td>
+                    <td style={td}><code style={{ fontSize: 11.5 }}>{l.action}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <Pager page={activityPage} pages={activity.data?.pages ?? 1} onPage={setActivityPage} />
       </section>
     </div>
   );

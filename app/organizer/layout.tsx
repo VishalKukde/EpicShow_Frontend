@@ -11,6 +11,7 @@ import { Badge, Notice } from "@/components/marketplace/ui";
 import ApplyForm from "./components/ApplyForm";
 import { InstallButton } from "@/components/pwa/Pwa";
 import { askLogout } from "@/store/logoutStore";
+import { useFoodPendingCount } from "./components/FoodPanels";
 
 const SELECT_CSS = `
 .org-shell{--org-pad:20px}@media(max-width:640px){.org-shell{--org-pad:12px}.org-shell img,.org-shell video{max-width:100%}}
@@ -27,6 +28,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   // The drawer belongs to the page it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
+  const foodPending = useFoodPendingCount();
   const setOpen = (value: boolean | ((v: boolean) => boolean)) => setOpenOn((current) => ((typeof value === "function" ? value(current === pathname) : value) ? pathname : null));
 
   if (!active) return <ApplyForm />;
@@ -50,6 +52,7 @@ function Shell({ children }: { children: React.ReactNode }) {
               const inner = (
                 <>
                   <span className="flex min-w-0 items-center gap-2.5"><Icon className="h-4 w-4 shrink-0" /><span className="truncate">{item.label}</span></span>
+                  {item.slug === "food-orders" && foodPending ? <span className="shrink-0 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-black text-white" aria-label={`${foodPending} pending`}>{foodPending}</span> : null}
                   {item.soon && <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[9px] font-black uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">Soon</span>}
                 </>
               );

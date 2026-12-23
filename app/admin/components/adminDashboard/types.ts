@@ -15,6 +15,7 @@ export type ActivePage =
   // Operations Hub
   | "orders"
   | "venues"
+  | "food"
   | "refunds"
   | "customers"
   // Marketing & Growth

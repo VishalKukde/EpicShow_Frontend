@@ -16,10 +16,11 @@ import { useBookingStore } from "@/store/bookingStore";
 import { usePaymentStore } from "@/store/paymentStore";
 import { useVoiceReviewControls } from "@/hooks/useVoiceReviewControls";
 import { AnimatePresence } from "framer-motion";
-import { ArrowRight, BadgePercent, Crown, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgePercent, Crown, Minus, Plus, ShieldCheck, UtensilsCrossed } from "lucide-react";
 import { useRouter, useParams } from "next/navigation";
 import { useState } from "react";
 import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
+import FoodModal from "@/components/food/FoodModal";
 
 const MIN_REWARD_POINTS_TO_ELIGIBLE = 150;
 const REWARD_REDEEM_POINTS = 100;
@@ -29,6 +30,7 @@ const TicketReview = () => {
   const { user } = useAuth();
   const router = useRouter();
   const [showCoupon, setShowCoupon] = useState(false);
+  const [showFood, setShowFood] = useState(false);
   // const [loading, setLoading] = useState(false);
 
   const {
@@ -41,6 +43,9 @@ const TicketReview = () => {
     slot,
     appliedCoupon,
     redeemReward,
+    food,
+    foodAvailable,
+    setFood,
     applyCoupon,
     removeCoupon,
     setRedeemReward,
@@ -48,7 +53,18 @@ const TicketReview = () => {
 
   const discount = appliedCoupon?.off || 0;
   const rewardDiscount = redeemReward ? REWARD_REDEEM_DISCOUNT : 0;
-  const total = Math.max(totalPrice - discount - rewardDiscount, 0);
+  // Coupons and rewards discount the tickets only; food is added on top.
+  const foodTotal = food.reduce((sum, line) => sum + line.price * line.qty, 0);
+  const foodCount = food.reduce((sum, line) => sum + line.qty, 0);
+  const total = Math.max(totalPrice - discount - rewardDiscount, 0) + foodTotal;
+
+  const changeFoodQty = (itemId: string, delta: number) => {
+    setFood(
+      food
+        .map((line) => (line.itemId === itemId ? { ...line, qty: line.qty + delta } : line))
+        .filter((line) => line.qty > 0)
+    );
+  };
   const userRewardPoints = Number(user?.rewardPoints ?? 0);
   const canRedeemReward = userRewardPoints >= MIN_REWARD_POINTS_TO_ELIGIBLE;
 
@@ -97,12 +113,13 @@ const TicketReview = () => {
           seatIds: selectedSeatIds,
           coupon: appliedCoupon || null,
           redeemReward,
+          food: food.map((line) => ({ itemId: line.itemId, qty: line.qty })),
           userId: user?.id
         })
       });
 
       // ✅ Store backend verified result
-      setPaymentData(data.finalAmount, data.verifiedSeats);
+      setPaymentData(data.finalAmount, data.verifiedSeats, Number(data.foodAmount ?? 0));
 
       // 👉 go to payment page
       router.push(`/movies/${item?._id}/payment`)
@@ -187,6 +204,44 @@ const TicketReview = () => {
             </div>
           </section>
 
+          {/* Food & drinks: hidden when this theatre has no menu */}
+          {foodAvailable !== false && (
+          <section className={styles.card} aria-label="Food and drinks">
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <UtensilsCrossed size={16} /> Food &amp; Drinks
+              </span>
+              <button type="button" onClick={() => setShowFood(true)} className={styles.link}>
+                {food.length ? "Edit" : "Add food"}
+              </button>
+            </div>
+            {food.length === 0 ? (
+              <p className={`mt-1 text-xs ${luxStyles.muted}`}>No food added.</p>
+            ) : (
+              <>
+                <ul className="mt-2 space-y-2">
+                  {food.map((line) => (
+                    <li key={line.itemId} className="flex items-center justify-between gap-3 text-sm">
+                      <span className="min-w-0 flex-1 truncate">{line.name}</span>
+                      <span className="flex items-center gap-2">
+                        <button type="button" className={styles.chip} onClick={() => changeFoodQty(line.itemId, -1)} aria-label={`Remove one ${line.name}`}>
+                          <Minus size={13} />
+                        </button>
+                        <span className="w-5 text-center font-bold">{line.qty}</span>
+                        <button type="button" className={styles.chip} onClick={() => changeFoodQty(line.itemId, 1)} aria-label={`Add one more ${line.name}`}>
+                          <Plus size={13} />
+                        </button>
+                      </span>
+                      <span className="w-16 text-right font-semibold">₹{line.price * line.qty}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className={`mt-3 text-xs ${luxStyles.muted}`}>Collect your food at the counter by showing your booking QR.</p>
+              </>
+            )}
+          </section>
+          )}
+
           {/* Coupon */}
           <button
             type="button"
@@ -255,6 +310,12 @@ const TicketReview = () => {
               <span className={luxStyles.muted}>Tickets ({seats.length})</span>
               <span>₹{totalPrice}</span>
             </div>
+            {foodCount > 0 && (
+              <div className="flex justify-between">
+                <span className={luxStyles.muted}>Food ({foodCount} {foodCount === 1 ? "item" : "items"})</span>
+                <span>₹{foodTotal}</span>
+              </div>
+            )}
             {discount > 0 && (
               <div className={`flex justify-between ${styles.saving}`}>
                 <span>Coupon discount</span>
@@ -287,6 +348,20 @@ const TicketReview = () => {
           </p>
         </aside>
       </main>
+
+      {showFood && (
+        <FoodModal
+          mode="edit"
+          ticketCount={seats.length}
+          ticketTotal={Math.max(totalPrice - discount - rewardDiscount, 0)}
+          onClose={() => setShowFood(false)}
+          onContinue={(lines) => {
+            useBookingStore.setState({ food: lines });
+            setShowFood(false);
+          }}
+          onUnavailable={() => setShowFood(false)}
+        />
+      )}
 
       {/* 🎟 Coupon Modal */}
       <AnimatePresence>

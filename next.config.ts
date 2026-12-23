@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "api.dicebear.com" },
     ],
   },
+  // Train booking was removed. Old links go to the home page for good, so search engines drop them.
+  async redirects() {
+    return [
+      { source: "/train", destination: "/", permanent: true },
+      { source: "/trains", destination: "/", permanent: true },
+      { source: "/train/:path*", destination: "/", permanent: true },
+      { source: "/trains/:path*", destination: "/", permanent: true },
+    ];
+  },
   devIndicators: false,
   allowedDevOrigins: [
     "https://epicshow.vercel.app",

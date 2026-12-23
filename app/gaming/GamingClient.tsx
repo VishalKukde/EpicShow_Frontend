@@ -118,7 +118,7 @@ export default function GamingClient({ initial }: { initial?: Gaming[] }) {
         {/* Top Action Bar: Back Button, Status Chips & Filter Button */}
         <CategoryActionBar>
           <CategoryActionGroup>
-            <CategoryBackButton onClick={() => router.replace("/")} />
+            <CategoryBackButton compact onClick={() => router.replace("/")} />
 
             <CategoryChipRow>
               <CategoryChip

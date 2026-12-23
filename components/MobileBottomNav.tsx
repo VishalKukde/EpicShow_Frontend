@@ -67,13 +67,13 @@ export default function MobileBottomNav() {
       ];
 
   return (
-    <nav aria-label="Primary" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] lg:hidden">
+    <nav aria-label="Primary" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 lg:hidden">
       <div
-        className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-end rounded-[26px] border px-1.5 py-1.5 backdrop-blur-2xl"
+        className="pointer-events-auto mx-auto grid w-full grid-cols-5 items-end rounded-t-[22px] border-x-0 border-b-0 border-t px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur-2xl sm:max-w-md sm:rounded-b-none"
         style={{
           background: dark ? "rgba(17,17,22,.88)" : "rgba(255,255,255,.9)",
           borderColor: dark ? "rgba(255,255,255,.09)" : "rgba(15,23,42,.07)",
-          boxShadow: dark ? "0 18px 40px -12px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.05)" : "0 18px 40px -14px rgba(30,41,59,.32), inset 0 1px 0 rgba(255,255,255,.9)",
+          boxShadow: dark ? "0 -10px 30px -12px rgba(0,0,0,.7)" : "0 -10px 30px -14px rgba(30,41,59,.25)",
         }}
       >
         {navItems.map((item) => {

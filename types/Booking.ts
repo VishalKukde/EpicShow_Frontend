@@ -20,6 +20,9 @@ export interface Booking {
   tickets?: { key: string; name: string; price: number; quantity: number }[];
 
   amount: number;
+  /** Food part of amount, in rupees (already included in amount). */
+  amounts?: { food?: number };
+  foodOrderId?: string | null;
   coupon?: string | null;
 
   status: BookingStatus;

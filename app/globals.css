@@ -1790,7 +1790,14 @@ html.theme-dark .admin-modal {
 /* Mobile: keep page content clear of the fixed bottom navigation bar. */
 @media (max-width: 1023px) {
   body.has-bottom-nav {
-    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  /* Pages that end in the landing footer: the footer itself clears the bar, so no blank strip shows below it. */
+  body.has-bottom-nav:has([data-landing-footer]) {
+    padding-bottom: 0;
+  }
+  body.has-bottom-nav [data-landing-footer] {
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -20,6 +20,7 @@ import {
   UsersRound,
   Users,
   WalletCards,
+  UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
 import type { ActivePage, BookingType } from "./types";
@@ -55,6 +56,7 @@ export const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
     items: [
       { key: "orders", label: "All Orders", icon: ReceiptText },
       { key: "venues", label: "Venues & Seats", icon: WalletCards },
+      { key: "food", label: "Food & Beverage", icon: UtensilsCrossed },
       { key: "refunds", label: "Refunds & Claims", icon: RefreshCcw },
       { key: "customers", label: "Customers", icon: Users },
     ],
@@ -95,6 +97,7 @@ export const ACTIVE_PAGES = new Set<string>([
   "add-gaming",
   "orders",
   "venues",
+  "food",
   "refunds",
   "customers",
   "coupons",
@@ -153,6 +156,7 @@ export const ADMIN_PAGE_ROUTES: Record<ActivePage, string> = {
   "add-gaming": "/admin/catalog/add-gaming",
   orders: "/admin/operation/order",
   venues: "/admin/operation/venues",
+  food: "/admin/operation/food",
   refunds: "/admin/operation/refunds",
   customers: "/admin/operation/customers",
   coupons: "/admin/marketing/coupons",
@@ -196,6 +200,7 @@ export function getActivePageFromPath(pathname: string): ActivePage {
   if (section === "operation") {
     if (leaf === "order" || leaf === "orders") return "orders";
     if (leaf === "venue" || leaf === "venues") return "venues";
+    if (leaf === "food") return "food";
     if (leaf === "refund" || leaf === "refunds") return "refunds";
     if (leaf === "customer" || leaf === "customers") return "customers";
   }
@@ -232,7 +237,7 @@ export function getActiveArea(activeItem: ActivePage) {
   if (activeItem === "dashboard") return "Overview";
   if (["movies", "sports", "gaming", "events"].includes(activeItem)) return "Bookings";
   if (["add-movie", "add-sport", "add-gaming", "add-event", "approvals", "organizers"].includes(activeItem)) return "Marketplace";
-  if (["orders", "venues", "refunds", "customers"].includes(activeItem)) return "Operations";
+  if (["orders", "venues", "food", "refunds", "customers"].includes(activeItem)) return "Operations";
   if (["coupons", "segments"].includes(activeItem)) return "Marketing";
   if (["revenue", "reporting", "payouts"].includes(activeItem)) return "Growth & Finance";
   return "System";

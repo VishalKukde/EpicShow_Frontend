@@ -67,7 +67,7 @@ export default function TicketFooter({
     bookingStatus !== BOOKING_STATUS.FAILED &&
     bookingStatus !== BOOKING_STATUS.REFUNDED;
 
-  const chip = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 cursor-pointer sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm";
+  const chip = "inline-flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 cursor-pointer sm:h-8 sm:w-auto sm:shrink-0 sm:rounded-lg [&_svg]:h-3.5 [&_svg]:w-3.5";
 
   const handleDownload = async () => {
     try {
@@ -98,8 +98,8 @@ export default function TicketFooter({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-gray-200 bg-gray-50/70 p-2.5 sm:gap-3 sm:rounded-2xl sm:p-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2.5 rounded-xl border border-gray-200 bg-gray-50/70 p-2.5 sm:flex-row sm:flex-nowrap sm:items-center sm:gap-2 sm:p-2">
+        <div className="order-2 grid grid-cols-2 gap-2 sm:order-none sm:flex sm:flex-nowrap sm:items-center [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-auto">
           {canDownload && (
             <>
               <DirectionsButton venue={venue} className={chip} />
@@ -109,7 +109,7 @@ export default function TicketFooter({
           {bookingStatus === BOOKING_STATUS.CANCELLED ? (
             <button
               disabled
-              className="h-9 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-medium text-red-700 cursor-not-allowed sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm"
+              className="h-9 w-full whitespace-nowrap rounded-xl px-2.5 text-xs font-medium border border-red-200 bg-red-50 text-red-700 cursor-not-allowed sm:h-8 sm:w-auto sm:shrink-0 sm:rounded-lg"
             >
               Cancelled
             </button>
@@ -117,7 +117,7 @@ export default function TicketFooter({
             <button
               onClick={() => setShowCancelModal(true)}
               disabled={loading}
-              className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm cursor-pointer"
+              className="h-9 w-full whitespace-nowrap rounded-xl px-2.5 text-xs font-medium border border-red-200 bg-white text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:h-8 sm:w-auto sm:shrink-0 sm:rounded-lg"
             >
               {loading ? "Cancelling..." : "Cancel Ticket"}
             </button>
@@ -125,16 +125,16 @@ export default function TicketFooter({
           <SplitCostButton
             bookingId={bookingId}
             seatCount={seatIds?.length ?? 0}
-            className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 cursor-pointer sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm"
+            className={chip}
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="order-1 flex items-center gap-2 sm:order-none sm:ml-auto sm:shrink-0">
           {canDownload && (
             <button
               type="button"
               onClick={handleDownload}
-              className="h-9 rounded-lg bg-gray-900 px-3 text-xs font-medium text-white shadow-sm transition hover:bg-black cursor-pointer sm:h-10 sm:rounded-xl sm:px-4 sm:text-sm"
+              className="h-10 flex-1 whitespace-nowrap rounded-xl bg-gray-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-black cursor-pointer sm:h-8 sm:flex-none sm:shrink-0 sm:rounded-lg sm:px-2.5 sm:text-xs sm:font-medium"
             >
               Download Ticket
             </button>
@@ -142,6 +142,7 @@ export default function TicketFooter({
 
           <TicketShareButton
             iconOnly
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 sm:h-8 sm:w-8 sm:rounded-lg"
             movieTitle={showName}
             movieId={movieId}
             bookingId={bookingId}

@@ -6,6 +6,8 @@ import TicketModalSkeleton from "./skeleton/TicketModalSkeleton";
 import TicketModalView from "./TicketModalView";
 import type { Booking } from "@/types/Booking";
 import type { Payment } from "@/types/Payment";
+import type { FoodOrder } from "@/types/Food";
+import FoodOrderButton from "@/components/food/FoodOrderButton";
 
 type ITicketModalContentProps = {
   id: string;
@@ -20,7 +22,7 @@ export default function TicketModalContent({
 }: ITicketModalContentProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [data, setData] = useState<{ booking: Booking; payment: Payment | null } | null>(null);
+  const [data, setData] = useState<{ booking: Booking; payment: Payment | null; foodOrder?: FoodOrder | null } | null>(null);
   const [show, setShow] = useState<{ name: string; imageUrl?: string } | null>(null);
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export default function TicketModalContent({
         const bookingData = (await apiFetch(bookingEndpoint)) as {
           booking: Booking;
           payment: Payment | null;
+          foodOrder?: FoodOrder | null;
         };
 
         if (!active) return;
@@ -101,6 +104,16 @@ export default function TicketModalContent({
   }
 
   return (
-    <TicketModalView id={id} booking={data.booking} payment={data.payment} show={show} closeHref={closeHref} type={type} />
+    <>
+      <TicketModalView
+        id={id}
+        booking={data.booking}
+        payment={data.payment}
+        show={show}
+        closeHref={closeHref}
+        type={type}
+        footerExtra={type === "movies" && data.foodOrder ? <FoodOrderButton order={data.foodOrder} className="!py-2" /> : undefined}
+      />
+    </>
   );
 }

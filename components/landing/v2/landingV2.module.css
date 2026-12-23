@@ -668,6 +668,25 @@
     var(--lx-bg);
 }
 
+/* Phones: the footer tint melts into the page colour at the bottom, so no edge shows above the nav bar. */
+@media (max-width: 1023px) {
+  .footer::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 56px;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--background, #fff));
+  }
+
+  /* Keep the footer text above the fade so it stays sharp. */
+  .footer > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 .footer::before {
   content: "";
   position: absolute;
@@ -742,6 +761,13 @@
 }
 
 /* Full-bleed wordmark: the SVG stretches the text to the exact viewport width */
+/* The giant wordmark is desktop decoration; phones skip it. */
+@media (max-width: 639px) {
+  .footerWordmark {
+    display: none !important;
+  }
+}
+
 .footerWordmark {
   display: block;
   width: 100%;

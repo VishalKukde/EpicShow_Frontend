@@ -30,7 +30,7 @@ const PaymentPage = () => {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const { verifiedAmount, loading, error } = usePaymentStore();
-  const { item, seats, venueId, venue, date, slot, appliedCoupon, type, redeemReward } =
+  const { item, seats, venueId, venue, date, slot, appliedCoupon, type, redeemReward, food } =
     useBookingStore();
   const [method, setMethod] = useState<PaymentMethod>("upi");
 
@@ -158,6 +158,7 @@ const PaymentPage = () => {
           seatIds: seats.map((s) => s.id),
           coupon: appliedCoupon || null,
           redeemReward,
+          food: food.map((line) => ({ itemId: line.itemId, qty: line.qty })),
           showType: type,
           userId: user.id,
         }),
@@ -407,6 +408,12 @@ const PaymentPage = () => {
               <span className={luxStyles.muted}>Seats</span>
               <span>{seats.length}</span>
             </div>
+            {food.length > 0 && (
+              <div className="flex justify-between">
+                <span className={luxStyles.muted}>Food ({food.reduce((n, l) => n + l.qty, 0)} items)</span>
+                <span>₹{food.reduce((sum, l) => sum + l.price * l.qty, 0)}</span>
+              </div>
+            )}
             {appliedCoupon && (
               <div className={`flex justify-between ${styles.saving}`}>
                 <span>Coupon {appliedCoupon.code}</span>

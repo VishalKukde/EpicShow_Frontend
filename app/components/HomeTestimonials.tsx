@@ -73,17 +73,17 @@ export default function HomeTestimonials() {
           {[1, 2, 3, 4].map((item) => (
             <div
               key={item}
-              className={`h-56 animate-pulse rounded-[24px] border border-slate-200 bg-white/70 shadow-sm dark:border-white/10 dark:bg-white/5 ${item > 2 ? "hidden lg:block" : ""
+              className={`h-36 animate-pulse md:h-56 rounded-[24px] border border-slate-200 bg-white/70 shadow-sm dark:border-white/10 dark:bg-white/5 ${item > 2 ? "hidden lg:block" : ""
                 }`}
             />
           ))}
         </div>
       ) : (
-        <div className="grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid items-start gap-4 md:items-stretch md:gap-5 md:grid-cols-2 lg:grid-cols-4">
           {testimonials.map((item) => (
             <article
               key={item.id}
-              className="group relative flex h-full min-h-[280px] flex-col justify-between overflow-hidden rounded-[24px] border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-slate-950/70 dark:shadow-[0_16px_40px_rgba(0,0,0,0.3)] max-md:[&:nth-of-type(n+3)]:hidden"
+              className="group relative flex flex-col md:h-full md:min-h-[280px] justify-between overflow-hidden rounded-[24px] border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-slate-950/70 dark:shadow-[0_16px_40px_rgba(0,0,0,0.3)] max-md:[&:nth-of-type(n+3)]:hidden"
             >
               <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/20 to-transparent" />
 
@@ -107,7 +107,7 @@ export default function HomeTestimonials() {
               </div>
 
               {/* User Footer */}
-              <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center gap-3">
+              <div className="mt-4 pt-3 border-t md:mt-5 md:pt-4 border-slate-200/80 dark:border-white/10 flex items-center gap-3">
                 <div
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white shadow-md"
                 >

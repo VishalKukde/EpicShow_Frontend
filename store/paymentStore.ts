@@ -21,12 +21,14 @@ export type MockTicket = {
 type PaymentState = {
   verifiedAmount: number | null;
   verifiedSeats: string[];
+  /** Food part of verifiedAmount, from the server. */
+  verifiedFoodAmount: number;
 
   loading: boolean;
   error: string | null;
   mockTicket: MockTicket | null;
 
-  setPaymentData: (amount: number, seats: string[]) => void;
+  setPaymentData: (amount: number, seats: string[], foodAmount?: number) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   setMockTicket: (ticket: MockTicket | null) => void;
@@ -38,14 +40,16 @@ export const usePaymentStore = create<PaymentState>()(
     (set) => ({
       verifiedAmount: null,
       verifiedSeats: [],
+      verifiedFoodAmount: 0,
       loading: false,
       error: null,
       mockTicket: null,
 
-      setPaymentData: (amount, seats) =>
+      setPaymentData: (amount, seats, foodAmount = 0) =>
         set({
           verifiedAmount: amount,
           verifiedSeats: seats,
+          verifiedFoodAmount: foodAmount,
           error: null,
         }),
 
@@ -59,6 +63,7 @@ export const usePaymentStore = create<PaymentState>()(
         set({
           verifiedAmount: null,
           verifiedSeats: [],
+          verifiedFoodAmount: 0,
           loading: false,
           error: null,
           mockTicket: null,

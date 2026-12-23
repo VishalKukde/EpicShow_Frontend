@@ -10,6 +10,7 @@ import ListingForm from "../components/ListingForm";
 import { BookingsPanel, CheckInPanel, InventoryPanel } from "../components/OperationsPanels";
 import { AnalyticsPanel, EarningsPanel, OverviewPanel } from "../components/BusinessPanels";
 import { CouponsPanel } from "../components/CouponsPanel";
+import { FoodMenuPanel, FoodOrdersPanel } from "../components/FoodPanels";
 import { NotificationsPanel, ProfilePanel, SoonPanel, TeamPanel } from "../components/OrganizationPanels";
 
 
@@ -43,6 +44,8 @@ export default function OrganizerPage({ params }: { params: Promise<{ slug?: str
     case "reports": return <BookingsPanel mode="reports" />;
     case "inventory": return <InventoryPanel />;
     case "checkin": return <CheckInPanel />;
+    case "food-orders": return <FoodOrdersPanel />;
+    case "food-menu": return <FoodMenuPanel />;
     case "analytics": return <AnalyticsPanel />;
     case "earnings": return <EarningsPanel />;
     case "coupons": return <CouponsPanel />;

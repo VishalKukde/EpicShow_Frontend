@@ -60,7 +60,7 @@ function TeamTile({ team, size = "md" }: { team: string; size?: "md" | "lg" }) {
   return (
     <span
       className={`flex shrink-0 items-center justify-center font-black tracking-wider shadow-[0_10px_24px_rgba(0,0,0,0.4)] ring-2 ring-slate-200 dark:ring-white/15 ${
-        size === "lg" ? "h-20 w-20 rounded-[1.5rem] text-xl sm:h-24 sm:w-24 sm:text-2xl" : "h-12 w-12 rounded-2xl text-xs"
+        size === "lg" ? "h-20 w-20 rounded-[1.5rem] text-xl sm:h-24 sm:w-24 sm:text-2xl" : "h-10 w-10 rounded-xl text-[11px] sm:h-12 sm:w-12 sm:rounded-2xl sm:text-xs"
       }`}
       style={{ backgroundColor: visual.backgroundColor, color: visual.color }}
       title={team}
@@ -78,7 +78,7 @@ function MatchCard({ match }: { match: SportMatch }) {
   return (
     <Link
       href={`/sports/${match._id}`}
-      className="group relative block overflow-hidden rounded-3xl bg-white dark:bg-white/[0.05] shadow-sm ring-1 ring-slate-200 dark:ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:bg-slate-50 dark:hover:bg-white/[0.09] hover:ring-indigo-200 dark:hover:ring-white/25 hover:shadow-xl dark:shadow-none dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+      className="group relative block overflow-hidden rounded-2xl sm:rounded-3xl bg-white dark:bg-white/[0.05] shadow-sm ring-1 ring-slate-200 dark:ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:bg-slate-50 dark:hover:bg-white/[0.09] hover:ring-indigo-200 dark:hover:ring-white/25 hover:shadow-xl dark:shadow-none dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
     >
       <div
         aria-hidden
@@ -93,7 +93,7 @@ function MatchCard({ match }: { match: SportMatch }) {
         }}
       />
 
-      <div className="relative p-5">
+      <div className="relative p-3.5 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-white/50">
             {match.league} · {match.matchNo}
@@ -107,30 +107,30 @@ function MatchCard({ match }: { match: SportMatch }) {
           </span>
         </div>
 
-        <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:mt-4">
           <div className="flex min-w-0 flex-col items-center text-center">
             <TeamTile team={match.teamA} />
-            <p className="mt-2 w-full truncate text-xs font-semibold text-slate-800 dark:text-white/85">{match.teamA}</p>
+            <p className="mt-1.5 w-full truncate text-[11px] font-semibold text-slate-800 dark:text-white/85 sm:mt-2 sm:text-xs">{match.teamA}</p>
           </div>
           <span className="text-[10px] font-black tracking-[0.3em] text-slate-400 dark:text-white/40">VS</span>
           <div className="flex min-w-0 flex-col items-center text-center">
             <TeamTile team={match.teamB} />
-            <p className="mt-2 w-full truncate text-xs font-semibold text-slate-800 dark:text-white/85">{match.teamB}</p>
+            <p className="mt-1.5 w-full truncate text-[11px] font-semibold text-slate-800 dark:text-white/85 sm:mt-2 sm:text-xs">{match.teamB}</p>
           </div>
         </div>
 
-        <div className="mt-4 space-y-1.5 border-t border-slate-200 dark:border-white/10 pt-4 text-xs text-slate-600 dark:text-white/70">
+        <div className="mt-3 space-y-1 border-t border-slate-200 dark:border-white/10 pt-3 text-[11px] sm:mt-4 sm:space-y-1.5 sm:pt-4 sm:text-xs text-slate-600 dark:text-white/70">
           <p className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-white/40" />{dayLabel(match.date)} · {match.time}</p>
           <p className="flex items-center gap-2 truncate"><MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-white/40" /><span className="truncate">{match.venue}, {match.city}</span></p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between sm:mt-4">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-white/40">From</p>
-            <p className="text-lg font-black leading-tight">₹{startingPrice(match).toLocaleString("en-IN")}</p>
+            <p className="text-base font-black leading-tight sm:text-lg">₹{startingPrice(match).toLocaleString("en-IN")}</p>
           </div>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition sm:px-4 sm:py-2 ${
               done
                 ? "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-white/60 group-hover:bg-slate-50 dark:group-hover:bg-white/15"
                 : "bg-indigo-600 text-white group-hover:bg-indigo-500 dark:bg-indigo-500 dark:group-hover:bg-indigo-400"
@@ -146,7 +146,7 @@ function MatchCard({ match }: { match: SportMatch }) {
 }
 
 function CardSkeleton() {
-  return <div className="h-[330px] animate-pulse rounded-3xl bg-white dark:bg-white/[0.06] ring-1 ring-slate-200 dark:ring-white/10" />;
+  return <div className="h-[215px] animate-pulse rounded-2xl sm:h-[330px] sm:rounded-3xl bg-white dark:bg-white/[0.06] ring-1 ring-slate-200 dark:ring-white/10" />;
 }
 
 export default function SportsClient({ initial }: { initial?: SportMatch[] }) {
@@ -309,9 +309,11 @@ export default function SportsClient({ initial }: { initial?: SportMatch[] }) {
           <button
             type="button"
             onClick={() => router.replace("/")}
-            className="mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-white/10 dark:text-white dark:shadow-none dark:ring-white/15 dark:hover:bg-white/15"
+            aria-label="Home"
+            className="mt-5 inline-flex h-9 w-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold sm:mt-8 sm:h-auto sm:w-auto sm:px-4 sm:py-2 text-slate-800 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 dark:bg-white/10 dark:text-white dark:shadow-none dark:ring-white/15 dark:hover:bg-white/15"
           >
-            ← Home
+            <span aria-hidden>←</span>
+            <span className="hidden sm:inline">Home</span>
           </button>
 
           <div className="sticky top-16 z-30 mt-3 -mx-5 bg-[#f3f5fb]/85 px-5 py-4 dark:bg-[#070b17]/80 backdrop-blur-xl sm:top-[4.5rem]">
@@ -353,12 +355,13 @@ export default function SportsClient({ initial }: { initial?: SportMatch[] }) {
                   <button
                     type="button"
                     onClick={() => setIsFilterModalOpen(true)}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-2xl bg-white dark:bg-white/[0.07] px-4 py-2.5 text-xs font-bold ring-1 ring-slate-200 dark:ring-white/10 transition hover:bg-slate-50 dark:hover:bg-white/[0.12]"
+                    aria-label="Filters"
+                    className="relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-white dark:bg-white/[0.07] text-xs font-bold ring-1 sm:h-auto sm:w-auto sm:rounded-2xl sm:px-4 sm:py-2.5 ring-slate-200 dark:ring-white/10 transition hover:bg-slate-50 dark:hover:bg-white/[0.12]"
                   >
                     <Filter className="h-3.5 w-3.5" />
-                    Filters
+                    <span className="hidden sm:inline">Filters</span>
                     {activeFilterCount > 0 && (
-                      <span className="rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] leading-none">{activeFilterCount}</span>
+                      <span className="absolute -right-1 -top-1 rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] leading-none text-white sm:static sm:text-inherit">{activeFilterCount}</span>
                     )}
                   </button>
             </div>
@@ -367,7 +370,7 @@ export default function SportsClient({ initial }: { initial?: SportMatch[] }) {
           {/* ───── Matches ───── */}
           <div className="mt-4 space-y-9">
             {loading ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <CardSkeleton key={i} />
                 ))}
@@ -375,14 +378,14 @@ export default function SportsClient({ initial }: { initial?: SportMatch[] }) {
             ) : groups.length > 0 ? (
               groups.map(([month, items]) => (
                 <section key={month}>
-                  <div className="mb-4 flex items-center gap-3">
+                  <div className="mb-3 flex items-center gap-3 sm:mb-4">
                     <h2 className="text-lg font-black sm:text-xl">{month}</h2>
                     <span className="rounded-full bg-slate-100 dark:bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-slate-500 dark:text-white/60">
                       {items.length} {items.length === 1 ? "match" : "matches"}
                     </span>
                     <span className="h-px flex-1 bg-gradient-to-r from-slate-300 dark:from-white/20 to-transparent" />
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                     {items.map((match, index) => (
                       <motion.div
                         key={match._id}

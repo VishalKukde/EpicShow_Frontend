@@ -32,7 +32,7 @@ export default function AdminAuditPanel() {
   if (resourceType) params.set("resourceType", resourceType);
   if (from) params.set("from", from);
   if (to) params.set("to", `${to}T23:59:59`);
-  const { data, error, loading } = useLoad<{ logs: Log[]; pages: number }>(`/admin/marketplace/audit-logs?${params}`);
+  const { data, error, loading } = useLoad<{ logs: Log[]; pages: number; total: number }>(`/admin/marketplace/audit-logs?${params}`);
 
   const reset = (fn: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { fn(e.target.value); setPage(1); };
 
@@ -43,16 +43,18 @@ export default function AdminAuditPanel() {
         <input aria-label="Action prefix" style={{ ...input, maxWidth: 190 }} placeholder="Action, e.g. listing." value={action} onChange={reset(setAction)} />
         <select aria-label="Resource type" style={{ ...input, maxWidth: 170 }} value={resourceType} onChange={reset(setResourceType)}>
           <option value="">All resources</option>
-          {["listing", "organization", "payout", "team", "settings", "report"].map((t) => <option key={t} value={t}>{t}</option>)}
+          {["listing", "organization", "payout", "team", "settings", "report", "food_order", "food_item", "food_theatre", "food_settings", "food_orders"].map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         <input aria-label="From" type="date" style={{ ...input, maxWidth: 150 }} value={from} onChange={reset(setFrom)} />
         <input aria-label="To" type="date" style={{ ...input, maxWidth: 150 }} value={to} onChange={reset(setTo)} />
       </div>
       {error && <Notice>{error}</Notice>}
-      <div style={{ ...card, overflowX: "auto" }}>
+      <div style={card}>
         {loading && !data ? <Spinner /> : !data?.logs.length ? <Empty>No audit entries match.</Empty> : (
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr>{["When", "Actor", "Role", "Organization", "Action", "Resource", ""].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
+          // Scrolls inside the card, so the filters and the pager stay in view.
+          <div style={{ maxHeight: "min(62vh, 560px)", overflow: "auto", borderRadius: "16px 16px 0 0" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
+            <thead><tr>{["When", "Actor", "Role", "Organization", "Action", "Resource", ""].map((h) => <th key={h} style={{ ...th, position: "sticky", top: 0, zIndex: 1, background: "var(--admin-surface)" }}>{h}</th>)}</tr></thead>
             <tbody>
               {data.logs.map((l) => (
                 <tr key={l._id}>
@@ -67,8 +69,14 @@ export default function AdminAuditPanel() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
-        {data && <Pager page={page} pages={data.pages} onPage={setPage} />}
+        {data && data.total > 0 && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", borderTop: "1px solid var(--admin-border)" }}>
+            <span style={{ padding: "0 12px", fontSize: 12, fontWeight: 700, color: "var(--admin-text-secondary)" }}>{data.total} entries</span>
+            <Pager page={page} pages={data.pages} onPage={setPage} />
+          </div>
+        )}
       </div>
       {open && (
         <Modal title={open.action} onClose={() => setOpen(null)}>

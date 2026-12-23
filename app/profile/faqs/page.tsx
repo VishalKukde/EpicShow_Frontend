@@ -113,7 +113,7 @@ export default function FAQPage() {
         </label>
 
         {/* Category segmented control */}
-        <div className="relative -mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        <div className="relative -mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categoryTags.map((tag) => {
             const active = activeTag === tag;
             return (

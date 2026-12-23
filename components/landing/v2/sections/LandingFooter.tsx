@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Crown, Heart, ShieldCheck, Armchair, Ticket } from "lucide-react";
+import { ArrowUpRight, Heart, ShieldCheck, Armchair, Ticket } from "lucide-react";
 import { OrganizerCta } from "@/components/marketplace/OrganizerCta";
-import { useAuth } from "@/context/AuthContext";
 import styles from "../landingV2.module.css";
 
 type FooterLink = { label: string; href: string };
@@ -47,9 +46,6 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
 }
 
 export default function LandingFooter() {
-  const { user } = useAuth();
-  const isPro = user?.membership === "pro";
-
   const companyLinks: FooterLink[] = [
     { label: "Explore", href: "/explore" },
     { label: "Support chat", href: "/profile/chat" },
@@ -58,7 +54,7 @@ export default function LandingFooter() {
 
   return (
     <footer className={styles.footer} data-landing-footer="">
-      <div className="mx-auto w-full max-w-7xl px-5 pt-16 sm:px-8 lg:px-6 lg:pt-20">
+      <div className="mx-auto w-full max-w-7xl px-5 pb-8 pt-16 sm:px-8 lg:px-6 lg:pb-6 lg:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
           {/* Brand */}
           <div className="max-w-sm">
@@ -92,10 +88,6 @@ export default function LandingFooter() {
             <FooterColumn title="Your account" links={ACCOUNT_LINKS} />
             <div>
               <FooterColumn title="EpicShow" links={companyLinks} />
-              <Link href="/profile/subscription" className={`${styles.footerProLink} mt-2.5`}>
-                <Crown size={13} />
-                {isPro ? "Your Pro membership" : "EpicShow Pro"}
-              </Link>
               <div className="mt-3">
                 <OrganizerCta className={styles.footerProLink} style={{ color: "var(--lx-accent)", borderColor: "color-mix(in srgb, var(--lx-accent) 40%, transparent)", background: "color-mix(in srgb, var(--lx-accent) 10%, transparent)", cursor: "pointer" }} />
               </div>
@@ -135,10 +127,16 @@ export default function LandingFooter() {
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-6">
         {/* Bottom bar */}
         <div
-          className="flex flex-col gap-3 border-t py-6 text-xs sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-1.5 border-t py-4 text-xs sm:flex-row sm:flex-wrap sm:gap-3 sm:py-6 sm:items-center sm:justify-between"
           style={{ borderColor: "var(--lx-line)", color: "var(--lx-muted)" }}
         >
           <p>© {new Date().getFullYear()} EpicShow. All rights reserved.</p>
+          <p className="order-last sm:basis-full">
+            Epic Show is an educational, non-commercial learning project. No real tickets are sold, and third-party names and media belong to their owners.{" "}
+            <Link href="/disclaimer" className="font-semibold underline underline-offset-2">
+              Read the disclaimer
+            </Link>
+          </p>
           <p className="inline-flex items-center gap-1.5">
             Made with
             <Heart size={13} className="text-rose-500" fill="currentColor" />

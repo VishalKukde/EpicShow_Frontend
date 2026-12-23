@@ -9,11 +9,11 @@ interface TicketGridProps {
 
 export default function TicketGrid({ items, loading }: TicketGridProps) {
     return (
-        <section className="max-w-7xl mx-auto px-5 pb-24">
-            <div className="grid gap-6 sm:gap-6 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+        <section className="max-w-7xl mx-auto px-4 sm:px-5 pb-24">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6 xl:grid-cols-5">
 
                 {loading
-                    ? Array.from({ length: 5 }).map((_, i) => (
+                    ? Array.from({ length: 10 }).map((_, i) => (
                         <TicketSkeleton key={i} />
                     ))
                     : items.map((item, index) => (

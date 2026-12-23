@@ -133,7 +133,7 @@ export default function MoviesClient({ initial }: { initial?: Movie[] }) {
                 {/* ⬅ Top Action Bar: Back Button, Status Chips & Filter Button */}
                 <CategoryActionBar>
                     <CategoryActionGroup>
-                        <CategoryBackButton onClick={() => router.replace("/")} />
+                        <CategoryBackButton compact onClick={() => router.replace("/")} />
 
                         <CategoryChipRow>
                             <CategoryChip

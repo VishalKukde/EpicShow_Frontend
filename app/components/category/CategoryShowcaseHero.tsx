@@ -75,17 +75,17 @@ const GRID = {
 };
 
 const full = (preview?: boolean) =>
-  preview ? "min-h-[560px] pt-16 pb-16" : "min-h-[90svh] pt-28 pb-24";
+  preview ? "min-h-[560px] pt-16 pb-16" : "pt-24 pb-8 sm:min-h-[90svh] sm:pt-28 sm:pb-24";
 
 function StatChips({ stats, loading }: { stats: ShowcaseStat[]; loading?: boolean }) {
   return (
-    <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-7 sm:gap-2.5">
       {stats.map((stat) => (
         <span
           key={stat.label}
-          className="inline-flex items-baseline gap-2 rounded-full bg-white/85 px-4 py-2 ring-1 ring-slate-200 backdrop-blur dark:bg-white/10 dark:ring-white/15"
+          className="inline-flex items-baseline gap-1.5 rounded-full bg-white/85 px-3 py-1.5 ring-1 sm:gap-2 sm:px-4 sm:py-2 ring-slate-200 backdrop-blur dark:bg-white/10 dark:ring-white/15"
         >
-          <span className="text-lg font-black tabular-nums">{loading ? "–" : stat.value}</span>
+          <span className="text-base font-black tabular-nums sm:text-lg">{loading ? "–" : stat.value}</span>
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-white/55">{stat.label}</span>
         </span>
       ))}
@@ -137,10 +137,10 @@ function BeamsHero({ variant, stats, loading, preview }: Props) {
           <Icon className="h-3.5 w-3.5" style={{ color: b }} />
           {badge}
         </span>
-        <h1 className="m-0 mt-5 text-6xl font-black leading-none tracking-tight sm:text-8xl">
+        <h1 className="m-0 mt-3 text-5xl font-black leading-none tracking-tight sm:mt-5 sm:text-8xl">
           <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${a}, ${b})` }}>{title}</span>
         </h1>
-        <p className="m-0 mt-4 text-sm font-semibold uppercase tracking-[0.3em] text-slate-600 dark:text-white/70">{tagline}</p>
+        <p className="m-0 mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600 dark:text-white/70 sm:mt-4 sm:text-sm sm:tracking-[0.3em]">{tagline}</p>
         <StatChips stats={stats} loading={loading} />
       </Reveal>
     </section>
@@ -151,7 +151,7 @@ function BeamsHero({ variant, stats, loading, preview }: Props) {
 function ClassicHero({ variant, preview }: Props) {
   const { a, b, title, tagline, Icon } = THEME[variant];
   return (
-    <section className={`relative select-none px-6 text-center ${preview ? "pt-20 pb-16" : "pt-28 pb-14"}`}>
+    <section className={`relative select-none px-6 text-center ${preview ? "pt-20 pb-16" : "pt-24 pb-6 sm:pt-28 sm:pb-14"}`}>
       <Reveal>
         <span
           className="mx-auto grid h-12 w-12 place-items-center rounded-2xl text-white shadow-lg"
@@ -190,12 +190,12 @@ function SpotlightHero({ variant, stats, loading, preview }: Props) {
           <Icon className="h-3.5 w-3.5" style={{ color: b }} />
           {badge}
         </span>
-        <h1 className="m-0 mt-5 text-5xl font-black leading-none tracking-tight text-slate-900 dark:text-white sm:text-7xl">{title}</h1>
-        <p className="mx-auto mt-4 max-w-xl text-base text-slate-600 dark:text-white/65">{tagline}</p>
-        <div className="mx-auto mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+        <h1 className="m-0 mt-3 text-4xl font-black leading-none tracking-tight text-slate-900 dark:text-white sm:mt-5 sm:text-7xl">{title}</h1>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600 dark:text-white/65 sm:mt-4 sm:text-base">{tagline}</p>
+        <div className="mx-auto mt-4 grid max-w-2xl grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-4 sm:gap-3">
           {stats.map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 backdrop-blur-md dark:bg-white/[0.06] dark:shadow-none dark:ring-white/10">
-              <p className="m-0 text-2xl font-black tabular-nums">{loading ? "–" : stat.value}</p>
+            <div key={stat.label} className="rounded-2xl bg-white px-3 py-2 shadow-sm sm:px-4 sm:py-3 ring-1 ring-slate-200 backdrop-blur-md dark:bg-white/[0.06] dark:shadow-none dark:ring-white/10">
+              <p className="m-0 text-xl font-black tabular-nums sm:text-2xl">{loading ? "–" : stat.value}</p>
               <p className="m-0 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-white/45">{stat.label}</p>
             </div>
           ))}
@@ -236,10 +236,10 @@ function MarqueeHero({ variant, stats, loading, preview }: Props) {
           <Icon className="h-3.5 w-3.5" style={{ color: b }} />
           {badge}
         </span>
-        <h1 className="m-0 mt-5 text-6xl font-black leading-none tracking-tight sm:text-8xl">
+        <h1 className="m-0 mt-3 text-5xl font-black leading-none tracking-tight sm:mt-5 sm:text-8xl">
           <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${a}, ${b})` }}>{title}</span>
         </h1>
-        <p className="m-0 mt-4 text-sm font-semibold uppercase tracking-[0.3em] text-slate-600 dark:text-white/70">{tagline}</p>
+        <p className="m-0 mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600 dark:text-white/70 sm:mt-4 sm:text-sm sm:tracking-[0.3em]">{tagline}</p>
         <StatChips stats={stats} loading={loading} />
       </Reveal>
     </section>
@@ -263,7 +263,7 @@ export default function CategoryShowcaseHero(props: Props) {
     return () => root.removeAttribute("data-over-hero");
   }, [overDarkHero]);
 
-  if (!style) return <section aria-busy="true" className={preview ? "min-h-[560px]" : "min-h-[90svh]"} />;
+  if (!style) return <section aria-busy="true" className={preview ? "min-h-[560px]" : "min-h-[220px] sm:min-h-[90svh]"} />;
   if (style === "classic") return <ClassicHero {...props} />;
   if (style === "spotlight") return <SpotlightHero {...props} />;
   if (style === "marquee") return <MarqueeHero {...props} />;

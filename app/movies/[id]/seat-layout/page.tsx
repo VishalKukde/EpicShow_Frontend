@@ -2,12 +2,14 @@
 
 import { SeatSkeleton } from "@/components/ui/Skeleton";
 import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import SeatsQuickAction from "./components/SeatsQuickAction";
 import ScreenIndicator from "./components/ScreenIndicator";
 import Seats from "./components/Seats";
 import seatStyles from "./components/seats.module.css";
 import NotifyMeButton from "@/components/alerts/NotifyMeButton";
 import { Seat } from "@/types/Seat";
+import type { FoodLine } from "@/types/Food";
 import PageTransition from "@/app/components/PageTransition";
 import { useRouter, useParams } from "next/navigation";
 import { useBookingStore } from "@/store/bookingStore";
@@ -20,6 +22,7 @@ import { useAuth } from "@/context/AuthContext";
 import { getTicketLimit } from "@/lib/proPerks";
 import { useThemeStore } from "@/store/themeStore";
 import { SectionBookingGuard } from "@/components/section/SectionBookingGate";
+import FoodModal from "@/components/food/FoodModal";
 
 export default function SeatLayout() {
   const routeParams = useParams();
@@ -38,6 +41,7 @@ function SeatLayoutContent() {
   const mode = useThemeStore((s) => s.mode);
   // ✅ FIXED TYPE
   const [scale] = useState(1.9);
+  const [foodOpen, setFoodOpen] = useState(false);
   const [hoverSeat, setHoverSeat] = useState<Seat | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
@@ -100,6 +104,14 @@ function SeatLayoutContent() {
     }
 
     setSelectedSeats(selectedSeats, totalPrice);
+    // Always ask the server: a saved "no menu" answer may be out of date. The modal itself
+    // carries on to review when the theatre really has no food.
+    setFoodOpen(true);
+  };
+
+  const continueToReview = (lines: FoodLine[]) => {
+    useBookingStore.setState({ food: lines });
+    setFoodOpen(false);
     router.push(`/movies/${booking.item?._id}/review`);
   };
 
@@ -109,26 +121,38 @@ function SeatLayoutContent() {
     <PageTransition>
 
       <div className={`${seatStyles.hall} relative min-h-screen bg-background pb-24 pt-18 select-none`}>
-        {/* What is being booked */}
-        {seats.length > 0 && booking.item && (
-          <div className="mb-2 px-4 text-center">
-            <h1 className="truncate text-base font-semibold">{booking.item.name}</h1>
-            <p className="truncate text-xs opacity-65">
-              {[
-                booking.venue,
-                booking.date &&
-                  new Date(`${booking.date}T00:00:00`).toLocaleDateString("en-IN", {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                  }),
-                booking.slot,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </div>
-        )}
+        {/* Back + what is being booked */}
+        <div className="relative mb-2 flex min-h-10 items-center justify-center px-14 text-center">
+          <button
+            type="button"
+            onClick={() => router.push(`/movies/${routeId}`)}
+            aria-label="Back to showtimes"
+            className="absolute left-3 top-1/2 inline-flex h-9 -translate-y-1/2 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-current/[0.07] px-2.5 text-sm font-medium opacity-80 backdrop-blur-sm transition hover:bg-current/[0.12] hover:opacity-100 active:scale-95 md:px-3.5"
+          >
+            <ArrowLeft size={17} />
+            <span className="hidden md:inline">Back</span>
+          </button>
+
+          {seats.length > 0 && booking.item && (
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold">{booking.item.name}</h1>
+              <p className="truncate text-xs opacity-65">
+                {[
+                  booking.venue,
+                  booking.date &&
+                    new Date(`${booking.date}T00:00:00`).toLocaleDateString("en-IN", {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                    }),
+                  booking.slot,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </div>
+          )}
+        </div>
 
         {seats.length > 0 && seats.every((row) => row.seats.every((seat) => seat.status === "sold")) && (
           <div className="mb-3 px-4">
@@ -174,6 +198,17 @@ function SeatLayoutContent() {
               {hoverSeat.id} • ₹{hoverSeat.price}
             </div>
           </div>
+        )}
+
+        {foodOpen && (
+          <FoodModal
+            ticketCount={selectedSeats.length}
+            ticketTotal={totalPrice}
+            onClose={() => setFoodOpen(false)}
+            onSkip={() => continueToReview([])}
+            onContinue={continueToReview}
+            onUnavailable={() => continueToReview([])}
+          />
         )}
 
         {/* 💳 Checkout bar */}

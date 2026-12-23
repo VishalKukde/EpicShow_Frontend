@@ -36,6 +36,8 @@ type TicketModalViewProps = {
   displayStatus?: string;
   cancelEndpoint?: string;
   cancelMethod?: "PATCH" | "PUT";
+  /** Extra content pinned above the action buttons (for example the food order). */
+  footerExtra?: ReactNode;
 };
 
 const KICKER: Record<string, string> = {
@@ -125,6 +127,7 @@ export default function TicketModalView({
   displayStatus,
   cancelEndpoint,
   cancelMethod,
+  footerExtra,
 }: TicketModalViewProps) {
   const isMovie = booking.showType === SHOW_TYPE.MOVIE || type === "movies";
   const status = String(displayStatus || booking.status || "");
@@ -158,10 +161,7 @@ export default function TicketModalView({
             <span className={styles.stubKicker}>{kicker}</span>
           </div>
 
-          {!["pending", "failed", "cancelled", "refunded"].includes(status) && !refundActive && (
-            <TicketQr bookingId={id} className={styles.stubQr} />
-          )}
-
+          <div className={styles.stubMain}>
           <div className={styles.stubBottom}>
             <h2 className={styles.stubTitle}>{show.name}</h2>
             <p className={styles.stubMeta}>
@@ -186,6 +186,10 @@ export default function TicketModalView({
                 </div>
               </div>
             )}
+          </div>
+          {!["pending", "failed", "cancelled", "refunded"].includes(status) && !refundActive && (
+            <TicketQr bookingId={id} className={styles.stubQr} />
+          )}
           </div>
 
           <span className={styles.perforation} aria-hidden="true" />
@@ -272,6 +276,7 @@ export default function TicketModalView({
           </div>
 
           <div className={styles.footer}>
+            {footerExtra}
             <TicketFooter
               venue={venue === "—" ? undefined : venue}
               showName={show.name}

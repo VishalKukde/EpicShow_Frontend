@@ -26,6 +26,7 @@ const AdminBookingTable = dynamic(() => import("./components/adminBookings/Admin
 const AdminCustomersTable = dynamic(() => import("./components/adminOperations/customer/AdminCustomersTable"), { loading: PanelLoading });
 const AdminOrdersTable = dynamic(() => import("./components/adminOperations/orders/AdminOrdersTable"), { loading: PanelLoading });
 const AdminRefundsPanel = dynamic(() => import("./components/adminOperations/refunds/AdminRefundsPanel"), { loading: PanelLoading });
+const AdminFoodPanel = dynamic(() => import("./components/adminOperations/food/AdminFoodPanel"), { loading: PanelLoading });
 const AdminVenuesPanel = dynamic(() => import("./components/adminOperations/venue/AdminVenuesPanel"), { loading: PanelLoading });
 const AdminCouponsPanel = dynamic(() => import("./components/adminMarketing/coupons/AdminCouponsPanel"), { loading: PanelLoading });
 const AdminSegmentsPanel = dynamic(() => import("./components/adminMarketing/segments/AdminSegmentsPanel"), { loading: PanelLoading });
@@ -111,7 +112,7 @@ export default function Dashboard() {
           }}
         >
           {/* Data screens skip the heading: the top bar already names them. */}
-          {!isChatPage && activeItem !== "dashboard" && !["orders", "refunds", "customers", "reporting", "staff", "notifications", "settings", "venues", "add-event", "add-movie", "add-sport", "add-gaming", "approvals", "organizers", "payouts", "audit"].includes(activeItem) && !isBookingType(activeItem) && (
+          {!isChatPage && activeItem !== "dashboard" && !["orders", "refunds", "customers", "reporting", "staff", "notifications", "settings", "venues", "food", "add-event", "add-movie", "add-sport", "add-gaming", "approvals", "organizers", "payouts", "audit"].includes(activeItem) && !isBookingType(activeItem) && (
             <AdminPageTitle activeItem={activeItem} activeLabel={activeLabel} />
           )}
 
@@ -163,6 +164,8 @@ export default function Dashboard() {
             <AdminOrdersTable />
           ) : activeItem === "venues" ? (
             <AdminVenuesPanel />
+          ) : activeItem === "food" ? (
+            <AdminFoodPanel />
           ) : activeItem === "customers" ? (
             <AdminCustomersTable />
           ) : activeItem === "refunds" ? (

@@ -1,6 +1,7 @@
 import { Movie } from "@/types/Movie";
 import type { AppliedCoupon } from "@/types/Offer";
 import { Seat } from "@/types/Seat";
+import type { FoodLine } from "@/types/Food";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -25,6 +26,11 @@ type BookingState = {
   appliedCoupon: AppliedCoupon | null;
   redeemReward: boolean;
 
+  // optional food & drinks for this booking (display copy; the server re-prices)
+  food: FoodLine[];
+  // null = not checked yet. false = this theatre has no menu, so the food step is skipped both ways.
+  foodAvailable: boolean | null;
+
   // seats + pricing
   seats: Seat[];
   totalPrice: number;
@@ -36,6 +42,8 @@ type BookingState = {
   setShow: (venueId: string, venue: string, date: string, slot: string) => void;
   setSeats: (seats: Seat[], price: number) => void;
   setExpireAt: (time: string | null) => void;
+  setFood: (food: FoodLine[]) => void;
+  setFoodAvailable: (available: boolean | null) => void;
 
   applyCoupon: (coupon: AppliedCoupon) => void;
   removeCoupon: () => void;
@@ -55,6 +63,8 @@ export const useBookingStore = create<BookingState>()(
       date: null,
       slot: null,
       seats: [],
+      food: [],
+      foodAvailable: null,
       totalPrice: 0,
       appliedCoupon: null,
       redeemReward: false,
@@ -68,12 +78,15 @@ export const useBookingStore = create<BookingState>()(
         }),
 
       setShow: (venueId, venue, date, slot) =>
-        set({
+        set((state) => ({
           venueId,
           venue,
           date,
           slot,
-        }),
+          // A food menu belongs to one theatre.
+          food: state.venueId === venueId ? state.food : [],
+          foodAvailable: state.venueId === venueId ? state.foodAvailable : null,
+        })),
 
       setSeats: (seats, price) =>
         set({
@@ -85,6 +98,9 @@ export const useBookingStore = create<BookingState>()(
       setExpireAt: (time) => set({
         expireAt: time
       }),
+
+      setFood: (food) => set({ food }),
+      setFoodAvailable: (foodAvailable) => set({ foodAvailable }),
 
       applyCoupon: (coupon) =>
         set({
@@ -112,6 +128,8 @@ export const useBookingStore = create<BookingState>()(
           date: "",
           slot: "",
           seats: [],
+          food: [],
+          foodAvailable: null,
           totalPrice: 0,
           appliedCoupon: null,
           redeemReward: false,

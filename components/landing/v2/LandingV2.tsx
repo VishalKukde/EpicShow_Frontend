@@ -22,7 +22,7 @@ export default function LandingV2({ initial }: { initial?: LandingInitialData })
 
   return (
     <div className={`${styles.root} ${display.variable} ${body.variable} ${serif.variable} select-none`}>
-      <div className="relative z-10 flex flex-col pb-[calc(env(safe-area-inset-bottom)+3rem)] sm:pb-0">
+      <div className="relative z-10 flex flex-col">
         <CinematicHero movies={nowShowing} loading={nowShowingLoading} />
 
         <div className="mx-auto w-full max-w-7xl space-y-24 px-5 pb-24 pt-20 sm:pt-28 sm:space-y-28 sm:px-8 lg:space-y-32 lg:px-6 lg:pb-32">

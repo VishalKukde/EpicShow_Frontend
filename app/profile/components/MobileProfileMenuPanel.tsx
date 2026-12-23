@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
-  BadgeCheck,
   Bell,
   Bug,
   CalendarDays,
@@ -90,9 +89,10 @@ const groups: { title: string; items: MenuItem[] }[] = [
 /** The rounded surface every block sits on; it follows the light and dark theme. */
 const card = "profile-menu-section rounded-3xl border shadow-sm";
 
-function Chip({ icon: Icon, color, size = "h-9 w-9" }: { icon: LucideIcon; color: string; size?: string }) {
+/** One icon style for the whole menu: black on light, white on dark, on a neutral tile. */
+function Chip({ icon: Icon, size = "h-9 w-9" }: { icon: LucideIcon; color?: string; size?: string }) {
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center rounded-2xl ${size}`} style={{ color, background: `${color}22` }}>
+    <span className={`inline-flex shrink-0 items-center justify-center rounded-2xl bg-slate-500/10 ${size}`} style={{ color: "var(--text-primary)" }}>
       <Icon className="h-[18px] w-[18px]" />
     </span>
   );
@@ -116,6 +116,7 @@ export default function MobileProfileMenuPanel() {
   const { user, loading } = useAuth();
   const unreadCount = useNotificationStore((s) => s.unreadCount);
   const displayName = user?.name || "Guest User";
+  const isPro = user?.membership === "pro";
   const workspace = user?.role === "admin"
     ? { href: "/admin", label: "Admin dashboard" }
     : user?.role === "organizer"
@@ -124,35 +125,38 @@ export default function MobileProfileMenuPanel() {
 
   return (
     <div className="space-y-4 px-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] pt-3 lg:hidden">
-      <section className="relative overflow-hidden rounded-[28px] p-5 text-white shadow-xl" style={{ background: "linear-gradient(135deg, #4338ca 0%, #6d28d9 55%, #0ea5e9 130%)" }}>
-        <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
+      <section
+        className={`${card} relative overflow-hidden p-5`}
+        style={{
+          color: "var(--text-primary)",
+          ...(isPro
+            ? { borderColor: "#d4a017", borderWidth: 2, boxShadow: "0 0 0 1px rgba(250,204,21,0.25), 0 8px 28px -10px rgba(234,179,8,0.55)" }
+            : null),
+        }}
+      >
         <div className="relative flex items-center gap-3.5">
-          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full ring-[3px] ring-white/40">
+          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full ring-2 ring-slate-500/20">
             {loading ? (
-              <div className="h-full w-full animate-pulse bg-white/20" />
+              <div className="h-full w-full animate-pulse bg-slate-500/20" />
             ) : (
               <Image src={user?.avatar || "/assets/profiles/user.webp"} alt={displayName} width={64} height={64} className="h-full w-full object-cover" />
             )}
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-lg font-bold leading-tight">{loading ? "Loading..." : displayName}</p>
-            <p className="truncate text-xs text-white/75">{user?.email || "guest@epicshow.app"}</p>
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur">
-              <BadgeCheck className="h-3 w-3" />
-              {user?.membership === "pro" ? "Pro Member" : "Free Member"}
-            </span>
+            <p className="truncate text-xs" style={{ color: "var(--text-muted)" }}>{user?.email || "guest@epicshow.app"}</p>
           </div>
-          <Link href="/profile/account-settings" aria-label="Edit profile" className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full bg-white/15 backdrop-blur active:bg-white/30">
+          <Link href="/profile/account-settings" aria-label="Edit profile" className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full bg-slate-500/10 active:bg-slate-500/20">
             <Pencil className="h-4 w-4" />
           </Link>
         </div>
-        <div className="relative mt-4 grid grid-cols-2 divide-x divide-white/20 rounded-2xl py-3 backdrop-blur" style={{ background: "rgba(255,255,255,0.14)" }}>
+        <div className="relative mt-4 grid grid-cols-2 divide-x divide-slate-500/20 rounded-2xl bg-slate-500/10 py-3">
           <Link href="/profile/wallet" className="px-4">
-            <span className="flex items-center gap-1.5 text-[11px] text-white/75"><Wallet className="h-3 w-3" /> Wallet balance</span>
+            <span className="flex items-center gap-1.5 text-[11px]" style={{ color: "var(--text-muted)" }}><Wallet className="h-3 w-3" /> Wallet balance</span>
             <span className="mt-0.5 block text-lg font-bold">₹{(user?.walletBalance ?? 0).toLocaleString("en-IN")}</span>
           </Link>
           <div className="px-4">
-            <span className="flex items-center gap-1.5 text-[11px] text-white/75"><Gem className="h-3 w-3" /> Reward points</span>
+            <span className="flex items-center gap-1.5 text-[11px]" style={{ color: "var(--text-muted)" }}><Gem className="h-3 w-3" /> Reward points</span>
             <span className="mt-0.5 block text-lg font-bold">{(user?.rewardPoints ?? 0).toLocaleString("en-IN")}</span>
           </div>
         </div>
@@ -185,7 +189,7 @@ export default function MobileProfileMenuPanel() {
         <div className="grid grid-cols-2 gap-3">
           {bookings.map(({ href, icon: Icon, label, color }) => (
             <Link key={href} href={href} className={`${card} relative overflow-hidden p-4 active:scale-[0.98]`}>
-              <Icon className="pointer-events-none absolute -bottom-3 -right-3 h-20 w-20 opacity-10" style={{ color }} />
+              <Icon className="pointer-events-none absolute -bottom-3 -right-3 h-20 w-20 opacity-[0.06]" style={{ color: "var(--text-primary)" }} />
               <Chip icon={Icon} color={color} />
               <span className="mt-2.5 block text-sm font-bold" style={{ color: "var(--text-primary)" }}>{label}</span>
               <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>View tickets</span>

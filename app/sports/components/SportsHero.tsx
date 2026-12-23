@@ -86,7 +86,7 @@ function FloodlightsHero({ league, stats, loading, fullScreen }: Omit<Props, "st
   return (
     <header
       className={`relative overflow-hidden px-5 ${
-        fullScreen ? "flex min-h-[100svh] flex-col justify-center pb-28 pt-32" : "pb-14 pt-10 sm:pb-20 sm:pt-16"
+        fullScreen ? "flex flex-col justify-center pb-8 pt-24 sm:min-h-[100svh] sm:pb-28 sm:pt-32" : "pb-14 pt-10 sm:pb-20 sm:pt-16"
       }`}
     >
       {/* sky */}
@@ -125,7 +125,7 @@ function FloodlightsHero({ league, stats, loading, fullScreen }: Omit<Props, "st
           <Zap className="h-3.5 w-3.5" style={{ color: IPL_ORANGE }} />
           Season live
         </span>
-        <h1 className="mt-4 text-6xl font-black leading-none tracking-tight sm:text-8xl">
+        <h1 className="mt-3 text-5xl font-black leading-none tracking-tight sm:mt-4 sm:text-8xl">
           <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(90deg, ${IPL_BLUE}, ${IPL_ORANGE})` }}>
             {league}
           </span>
@@ -133,7 +133,7 @@ function FloodlightsHero({ league, stats, loading, fullScreen }: Omit<Props, "st
         <p className="mt-3 text-sm font-semibold uppercase tracking-[0.35em] text-slate-600 dark:text-white/70">
           Under the lights
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-2.5">
           {stats.map((stat) => (
             <span
               key={stat.label}
@@ -153,7 +153,7 @@ function FloodlightsHero({ league, stats, loading, fullScreen }: Omit<Props, "st
 
 function ScoreboardHero({ league, stats, loading, fullScreen }: Omit<Props, "style">) {
   return (
-    <header className={fullScreen ? "flex min-h-[100svh] flex-col justify-center pb-16 pt-32" : "mt-8 sm:mt-10"}>
+    <header className={fullScreen ? "flex flex-col justify-center pb-6 pt-24 sm:min-h-[100svh] sm:pb-16 sm:pt-32" : "mt-8 sm:mt-10"}>
       <div className="mx-auto max-w-6xl px-5">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-slate-600 dark:text-white/65">
           <span className="relative flex h-2.5 w-2.5">

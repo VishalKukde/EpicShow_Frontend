@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    "Epic Show is a modern ticket booking platform developed by Vishal Kukde. Book tickets, select seats in real-time, make secure payments, and enjoy a seamless cinema experience.",
+    "Epic Show is a ticket booking platform developed by Vishal Kukde for movies, events, live sports matches and gaming tournaments. Select seats in real-time, pay securely and get instant e-tickets. It does not offer train, flight or bus bookings.",
 
   authors: [
     {
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Epic Show - Premium Ticket Booking Platform",
     description:
-      "Epic Show is a modern ticket booking platform developed by Vishal Kukde. Book tickets, select seats in real-time, make secure payments, and enjoy a seamless cinema experience.",
+      "Epic Show is a ticket booking platform developed by Vishal Kukde for movies, events, live sports matches and gaming tournaments. Select seats in real-time, pay securely and get instant e-tickets. It does not offer train, flight or bus bookings.",
     url: siteUrl,
     siteName: "Epic Show",
     locale: "en_US",
@@ -100,7 +100,11 @@ export const metadata: Metadata = {
   category: "Entertainment",
   // Every page names itself as the preferred URL, so filtered or duplicate URLs do not compete.
   alternates: { canonical: "./" },
-  keywords: ["movie tickets", "book movie tickets online", "event tickets", "sports tickets", "gaming tickets", "seat selection", "Epic Show"],
+  keywords: ["movie tickets", "book movie tickets online", "event tickets", "sports tickets", "gaming tickets", "seat selection", "Epic Show", "educational project", "full stack portfolio project"],
+  // States the purpose of the site to search engines and crawlers.
+  other: {
+    copyright: "© Vishal Kukde. Epic Show is an educational, non-commercial project. Third-party names and media belong to their owners.",
+  },
   twitter: { card: "summary_large_image", title: "Epic Show - Premium Ticket Booking Platform", images: [`${siteUrl}/opengraph-image.png`] },
   // Paste the codes from Google Search Console / Bing Webmaster Tools into these env vars.
   verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION, other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined },
@@ -108,7 +112,15 @@ export const metadata: Metadata = {
 
 const siteJsonLd = [
   { "@context": "https://schema.org", "@type": "Organization", name: "Epic Show", url: siteUrl, logo: `${siteUrl}/icon.svg`, founder: { "@type": "Person", name: "Vishal Kukde" } },
-  { "@context": "https://schema.org", "@type": "WebSite", name: "Epic Show", url: siteUrl },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Epic Show",
+    url: siteUrl,
+    description: "Epic Show is an educational, non-commercial full-stack learning project by Vishal Kukde. No real tickets are sold.",
+    copyrightHolder: { "@type": "Person", name: "Vishal Kukde" },
+    usageInfo: `${siteUrl}/disclaimer`,
+  },
 ];
 
 

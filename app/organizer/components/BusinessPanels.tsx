@@ -8,6 +8,7 @@ import { Badge, Btn, Empty, Notice, Spinner, Stat, TrendBars, card, errorText, f
 import { openInvoice } from "@/components/marketplace/invoice";
 import { useOrganizer } from "./OrganizerContext";
 import { useOrgLoad } from "./useOrgLoad";
+import { FoodSummaryWidget } from "./FoodPanels";
 
 type Overview = {
   days: number;
@@ -57,6 +58,8 @@ export function OverviewPanel() {
           </select>
         </div>
       </div>
+
+      <FoodSummaryWidget />
 
       {error && <Notice>{error}</Notice>}
       {loading && !data ? <Spinner /> : data && (

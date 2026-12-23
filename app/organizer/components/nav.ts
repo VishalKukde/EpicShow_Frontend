@@ -1,6 +1,6 @@
 import {
   BarChart3, Bell, CalendarClock, CheckCircle2, ClipboardList, Gift, Headset, LayoutDashboard, ListChecks, Megaphone,
-  PlusCircle, QrCode, ReceiptText, RefreshCcw, Settings, Store, Ticket, Users, UsersRound, Wallet, FileSpreadsheet, Building2, MapPin,
+  PlusCircle, QrCode, ReceiptText, RefreshCcw, Settings, Store, Ticket, Users, UsersRound, Wallet, FileSpreadsheet, Building2, MapPin, UtensilsCrossed, ChefHat,
   type LucideIcon,
 } from "lucide-react";
 
@@ -33,6 +33,8 @@ export const ORG_NAV: { label: string; items: OrgNavItem[] }[] = [
       { slug: "venues", label: "Venues & Seating", icon: MapPin, perm: "ticket.manage", soon: true },
       { slug: "attendees", label: "Attendees & Customers", icon: Users, perm: "attendee.view" },
       { slug: "checkin", label: "QR Check-in", icon: QrCode, perm: "checkin.manage" },
+      { slug: "food-orders", label: "Food Orders", icon: UtensilsCrossed, perm: "food.view" },
+      { slug: "food-menu", label: "Food Menu", icon: ChefHat, perm: "food.view" },
       { slug: "refunds", label: "Refunds & Claims", icon: RefreshCcw, perm: "booking.view", soon: true },
     ],
   },

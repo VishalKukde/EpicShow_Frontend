@@ -155,7 +155,7 @@ export default function AboutPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className={`text-sm font-semibold ${strong}`}>Vishal Kukde</h3>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${dark ? "bg-indigo-500/15 text-indigo-300" : "bg-indigo-50 text-indigo-700"}`}>
-                  Lead Engineer
+                  Full Stack Developer
                 </span>
               </div>
               <p className={`mt-0.5 text-[11px] ${muted}`}>

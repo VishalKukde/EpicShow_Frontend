@@ -20,10 +20,14 @@ type AppNotification = {
 const SUPPORT_CHAT_STORAGE_KEY = "epicshow_support_chat_new_message";
 const TOASTED_STORAGE_KEY = "epicshow_toasted_notification_ids";
 
-function getStoredToastedIds(): Set<string> {
+// Remembered across tabs and browser restarts (localStorage), per account, so an unread
+// notification is toasted once ever and not on every new session.
+const toastedKey = (userId?: string) => `${TOASTED_STORAGE_KEY}:${userId || "anon"}`;
+
+function getStoredToastedIds(userId?: string): Set<string> {
   if (typeof window === "undefined") return new Set();
   try {
-    const raw = sessionStorage.getItem(TOASTED_STORAGE_KEY);
+    const raw = localStorage.getItem(toastedKey(userId));
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     return new Set(Array.isArray(parsed) ? parsed : []);
@@ -32,13 +36,13 @@ function getStoredToastedIds(): Set<string> {
   }
 }
 
-function recordToastedId(id: string) {
+function recordToastedId(id: string, userId?: string) {
   if (typeof window === "undefined" || !id) return;
   try {
-    const current = getStoredToastedIds();
+    const current = getStoredToastedIds(userId);
     current.add(id);
-    const slice = Array.from(current).slice(-200); // Keep last 200 IDs
-    sessionStorage.setItem(TOASTED_STORAGE_KEY, JSON.stringify(slice));
+    const slice = Array.from(current).slice(-500); // Keep last 500 IDs
+    localStorage.setItem(toastedKey(userId), JSON.stringify(slice));
   } catch {
     // Ignore storage issues
   }
@@ -66,32 +70,34 @@ export default function NotificationBridge() {
   const socketRef = useRef<Socket | null>(null);
 
   const fetchUnreadCount = useNotificationStore((s) => s.fetchUnreadCount);
-  const incrementUnreadCount = useNotificationStore((s) => s.incrementUnreadCount);
   const setUnreadCount = useNotificationStore((s) => s.setUnreadCount);
 
   useEffect(() => {
     let cancelled = false;
 
-    // Load previously toasted IDs from sessionStorage to prevent spamming on reload
-    const toastedInSession = getStoredToastedIds();
-    toastedInSession.forEach((id) => seenIds.current.add(id));
+    // Load previously toasted IDs (persisted per user) so each notification toasts only once
+    const userId = user?.id;
+    getStoredToastedIds(userId).forEach((id) => seenIds.current.add(id));
 
+    // A notification is marked read as soon as it has been shown, so it never comes back
+    // as a toast or stays counted as unread.
     const markReadSupportChat = async (ids: string[]) => {
       if (!ids.length) return;
       try {
-        await apiFetch("/notifications/read", {
+        const res = await apiFetch<{ unreadCount?: number }>("/notifications/read", {
           method: "PATCH",
           body: JSON.stringify({ ids }),
           notifyOnError: false,
         });
+        if (typeof res?.unreadCount === "number") setUnreadCount(res.unreadCount);
+        else void fetchUnreadCount();
       } catch {
         // Best-effort
       }
     };
 
     const handleIncomingNotification = (
-      notification: AppNotification,
-      isRealtimeSocket = false
+      notification: AppNotification
     ) => {
       if (!notification?.id) return;
 
@@ -99,7 +105,7 @@ export default function NotificationBridge() {
       if (alreadySeen) return;
 
       seenIds.current.add(notification.id);
-      recordToastedId(notification.id);
+      recordToastedId(notification.id, userId);
 
       const safeMessage =
         typeof notification.message === "string" ? notification.message.trim() : "";
@@ -128,15 +134,15 @@ export default function NotificationBridge() {
         );
       }
 
-      // If this arrived via real-time WebSocket, increment unread count and notify UI
-      if (isRealtimeSocket) {
-        incrementUnreadCount(1);
-      }
+      // Shown once, so mark it read right away. The unread count comes back from the server.
+      void markReadSupportChat([notification.id]);
 
       // Dispatch global event so active pages (like /profile/notifications) can react instantly
       if (typeof window !== "undefined") {
         window.dispatchEvent(
-          new CustomEvent("epicshow:notification:new", { detail: notification })
+          new CustomEvent("epicshow:notification:new", {
+            detail: { ...notification, readAt: notification.readAt ?? new Date().toISOString() },
+          })
         );
       }
     };
@@ -168,7 +174,7 @@ export default function NotificationBridge() {
         // Toast unread notifications that haven't been shown in this session
         (notifData?.notifications || [])
           .reverse()
-          .forEach((n) => handleIncomingNotification(n, false));
+          .forEach((n) => handleIncomingNotification(n));
       } catch {
         // Keep quiet if notification fetch has a transient problem
       }
@@ -196,7 +202,7 @@ export default function NotificationBridge() {
     socketRef.current = socket;
 
     socket.on("notification:new", (data: AppNotification) => {
-      handleIncomingNotification(data, true);
+      handleIncomingNotification(data);
     });
 
     socket.on("notification:read", (payload: { unreadCount?: number }) => {
@@ -219,7 +225,7 @@ export default function NotificationBridge() {
       socket.disconnect();
       if (socketRef.current === socket) socketRef.current = null;
     };
-  }, [accessToken, user?.id, fetchUnreadCount, incrementUnreadCount, setUnreadCount]);
+  }, [accessToken, user?.id, fetchUnreadCount, setUnreadCount]);
 
   return null;
 }

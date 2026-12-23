@@ -110,7 +110,7 @@ export default function EventsClient({ initial }: { initial?: Event[] }) {
         )}
         <CategoryActionBar>
           <CategoryActionGroup>
-            <CategoryBackButton onClick={() => router.replace("/")} />
+            <CategoryBackButton compact onClick={() => router.replace("/")} />
             <CategoryChipRow>
               <CategoryChip
                 active={statusFilter === "ALL"}
