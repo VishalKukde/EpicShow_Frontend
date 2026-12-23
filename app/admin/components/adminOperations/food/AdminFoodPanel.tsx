@@ -228,6 +228,54 @@ function OrderModal({ id, onClose, onChanged }: { id: string; onClose: () => voi
 
 /* ---------------------------- Menu ---------------------------- */
 
+/** none = only this theatre (edit), all = every theatre, selected = the ticked ones. */
+type Scope = "none" | "all" | "selected";
+type ItemForm = { id?: string; sourceTheatreId?: string; name: string; category: FoodCategory; price: string; image: string; stock: string; description: string; scope: Scope; theatreIds: string[] };
+const EMPTY_ITEM: ItemForm = { name: "", category: "snacks", price: "", image: "", stock: "", description: "", scope: "all", theatreIds: [] };
+
+function ScopePicker({ theatres, editing, scope, theatreIds, onChange }: {
+  theatres: Theatre[];
+  editing: boolean;
+  scope: Scope;
+  theatreIds: string[];
+  onChange: (scope: Scope, theatreIds: string[]) => void;
+}) {
+  const radio = (value: Scope, label: string) => (
+    <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 13, fontWeight: 700, color: "var(--admin-text)" }}>
+      <input type="radio" name="food-scope" checked={scope === value} onChange={() => onChange(value, theatreIds)} /> {label}
+    </label>
+  );
+  return (
+    <fieldset style={{ border: "1px solid var(--admin-border)", borderRadius: 12, padding: "8px 12px", margin: 0, display: "grid", gap: 8 }}>
+      <legend style={{ fontSize: 11, fontWeight: 800, color: "var(--admin-text-secondary)", padding: "0 6px" }}>
+        {editing ? "Also add this item to other theatres" : "Add to theatres"}
+      </legend>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+        {editing && radio("none", "Only this theatre")}
+        {radio("all", editing ? "All other theatres" : "All theatres")}
+        {radio("selected", "Particular theatres")}
+      </div>
+      {scope === "selected" && (
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", maxHeight: 120, overflowY: "auto" }}>
+          {theatres.map((t) => (
+            <label key={t.id} style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12.5, fontWeight: 600, color: "var(--admin-text)" }}>
+              <input
+                type="checkbox"
+                checked={theatreIds.includes(t.id)}
+                onChange={() => onChange(scope, theatreIds.includes(t.id) ? theatreIds.filter((x) => x !== t.id) : [...theatreIds, t.id])}
+              />
+              {t.name}{!t.organizationId && <span style={{ fontSize: 11, color: "var(--admin-text-secondary)" }}> (no organizer)</span>}
+            </label>
+          ))}
+        </div>
+      )}
+      <span style={{ fontSize: 11.5, color: "var(--admin-text-secondary)" }}>
+        Each theatre gets its own copy, so it can change its own price and stock later. Theatres with no organizer, or that already have this item, are skipped.
+      </span>
+    </fieldset>
+  );
+}
+
 function MenuTab() {
   const theatres = useLoad<{ theatres: Theatre[] }>("/admin/food/theatres");
   const [theatre, setTheatre] = useState("");
@@ -236,6 +284,49 @@ function MenuTab() {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [form, setForm] = useState<ItemForm | null>(null);
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [info, setInfo] = useState("");
+
+  const theatreName = (id: string) => theatres.data?.theatres.find((t) => t.id === id)?.name || id;
+
+  const edit = (i: FoodItem) => {
+    setFormError("");
+    setForm({ id: i.id, sourceTheatreId: i.theatreId, name: i.name, category: i.category, price: String(i.price), image: i.image, stock: i.stock === null ? "" : String(i.stock), description: i.description, scope: "none", theatreIds: [] });
+  };
+
+  async function saveItem() {
+    if (!form) return;
+    if (form.scope === "selected" && form.theatreIds.length === 0) return setFormError("Tick at least one theatre, or choose another option.");
+    setSaving(true);
+    setFormError("");
+    try {
+      const fields = { name: form.name, category: form.category, price: form.price, image: form.image, description: form.description, stock: form.stock.trim() === "" ? null : Number(form.stock) };
+      const scopeBody = form.id
+        ? { addToAllTheatres: form.scope === "all", addToTheatreIds: form.scope === "selected" ? form.theatreIds : [] }
+        : { allTheatres: form.scope === "all", theatreIds: form.scope === "selected" ? form.theatreIds : [] };
+      const res = await apiFetch<{ added?: number; skipped?: { theatre: string; reason: string }[] }>(form.id ? `/admin/food/items/${form.id}` : "/admin/food/items", {
+        method: form.id ? "PATCH" : "POST",
+        notifyOnError: false,
+        body: JSON.stringify({ ...fields, ...scopeBody }),
+      });
+      const skipped = res.skipped ?? [];
+      setInfo(
+        [
+          form.id ? "Item updated." : "",
+          res.added ? `Added to ${res.added} theatre${res.added === 1 ? "" : "s"}.` : "",
+          skipped.length ? `Skipped: ${skipped.map((s) => `${s.theatre} (${s.reason})`).join(", ")}.` : "",
+        ].filter(Boolean).join(" ")
+      );
+      setForm(null);
+      reload();
+    } catch (err) {
+      setFormError(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function setDisabled(item: FoodItem, disabled: boolean) {
     setBusy(true);
@@ -260,8 +351,10 @@ function MenuTab() {
           {theatres.data?.theatres.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
         <span style={{ fontSize: 12, color: "var(--admin-text-secondary)" }}>Theatres manage their own items. Disable an item only in an emergency.</span>
+        <Btn variant="primary" style={{ marginLeft: "auto" }} onClick={() => { setFormError(""); setForm({ ...EMPTY_ITEM, scope: theatre ? "selected" : "all", theatreIds: theatre ? [theatre] : [] }); }}>Add item</Btn>
       </div>
       {error && <Notice>{error}</Notice>}
+      {info && <Notice tone="green">{info}</Notice>}
       {loading && !data ? <Spinner /> : !data?.items.length ? <div style={card}><Empty>No items.</Empty></div> : (
         <div style={{ ...card, overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -270,17 +363,52 @@ function MenuTab() {
               {data.items.map((i) => (
                 <tr key={i.id}>
                   <td style={td}><strong>{i.name}</strong></td>
-                  <td style={td}>{theatres.data?.theatres.find((t) => t.id === i.theatreId)?.name || i.theatreId}</td>
+                  <td style={td}>{theatreName(i.theatreId)}</td>
                   <td style={td}>{FOOD_CATEGORY_LABEL[i.category]}</td>
                   <td style={td}>{inr(i.price)}</td>
                   <td style={td}>{i.stock === null ? "∞" : i.stock}</td>
                   <td style={td}>{i.disabledByAdmin ? <Badge tone="red">Disabled by admin</Badge> : <Badge tone={i.isAvailable ? "green" : "grey"}>{i.isAvailable ? "Available" : "Off"}</Badge>}</td>
-                  <td style={td}>{i.disabledByAdmin ? <Btn onClick={() => setDisabled(i, false)}>Re-enable</Btn> : <Btn variant="danger" onClick={() => { setTarget(i); setActionError(""); }}>Disable</Btn>}</td>
+                  <td style={td}>
+                    <span style={{ display: "flex", gap: 6 }}>
+                      <Btn onClick={() => edit(i)}>Edit</Btn>
+                      {i.disabledByAdmin ? <Btn onClick={() => setDisabled(i, false)}>Re-enable</Btn> : <Btn variant="danger" onClick={() => { setTarget(i); setActionError(""); }}>Disable</Btn>}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+      {form && (
+        <Modal title={form.id ? `Edit item — ${theatreName(form.sourceTheatreId || "")}` : "Add item"} onClose={() => setForm(null)}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <Field label="Name" span><input style={input} maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+            <Field label="Category">
+              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as FoodCategory })}>
+                {(Object.keys(FOOD_CATEGORY_LABEL) as (FoodCategory | "all")[]).filter((c): c is FoodCategory => c !== "all").map((c) => <option key={c} value={c}>{FOOD_CATEGORY_LABEL[c]}</option>)}
+              </select>
+            </Field>
+            <Field label="Price (₹)"><input style={input} inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^\d.]/g, "") })} /></Field>
+            <Field label="Stock" hint="Leave blank for unlimited"><input style={input} inputMode="numeric" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value.replace(/[^\d]/g, "") })} /></Field>
+            <Field label="Image URL"><input style={input} placeholder="https://" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} /></Field>
+            <Field label="Description" span hint="For a combo, list what is included."><textarea style={{ ...input, minHeight: 64 }} maxLength={500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
+            <div style={{ gridColumn: "1 / -1" }}>
+              <ScopePicker
+                theatres={(theatres.data?.theatres ?? []).filter((t) => t.id !== form.sourceTheatreId)}
+                editing={!!form.id}
+                scope={form.scope}
+                theatreIds={form.theatreIds}
+                onChange={(scope, theatreIds) => setForm({ ...form, scope, theatreIds })}
+              />
+            </div>
+          </div>
+          {formError && <div style={{ marginTop: 12 }}><Notice>{formError}</Notice></div>}
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 14 }}>
+            <Btn onClick={() => setForm(null)}>Cancel</Btn>
+            <Btn variant="primary" busy={saving} onClick={saveItem}>{form.id ? "Save" : "Add item"}</Btn>
+          </div>
+        </Modal>
       )}
       {target && (
         <Modal title={`Disable ${target.name}`} onClose={() => setTarget(null)}>
