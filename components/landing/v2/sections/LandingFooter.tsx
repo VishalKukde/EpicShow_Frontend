@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Heart, ShieldCheck, Armchair, Ticket } from "lucide-react";
 import { OrganizerCta } from "@/components/marketplace/OrganizerCta";
+import { DownloadAppButton } from "@/components/DownloadAppButton";
 import styles from "../landingV2.module.css";
 
 type FooterLink = { label: string; href: string };
@@ -88,8 +89,9 @@ export default function LandingFooter() {
             <FooterColumn title="Your account" links={ACCOUNT_LINKS} />
             <div>
               <FooterColumn title="EpicShow" links={companyLinks} />
-              <div className="mt-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <OrganizerCta className={styles.footerProLink} style={{ color: "var(--lx-accent)", borderColor: "color-mix(in srgb, var(--lx-accent) 40%, transparent)", background: "color-mix(in srgb, var(--lx-accent) 10%, transparent)", cursor: "pointer" }} />
+                <DownloadAppButton className={styles.footerProLink} style={{ color: "var(--lx-accent)", borderColor: "color-mix(in srgb, var(--lx-accent) 40%, transparent)", background: "color-mix(in srgb, var(--lx-accent) 10%, transparent)", cursor: "pointer" }} />
               </div>
             </div>
           </div>
