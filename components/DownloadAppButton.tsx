@@ -5,7 +5,7 @@ import { Download } from "lucide-react";
 // Where the Android app is downloaded from. Set NEXT_PUBLIC_ANDROID_APK_URL to the direct .apk link
 // (or the EAS build page) to change it without touching code.
 const DEFAULT_URL =
-  "https://expo.dev/accounts/vishal1921/projects/epicshow-mobile/builds/6165455c-e342-4aaa-94fd-ad4f6e40634d";
+  "https://expo.dev/accounts/vishal1921/projects/epicshow-mobile/builds/fc73db53-f48e-406c-815d-2cab728a38d1";
 const APP_URL = process.env.NEXT_PUBLIC_ANDROID_APK_URL || DEFAULT_URL;
 
 /** "Download the Android app" button. A plain link, so it works without JavaScript and opens the installer on a phone. */
